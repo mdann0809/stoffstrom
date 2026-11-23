@@ -1,0 +1,255 @@
+/*
+ * Steckbrief als JPG-Bild für die Fahrer (zum Verschicken per WhatsApp).
+ * Hochformat 9:16, 900 × 1600 Pixel. Große Schrift, damit es auch ältere Fahrer gut lesen können.
+ * Der Browser zeichnet das Bild selbst (Canvas) – ohne Zusatzbibliothek.
+ * Die Daten kommen aus dem <script id="steckbrief-daten"> der Seite.
+ */
+(function () {
+    'use strict';
+
+    var W = 900, H = 1600;      // Bildgröße (9:16)
+    var P = 44;                 // Rand außen
+    var FOOTER = 84;            // Platz für die Fußzeile (2 Zeilen)
+    var FONT = '"Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
+    var C = {
+        blau: '#0075ae', dunkel: '#00496d', text: '#1b2733', grau: '#3d4b58', leise: '#55636f',
+        rand: '#b7c4cf', hellblau: '#e3f0f7', gelbHg: '#fff7ec', gelbRand: '#e8b45f', braun: '#6b4000',
+        rot: '#a11b1b', rotHg: '#fdeeee'
+    };
+
+    var data = JSON.parse(document.getElementById('steckbrief-daten').textContent);
+    var canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    var ctx = canvas.getContext('2d');
+
+    function font(size, weight) {
+        return (weight || 400) + ' ' + Math.round(size) + 'px ' + FONT;
+    }
+
+    /** Text in Zeilen umbrechen, die in maxWidth passen (Absätze mit \n bleiben erhalten) */
+    function wrap(text, fnt, maxWidth) {
+        ctx.font = fnt;
+        var lines = [];
+        String(text || '').split(/\r?\n/).forEach(function (paragraph) {
+            var words = paragraph.split(/\s+/).filter(Boolean);
+            var line = '';
+            words.forEach(function (word) {
+                var test = line ? line + ' ' + word : word;
+                if (ctx.measureText(test).width > maxWidth && line) {
+                    lines.push(line);
+                    line = word;
+                } else {
+                    line = test;
+                }
+            });
+            lines.push(line);
+        });
+        return lines;
+    }
+
+    /**
+     * Zeichnet (oder misst nur) den ganzen Steckbrief in der Schriftgröße s (1 = normal).
+     * maxNoteLines begrenzt die Hinweise, falls es sonst nicht aufs Bild passt.
+     * Gibt die benötigte Höhe zurück.
+     */
+    function layout(s, draw, logo, maxNoteLines) {
+        var x = P, w = W - 2 * P;
+        var y = P;
+
+        function text(str, tx, ty, fnt, color, align) {
+            if (!draw) return;
+            ctx.font = fnt;
+            ctx.fillStyle = color;
+            ctx.textAlign = align || 'left';
+            ctx.textBaseline = 'alphabetic';
+            ctx.fillText(str, tx, ty);
+        }
+
+        /** Mehrzeiliger Text, gibt die verbrauchte Höhe zurück */
+        function para(str, px, py, maxW, size, weight, color, lineH, maxLines) {
+            var lines = wrap(str, font(size, weight), maxW);
+            if (maxLines && lines.length > maxLines) {
+                lines = lines.slice(0, maxLines);
+                lines[maxLines - 1] += ' …';
+            }
+            lines.forEach(function (line, i) {
+                text(line, px, py + size + i * lineH, font(size, weight), color);
+            });
+            return (lines.length - 1) * lineH + size * 1.25;
+        }
+
+        /** Kasten mit Hintergrund/Rahmen; content(innerX, innerY, innerW, draw) gibt die Höhe zurück */
+        function box(bg, border, content) {
+            var pad = 26 * s;
+            var inner = content(x + pad, y + pad, w - 2 * pad, false);
+            var h = inner + 2 * pad;
+            if (draw) {
+                ctx.beginPath();
+                if (ctx.roundRect) { ctx.roundRect(x, y, w, h, 18 * s); } else { ctx.rect(x, y, w, h); }
+                ctx.fillStyle = bg;
+                ctx.fill();
+                if (border) {
+                    ctx.lineWidth = 3;
+                    ctx.strokeStyle = border;
+                    ctx.stroke();
+                }
+                content(x + pad, y + pad, w - 2 * pad, true);
+            }
+            y += h + 20 * s;
+        }
+
+        function label(str, lx, ly, color) {
+            text(str.toUpperCase(), lx, ly + 29 * s, font(29 * s, 700), color || C.leise);
+            return 44 * s;
+        }
+
+        // ---------- Kopf: Logo links, Nummer rechts ----------
+        var logoH = 84 * s;
+        var logoW = logo ? logo.width * logoH / logo.height : 0;
+        if (draw && logo) ctx.drawImage(logo, x, y, logoW, logoH);
+        text('STECKBRIEF', W - P, y + 28 * s, font(26 * s, 700), C.leise, 'right');
+        text(data.nummer, W - P, y + 80 * s, font(48 * s, 700), C.dunkel, 'right');
+        y += Math.max(logoH, 88 * s) + 18 * s;
+        if (draw) { ctx.fillStyle = C.blau; ctx.fillRect(x, y, w, 6); }
+        y += 6 + 24 * s;
+
+        // ---------- Material ----------
+        box(C.hellblau, null, function (ix, iy, iw, d) {
+            var saved = draw; draw = d;
+            var h = label('Material', ix, iy, C.dunkel);
+            h += para(data.material, ix, iy + h, iw, 56 * s, 700, C.text, 64 * s) + 14 * s;
+            var facts = [['AVV', data.avv], ['Einstufung', data.einstufung], ['Gefährlich', data.gefaehrlich ? 'JA' : 'Nein'], ['Menge', data.menge]];
+            var colW = iw / 2;
+            facts.forEach(function (f, i) {
+                var fx = ix + (i % 2) * colW;
+                var fy = iy + h + Math.floor(i / 2) * 92 * s;
+                text(f[0], fx, fy + 30 * s, font(30 * s, 400), C.grau);
+                text(f[1], fx, fy + 74 * s, font(42 * s, 700), (f[0] === 'Gefährlich' && data.gefaehrlich) ? C.rot : C.text);
+            });
+            h += 2 * 92 * s;
+            draw = saved;
+            return h;
+        });
+
+        // ---------- Gefährlicher Abfall: deutlicher roter Balken ----------
+        if (data.gefaehrlich) {
+            box(C.rotHg, C.rot, function (ix, iy, iw, d) {
+                var saved = draw; draw = d;
+                var h = para('GEFÄHRLICHER ABFALL', ix, iy, iw, 40 * s, 800, C.rot, 48 * s);
+                if (data.nachweis) h += para('Nachweis-Nr.: ' + data.nachweis, ix, iy + h + 4 * s, iw, 36 * s, 600, C.rot, 44 * s) + 4 * s;
+                draw = saved;
+                return h;
+            });
+        }
+
+        // ---------- Abholung ----------
+        box('#ffffff', C.rand, function (ix, iy, iw, d) {
+            var saved = draw; draw = d;
+            var h = label('Abholung – Baustelle', ix, iy);
+            h += para(data.baustelle, ix, iy + h, iw, 44 * s, 700, C.text, 52 * s) + 4 * s;
+            h += para(data.baustelleAdresse || 'Adresse fehlt', ix, iy + h, iw, 38 * s, 400, data.baustelleAdresse ? C.text : C.rot, 46 * s) + 6 * s;
+            h += para('Kunde: ' + data.kunde, ix, iy + h, iw, 36 * s, 400, C.grau, 44 * s);
+            if (data.vorOrt) {
+                h += 14 * s;
+                h += para('Vor Ort: ' + data.vorOrt, ix, iy + h, iw, 38 * s, 600, C.text, 46 * s);
+                if (data.telefon) h += para(data.telefon, ix, iy + h + 2 * s, iw, 56 * s, 800, C.dunkel, 64 * s) + 2 * s;
+            }
+            draw = saved;
+            return h;
+        });
+
+        // ---------- Ziel ----------
+        box('#ffffff', C.rand, function (ix, iy, iw, d) {
+            var saved = draw; draw = d;
+            var h = label('Ziel – Entsorgungsstelle', ix, iy);
+            if (!data.ziel) {
+                h += para('Noch kein Ziel festgelegt', ix, iy + h, iw, 40 * s, 700, C.rot, 48 * s);
+            } else {
+                h += para(data.ziel, ix, iy + h, iw, 44 * s, 700, C.text, 52 * s) + 4 * s;
+                h += para(data.zielAdresse || 'Adresse fehlt', ix, iy + h, iw, 38 * s, 400, data.zielAdresse ? C.text : C.rot, 46 * s);
+                if (data.annahmeBis) h += 8 * s + para('Annahme bis: ' + data.annahmeBis, ix, iy + h + 8 * s, iw, 38 * s, 700, C.text, 46 * s);
+                if (data.betreiber) h += 6 * s + para('Betreiber: ' + data.betreiber, ix, iy + h + 6 * s, iw, 32 * s, 400, C.grau, 40 * s);
+            }
+            draw = saved;
+            return h;
+        });
+
+        // ---------- Hinweise für den Fahrer ----------
+        if (data.hinweise) {
+            box(C.gelbHg, C.gelbRand, function (ix, iy, iw, d) {
+                var saved = draw; draw = d;
+                var h = label('Hinweise für den Fahrer', ix, iy, C.braun);
+                h += para(data.hinweise, ix, iy + h, iw, 38 * s, 500, C.text, 48 * s, maxNoteLines);
+                draw = saved;
+                return h;
+            });
+        }
+
+        return y;
+    }
+
+    function footer() {
+        ctx.fillStyle = C.rand;
+        ctx.fillRect(P, H - FOOTER, W - 2 * P, 2);
+        ctx.font = font(24, 400);
+        ctx.fillStyle = C.leise;
+        ctx.textAlign = 'left';
+        ctx.fillText(data.firma, P, H - FOOTER + 34);
+        ctx.fillText('Stand ' + data.datum, P, H - FOOTER + 66);
+    }
+
+    /** Größte Schrift wählen, bei der alles aufs Bild passt */
+    function render(logo) {
+        var limit = H - FOOTER - 10;
+        // Mit viel Platz wird die Schrift größer (bis 130 %), bei viel Text kleiner (bis 78 %)
+        var s = 1.3, maxNoteLines = null;
+        while (s > 0.78 && layout(s, false, logo, null) > limit) s -= 0.02;
+        if (layout(s, false, logo, null) > limit) {
+            maxNoteLines = 8;
+            while (maxNoteLines > 2 && layout(s, false, logo, maxNoteLines) > limit) maxNoteLines--;
+        }
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, W, H);
+        layout(s, true, logo, maxNoteLines);
+        footer();
+
+        canvas.toBlob(function (blob) {
+            showResult(blob, maxNoteLines !== null);
+        }, 'image/jpeg', 0.9);
+    }
+
+    function showResult(blob, truncated) {
+        var fileName = 'Steckbrief_' + data.nummer + '.jpg';
+        var file = new File([blob], fileName, { type: 'image/jpeg' });
+        var url = URL.createObjectURL(blob);
+
+        var img = document.getElementById('steckbrief-bild');
+        img.src = url;
+        img.hidden = false;
+        document.getElementById('steckbrief-laedt').hidden = true;
+
+        var download = document.getElementById('steckbrief-download');
+        download.href = url;
+        download.download = fileName;
+        download.hidden = false;
+
+        var share = document.getElementById('steckbrief-teilen');
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            share.hidden = false;
+            share.addEventListener('click', function () {
+                navigator.share({ files: [file], title: 'Steckbrief ' + data.nummer }).catch(function () {});
+            });
+        }
+
+        if (truncated) {
+            document.getElementById('steckbrief-gekuerzt').hidden = false;
+        }
+    }
+
+    var logo = new Image();
+    logo.onload = function () { render(logo); };
+    logo.onerror = function () { render(null); };
+    logo.src = data.logo;
+})();

@@ -85,12 +85,42 @@ class ChargeController extends Controller
         ]);
     }
 
-    /** Steckbrief für die Fahrer (A4 zum Drucken) – ohne Preise und interne Notizen (Kap. 6.5) */
+    /**
+     * Steckbrief für die Fahrer als JPG-Bild (9:16, für WhatsApp) – ohne Preise, ohne interne Notizen,
+     * ohne Fuhren-Tabelle (Änderung von Mike, 23.11.2026). Das Bild zeichnet der Browser (public/js/steckbrief.js).
+     */
     public function factSheet(Charge $charge): View
     {
         $charge->load(['constructionSite.customer', 'contact', 'wasteCode', 'classification', 'disposalSite.operator', 'disposalSite.maxClassification']);
+        $site = $charge->constructionSite;
+        $customer = $site->customer;
+        $target = $charge->disposalSite;
 
-        return view('chargen.steckbrief', compact('charge'));
+        // Nur diese Angaben kommen aufs Bild
+        $data = [
+            'nummer' => $charge->number,
+            'material' => $charge->material,
+            'avv' => $charge->wasteCode?->displayCode() ?? '–',
+            'einstufung' => $charge->classification?->name ?? '–',
+            'gefaehrlich' => $charge->isHazardous(),
+            'nachweis' => $charge->isHazardous() ? $charge->disposal_proof_number : null,
+            'menge' => $charge->quantityLabel(),
+            'baustelle' => trim(($site->displayNumber() ?? '').' '.$site->name),
+            'baustelleAdresse' => $site->addressLine() ?: null,
+            'kunde' => trim(($customer->displayNumber() ?? '').' '.$customer->name),
+            'vorOrt' => $charge->contact?->label(),
+            'telefon' => $charge->contact?->phone,
+            'ziel' => $target ? $target->name.($target->type ? ' · '.$target->type : '') : null,
+            'zielAdresse' => $target?->addressLine() ?: null,
+            'annahmeBis' => $target?->maxClassification?->name,
+            'betreiber' => $target?->operator?->name,
+            'hinweise' => $charge->driver_notes,
+            'firma' => config('stoffstrom.firma.name').' · '.config('stoffstrom.firma.telefon'),
+            'datum' => now()->format('d.m.Y'),
+            'logo' => asset('images/logo-kieswerk.png'),
+        ];
+
+        return view('chargen.steckbrief', compact('charge', 'data'));
     }
 
     public function edit(Charge $charge): View

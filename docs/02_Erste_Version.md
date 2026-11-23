@@ -41,7 +41,7 @@ Jeder Schritt ist ein eigener Commit. Nach jedem Schritt kurz zeigen, was jetzt 
 - Detailseite wie `entwurf/2_Charge_Detail.html`.
 
 **Schritt 6: Steckbrief, Papierkorb, Protokoll, Backup**
-- Steckbrief als PDF (A4) wie `entwurf/3_Steckbrief_A4.html`, ohne Preise.
+- Steckbrief als **JPG-Bild 9:16 (900 × 1600) für WhatsApp**, große Schrift, ohne Fuhren-Tabelle, ohne Preise (geändert am 23.11.2026, siehe Arbeitsanweisung 6.5). Inhalte wie `entwurf/3_Steckbrief_A4.html`.
 - Papierkorb (Soft Delete) und Änderungsprotokoll.
 - Backup-Befehl (`php artisan …`): Datenbank + Dokumente als ZIP in einen nicht öffentlichen Ordner, ältere als 30 Tage löschen. Lokal startet ihn Mike von Hand. Der Cronjob kommt mit dem Livegang.
 - Demodaten-Befehl (Daten aus dem Entwurf) zum Ausprobieren, abschaltbar und löschbar.
@@ -62,7 +62,7 @@ Jeder Schritt ist ein eigener Commit. Nach jedem Schritt kurz zeigen, was jetzt 
 - [ ] Gefährlicher AVV-Schlüssel (*) verlangt Entsorgungsnachweis-Nr. und Entsorger
 - [ ] PDF, Foto und eine E-Mail per Drag & Drop hochgeladen, im Verlauf sichtbar
 - [ ] Suche nach „#15957“, nach Kundenname und nach Material findet die Charge
-- [ ] Steckbrief-PDF druckt sauber auf A4, ohne Preise
+- [ ] Steckbrief-Bild (JPG, Hochformat) lässt sich per WhatsApp verschicken, ist am Handy gut lesbar, ohne Preise
 - [ ] Gelöschte Charge liegt im Papierkorb und lässt sich wiederherstellen
 - [ ] Backup-Befehl erzeugt eine ZIP-Datei, Wiederherstellung ist in der README beschrieben
 - [ ] Ich habe 3–5 echte laufende Vorgänge eingetragen und eine Woche parallel zu OneNote gearbeitet

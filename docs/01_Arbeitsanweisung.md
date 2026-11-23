@@ -218,8 +218,9 @@ Kartenübersicht mit Nummer, Art, Status, Menge (Füllstandsbalken bei Art a) so
 - Alle Aktionen werden mit Fahrername und Zeit protokolliert.
 - Große Bedienelemente (mind. 44 px), gut lesbar bei Sonne, wenig Tipparbeit.
 
-### 6.5 Steckbrief für Fahrer (PDF, A4)
-Logo, Charge-Nr., Material, AVV, Einstufung, gefährlich ja/nein, Menge · **Abholung:** #Baustelle, Bezeichnung, Adresse, #Kunde, Ansprechpartner vor Ort mit Telefon · **Ziel:** Entsorgungsstelle, Adresse, Betreiber, Annahme bis · Hinweise für den Fahrer · leere Tabelle „Fuhren“ (Datum, Kennzeichen, Wiegeschein-Nr., Bemerkung) · Fußzeile mit Firmendaten und Druckdatum.
+### 6.5 Steckbrief für Fahrer (Bild, JPG)
+**Geändert am 23.11.2026 (Mike):** kein PDF, sondern ein **JPG im Hochformat 9:16, höchstens 1600 Pixel hoch** (umgesetzt: 900 × 1600), zum Verschicken an die Fahrer **per WhatsApp**. **Keine Tabelle „Fuhren“.** **Große, gut lesbare Schrift** (einige Fahrer sind älter).
+Inhalt: Logo, Charge-Nr., Material, AVV, Einstufung, gefährlich ja/nein, Menge · **Abholung:** #Baustelle, Bezeichnung, Adresse, #Kunde, Ansprechpartner vor Ort mit Telefon · **Ziel:** Entsorgungsstelle, Adresse, Betreiber, Annahme bis · Hinweise für den Fahrer · Fußzeile mit Firmendaten und Datum.
 **Keine Preise, keine internen Notizen.**
 
 ### 6.6 Stammdaten und Verwaltung

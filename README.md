@@ -93,7 +93,7 @@ Charge-Nummern werden automatisch vergeben: `CH-JJJJ-NNNN`, fortlaufend pro Jahr
 
 ## Steckbrief, Papierkorb, Änderungsprotokoll
 
-- **Steckbrief:** auf der Charge „Steckbrief drucken“. Es öffnet sich eine A4-Seite; „Drucken / als PDF speichern“ druckt sie oder speichert sie als PDF. Keine Preise, keine internen Notizen. Firmendaten in der Fußzeile: `config/stoffstrom.php`.
+- **Steckbrief:** auf der Charge „Steckbrief (Bild für Fahrer)“. Es entsteht ein **JPG im Hochformat 9:16 (900 × 1600 Pixel)** mit großer Schrift, zum Verschicken per WhatsApp: am Handy über „Teilen“, am PC über „Bild herunterladen“. Keine Preise, keine internen Notizen, keine Fuhren-Tabelle. Das Bild zeichnet der Browser (`public/js/steckbrief.js`). Firmendaten in der Fußzeile: `config/stoffstrom.php`.
 - **Papierkorb:** Chargen, Baustellen und Kunden werden beim Löschen nur in den Papierkorb gelegt (Verwaltung → Papierkorb). Dort wiederherstellen oder endgültig löschen (mit Rückfrage, nicht rückgängig zu machen). Eine Baustelle mit Chargen bzw. ein Kunde mit Baustellen lässt sich nicht löschen.
 - **Änderungsprotokoll:** Jede Änderung an Chargen, Kunden, Baustellen, Containern, Entsorgungsstellen und Betreibern wird mit Benutzer, Zeit, altem und neuem Wert gespeichert. Ansehen: Link „Vollständiges Änderungsprotokoll“ bzw. „Protokoll“.
 

@@ -125,7 +125,7 @@
 </div>
 
 <x-feld name="driver_notes" label="Hinweise für Fahrer" type="textarea" :value="$charge->driver_notes"
-        hilfe="Erscheint auf dem Steckbrief, z. B. Zufahrt, Ansprechpartner vor Ort. Keine Preise." />
+        hilfe="Erscheint groß auf dem Steckbrief-Bild, z. B. Zufahrt. Bitte kurz halten (etwa 3–4 Sätze). Keine Preise." />
 
 <div class="formular-knoepfe">
     <button type="submit" class="knopf knopf-primaer">{{ $charge->exists ? 'Speichern' : 'Charge anlegen' }}</button>

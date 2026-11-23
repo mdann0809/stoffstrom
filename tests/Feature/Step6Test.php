@@ -187,20 +187,28 @@ class Step6Test extends TestCase
         ]);
         $charge->logEvent('note', null, 'INTERNE NOTIZ Preis 12 Euro/t');
 
-        $this->actingAs(User::factory()->readOnly()->create())->get("/chargen/{$charge->id}/steckbrief")
+        $response = $this->actingAs(User::factory()->readOnly()->create())->get("/chargen/{$charge->id}/steckbrief")
             ->assertOk()
-            ->assertSee('Material-Steckbrief')
-            ->assertSee($charge->number)
-            ->assertSee('#15957')
-            ->assertSee('#100850')
-            ->assertSee('0170 1234567')
-            ->assertSee('Grube Linden')
-            ->assertSee('Z1.1')
-            ->assertSee('ca. 600 t')
-            ->assertSee('Zufahrt über den Kirchfeldweg.')
-            ->assertSee('Wiegeschein-Nr.')
+            ->assertSee('Steckbrief für den Fahrer')
+            ->assertSee('js/steckbrief.js')
             ->assertDontSee('INTERNE NOTIZ')
-            ->assertDontSee('Euro');
+            ->assertDontSee('Euro')
+            ->assertDontSee('Wiegeschein');
+
+        // Genau diese Daten bekommt das Bild
+        $data = $response->viewData('data');
+        $this->assertSame($charge->number, $data['nummer']);
+        $this->assertSame('#15957 Baugebiet Kirchfeld', $data['baustelle']);
+        $this->assertSame('#100850 Huber Tiefbau GmbH', $data['kunde']);
+        $this->assertSame('Hr. Maier (Bauleiter)', $data['vorOrt']);
+        $this->assertSame('0170 1234567', $data['telefon']);
+        $this->assertSame('Grube Linden · Verfüllung', $data['ziel']);
+        $this->assertSame('Z1.1', $data['annahmeBis']);
+        $this->assertSame('ca. 600 t', $data['menge']);
+        $this->assertSame('17 05 04', $data['avv']);
+        $this->assertFalse($data['gefaehrlich']);
+        $this->assertSame('Zufahrt über den Kirchfeldweg.', $data['hinweise']);
+        $this->assertStringNotContainsString('INTERNE', json_encode($data));
 
         $this->actingAs(User::factory()->driver()->create())->get("/chargen/{$charge->id}/steckbrief")->assertForbidden();
     }

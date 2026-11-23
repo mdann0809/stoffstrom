@@ -346,6 +346,12 @@ details.aufklapp > summary { list-style: none; cursor: pointer; }
 details.aufklapp > summary::-webkit-details-marker { display: none; }
 .aufklapp-inhalt { margin-top: 12px; padding: 16px; border: 1px solid var(--rand); border-radius: 12px; background: #fff; }
 
+/* Steckbrief-Bild: Vorschau so groß wie möglich, aber ganz sichtbar */
+.steckbrief-bild {
+    display: block; width: 100%; max-width: 450px; height: auto; margin: 0 auto;
+    border: 1px solid var(--rand); border-radius: 12px; box-shadow: 0 4px 20px rgba(0, 0, 0, .1); background: #fff;
+}
+
 /* Nur für Screenreader sichtbar */
 .sr-only {
     position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
