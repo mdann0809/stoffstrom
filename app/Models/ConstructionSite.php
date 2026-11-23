@@ -1,0 +1,50 @@
+<?php
+
+namespace App\Models;
+
+use App\Models\Concerns\HasAddress;
+use App\Support\WawiNumber;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+/** Baustelle eines Kunden */
+#[Fillable(['customer_id', 'number', 'name', 'street', 'zip', 'city', 'notes'])]
+class ConstructionSite extends Model
+{
+    use HasAddress, SoftDeletes;
+
+    public function customer(): BelongsTo
+    {
+        return $this->belongsTo(Customer::class);
+    }
+
+    /** "#15957", bei internen Vorgängen ohne Nummer "intern", sonst null */
+    public function displayNumber(): ?string
+    {
+        if (! $this->number && $this->customer?->is_internal) {
+            return 'intern';
+        }
+
+        return WawiNumber::display($this->number);
+    }
+
+    /** Suche nach Bezeichnung, Ort, #Baustellennummer, Kundenname oder #Kundennummer */
+    public function scopeSearch(Builder $query, ?string $term): Builder
+    {
+        $term = trim((string) $term);
+        if ($term === '') {
+            return $query;
+        }
+        $number = WawiNumber::normalize($term);
+
+        return $query->where(function (Builder $q) use ($term, $number) {
+            $q->where('name', 'like', "%{$term}%")
+                ->orWhere('city', 'like', "%{$term}%")
+                ->orWhere('number', 'like', "%{$number}%")
+                ->orWhereHas('customer', fn (Builder $c) => $c->search($term));
+        });
+    }
+}

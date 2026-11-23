@@ -74,7 +74,7 @@ a:hover { color: var(--dunkelblau); }
 .menue a:hover { background: var(--grau-hg); }
 .menue a.aktiv { background: var(--hellblau); color: var(--dunkelblau); font-weight: 600; }
 
-.benutzer-box { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--text-mittel); }
+.benutzer-box { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--text-mittel); margin-left: auto; }
 .benutzer-kreis {
     width: 34px; height: 34px; border-radius: 50%;
     background: var(--blau); color: #fff;
@@ -194,6 +194,43 @@ h1 { margin: 0; font-size: 28px; font-weight: 700; color: var(--dunkelblau); }
 .login-titel { text-align: center; }
 .login-titel h1 { font-size: 24px; }
 .login-karte .knopf { width: 100%; }
+
+/* ---------- Suche, Seiten, Listen ---------- */
+.suchleiste { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 16px 20px; border-bottom: 1px solid var(--rand); }
+.suchfeld {
+    display: flex; align-items: center; gap: 8px;
+    border: 1px solid var(--rand-feld); border-radius: 8px; padding: 0 12px;
+    height: 44px; flex: 1 1 280px; max-width: 460px; background: #fff;
+}
+.suchfeld input { border: none; outline: none; font: inherit; font-size: 14px; flex-grow: 1; background: transparent; color: var(--text); min-width: 0; }
+.seiten { display: flex; align-items: center; gap: 12px; padding: 14px 20px; border-top: 1px solid var(--rand); }
+.seiten-info { font-size: 13px; color: var(--text-leise); }
+.seiten span[aria-disabled] { opacity: .45; cursor: default; }
+.leer { padding: 28px 20px; text-align: center; color: var(--text-leise); font-size: 14px; }
+.nummer { font-size: 13px; font-weight: 700; color: var(--link); }
+.klein-grau { font-size: 13px; color: var(--text-leise); }
+.karte-liste { padding: 0; overflow: hidden; }
+.karte-kopf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.karte-kopf h2 { margin: 0; }
+.spalten-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; align-items: start; }
+.pfad { font-size: 13px; color: var(--text-leise); display: flex; flex-wrap: wrap; gap: 6px; }
+.knopf-gefahr { color: var(--fehler-text); border-color: var(--fehler-rand); }
+.knopf-gefahr:hover { background: var(--fehler-hg); color: var(--fehler-text); }
+.unterpunkte { list-style: none; margin: 0; padding: 0; }
+.unterpunkte li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 0; border-top: 1px solid #e8edf1; }
+.unterpunkte li:first-child { border-top: 0; padding-top: 0; }
+.kacheln { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.kachel { display: block; padding: 18px 20px; background: #fff; border: 1px solid var(--rand); border-radius: 12px; text-decoration: none; color: var(--text); }
+.kachel:hover { border-color: var(--blau); color: var(--text); }
+.kachel strong { display: block; color: var(--dunkelblau); font-size: 16px; }
+.feld textarea {
+    padding: 8px 12px; border: 1px solid var(--rand-feld); border-radius: 8px;
+    font: inherit; font-size: 15px; resize: vertical;
+}
+.feld input[type=email], .feld input[type=number], .feld input[type=tel] {
+    min-height: 44px; padding: 8px 12px; border: 1px solid var(--rand-feld); border-radius: 8px;
+    font: inherit; font-size: 15px; background: #fff; color: var(--text);
+}
 
 /* Nur für Screenreader sichtbar */
 .sr-only {

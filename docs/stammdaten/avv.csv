@@ -1,0 +1,4 @@
+schluessel;bezeichnung;gefaehrlich
+# Noch leer: Schlüssel und Bezeichnungen werden aus der amtlichen Anlage der AVV übernommen,
+# sobald Quelle und Startliste mit Mike geklärt sind. Nicht aus dem Gedächtnis befüllen.
+# Format pro Zeile:  [SCHLÜSSEL, z. B. 17 05 04];[BEZEICHNUNG LAUT AVV];[ja/nein]

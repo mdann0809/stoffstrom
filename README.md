@@ -50,6 +50,22 @@ Alle weiteren Benutzer legst du danach in der App an: **Menü „Benutzer“ →
 
 **Sicherheit:** Nach 5 falschen Passwörtern ist die Anmeldung für 1 Minute gesperrt. Nach 120 Minuten ohne Aktivität wird man automatisch abgemeldet.
 
+## Stammdaten und Vorbelegung
+
+Kunden, Baustellen, Betreiber, Entsorgungsstellen und Einstufungen pflegst du in der App (Menü oben bzw. „Verwaltung“).
+
+Die Grundausstattung kommt aus den Dateien in `docs/stammdaten/` und wird so eingespielt:
+
+```powershell
+php artisan db:seed
+```
+
+Das legt die drei eigenen Gruben, die Einstufungsliste und den Kunden „Kieswerk Rauscheröd (intern)“ an. Der Befehl kann gefahrlos mehrfach laufen: Was es schon gibt, wird **nicht** überschrieben.
+
+**#Nummern:** Kunden- und Baustellennummern aus der Warenwirtschaft kannst du mit oder ohne `#` eingeben. Gespeichert werden sie ohne, angezeigt immer mit `#`. Jede Nummer darf nur einmal vorkommen.
+
+**AVV-Schlüssel:** werden aus der amtlichen Anlage der AVV übernommen (Datei `docs/stammdaten/avv.csv`), sobald die Quelle geklärt ist.
+
 ## Weitere Anleitungen
 
 Folgen in den nächsten Schritten: Backup und Wiederherstellung, Demodaten an/aus, Updates einspielen.

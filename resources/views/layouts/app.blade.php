@@ -18,13 +18,14 @@
                 <nav class="menue" aria-label="Hauptmenü">
                     @can('buero')
                         <a href="{{ route('start') }}" @class(['aktiv' => request()->routeIs('start')])>Chargen</a>
+                        <a href="{{ route('kunden.index') }}" @class(['aktiv' => request()->routeIs('kunden.*', 'ansprechpartner.*')])>Kunden</a>
+                        <a href="{{ route('baustellen.index') }}" @class(['aktiv' => request()->routeIs('baustellen.*')])>Baustellen</a>
+                        <a href="{{ route('entsorgungsstellen.index') }}" @class(['aktiv' => request()->routeIs('entsorgungsstellen.*', 'betreiber.*')])>Entsorgungsstellen</a>
+                        <a href="{{ route('verwaltung') }}" @class(['aktiv' => request()->routeIs('verwaltung', 'einstufungen.*', 'avv.*', 'benutzer.*')])>Verwaltung</a>
                     @endcan
                     @if (auth()->user()->isDriver())
                         <a href="{{ route('fahrer') }}" @class(['aktiv' => request()->routeIs('fahrer')])>Container</a>
                     @endif
-                    @can('verwalten')
-                        <a href="{{ route('benutzer.index') }}" @class(['aktiv' => request()->routeIs('benutzer.*')])>Benutzer</a>
-                    @endcan
                 </nav>
 
                 <div class="benutzer-box">
