@@ -1,0 +1,12 @@
+Hallo! Ich habe keine Programmiererfahrung – erklär mir bitte alles einfach und Schritt für Schritt, und sag mir immer genau, wo ich klicken oder was ich im Browser ausprobieren soll.
+
+Wir bauen zusammen „Stoffstrom“, unsere App für Entsorgungen, Sammelhaufwerke und Container im Kieswerk.
+
+Bitte lies zuerst CLAUDE.md, dann docs/01_Arbeitsanweisung.md, docs/02_Erste_Version.md und docs/entwurf/README.md. Schau dir auch die Entwurfsdateien in docs/entwurf/ an.
+
+Danach:
+1. Fass mir in 5–8 Sätzen zusammen, was du verstanden hast und was du in der ersten Version baust.
+2. Stell mir alle Fragen, die du vor dem Start geklärt haben musst.
+3. Beginne dann mit Schritt 0 aus docs/02_Erste_Version.md: Prüfe meine Umgebung (PHP, Composer, Node, Git). Installiere nichts, ohne mich zu fragen.
+
+Arbeite danach Schritt für Schritt weiter und halte nach jedem Schritt kurz an, damit ich testen kann.

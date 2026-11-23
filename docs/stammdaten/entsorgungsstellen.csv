@@ -1,0 +1,4 @@
+name;typ;betreiber;max_einstufung;ve_erforderlich;analytik_erforderlich;mengeneinheiten;adresse;bemerkung
+Grube Rauscheröd;Verfüllung;Sand- und Kieswerk Rauscheröd Ulrich Alex GmbH;Z0;ja;nein;t,m³;[ADRESSE VON MIKE];eigene Grube
+Grube Schwiewag;Verfüllung;Sand- und Kieswerk Rauscheröd Ulrich Alex GmbH;Z0;ja;nein;t,m³;[ADRESSE VON MIKE];eigene Grube
+Grube Linden;Verfüllung;Sand- und Kieswerk Rauscheröd Ulrich Alex GmbH;Z1.1;ja;ja;t;[ADRESSE VON MIKE];Analytik Pflicht – Ausnahme: Zuordnung zu Sammelhaufwerk. Nur Anlieferung in Tonnen.

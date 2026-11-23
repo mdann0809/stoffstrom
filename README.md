@@ -1,0 +1,31 @@
+# Stoffstrom
+
+Interne Web-App der Sand- und Kieswerk Rauscheröd Ulrich Alex GmbH für Entsorgungen (Chargen), Sammelhaufwerke und Container.
+
+Anforderungen: `docs/01_Arbeitsanweisung.md` · Plan der ersten Version: `docs/02_Erste_Version.md`
+
+## Technik
+
+| Was | Version / Einstellung |
+|---|---|
+| Framework | Laravel 13 (angelegt mit Laravel **13.43.0**, Projektvorlage laravel/laravel v13.11.0) |
+| PHP | 8.5 (über Laravel Herd), mindestens 8.3 |
+| Datenbank lokal | SQLite, Datei `database/database.sqlite` |
+| Datenbank live (später) | MySQL/MariaDB bei all-inkl.com |
+| Sprache / Zeitzone | Deutsch (`de`) · `Europe/Berlin` · Datum als TT.MM.JJJJ |
+| Oberfläche | Blade-Vorlagen und einfaches CSS (`public/css/app.css`), kein Build-Schritt |
+
+## App lokal öffnen
+
+1. **Laravel Herd** starten (Windows-Startmenü → „Herd“). Herd muss laufen, sonst ist die Seite nicht erreichbar.
+2. Im Browser öffnen: **http://stoffstrom.test**
+
+Der Projektordner ist in Herd als Seite `stoffstrom` verknüpft. Falls die Adresse einmal nicht geht, im Ordner `stoffstrom-start` ein Terminal öffnen und eingeben:
+
+```powershell
+herd link stoffstrom
+```
+
+## Weitere Anleitungen
+
+Folgen in den nächsten Schritten: Benutzer anlegen, Backup und Wiederherstellung, Demodaten an/aus, Updates einspielen.

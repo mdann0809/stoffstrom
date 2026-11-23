@@ -1,0 +1,122 @@
+/*
+ * Stoffstrom – Grundgestaltung
+ * Farben aus dem Firmenlogo und dem abgestimmten Entwurf (docs/entwurf/).
+ * Bewusst einfaches CSS ohne Build-Schritt.
+ */
+
+:root {
+    --blau: #0075ae;
+    --dunkelblau: #00496d;
+    --link: #005f8e;
+    --hintergrund: #f3f6f9;
+    --flaeche: #ffffff;
+    --text: #1b2733;
+    --text-leise: #55636f;
+    --rand: #dde4ea;
+    --hellblau: #e3f0f7;
+    --ok-hg: #e2f2e3;
+    --ok-text: #1f5d27;
+    --ok-rand: #9fd0a5;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; }
+
+body {
+    background: var(--hintergrund);
+    color: var(--text);
+    /* Inter folgt später selbst gehostet; bis dahin die Systemschrift */
+    font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+a { color: var(--link); }
+a:hover { color: var(--dunkelblau); }
+
+/* Kopfzeile */
+.kopf {
+    background: var(--flaeche);
+    border-bottom: 1px solid var(--rand);
+}
+.kopf-innen {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 14px 32px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 20px;
+}
+.kopf-logo { height: 44px; width: auto; display: block; }
+.kopf-appname {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--dunkelblau);
+    padding-left: 20px;
+    border-left: 1px solid var(--rand);
+}
+
+/* Inhalt */
+.inhalt {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 28px 32px 48px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+h1 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--dunkelblau);
+}
+.untertitel { margin: 6px 0 0; font-size: 14px; color: var(--text-leise); }
+
+.karte {
+    background: var(--flaeche);
+    border: 1px solid var(--rand);
+    border-radius: 12px;
+    padding: 20px 24px;
+}
+.karte h2 { margin: 0 0 14px; font-size: 17px; color: var(--dunkelblau); }
+
+.hinweis-ok {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    background: var(--ok-hg);
+    border: 1px solid var(--ok-rand);
+    color: var(--ok-text);
+    font-size: 14px;
+}
+
+.daten {
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px 32px;
+    font-size: 14px;
+}
+.daten dt { font-size: 12px; color: var(--text-leise); font-weight: 500; }
+.daten dd { margin: 3px 0 0; font-weight: 600; }
+
+.fuss {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 0 32px 32px;
+    font-size: 12px;
+    color: var(--text-leise);
+}
+
+/* Handy */
+@media (max-width: 640px) {
+    .kopf-innen, .inhalt, .fuss { padding-left: 16px; padding-right: 16px; }
+    .kopf-logo { height: 34px; }
+    h1 { font-size: 24px; }
+}

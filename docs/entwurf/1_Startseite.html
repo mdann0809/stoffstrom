@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Übersicht offene Chargen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#f3f6f9;font-family:Inter,system-ui,sans-serif;color:#1b2733}
+a{color:#005f8e}a:hover{color:#00496d}
+input::placeholder{color:#6b7885}
+</style>
+</helmet>
+<div style="min-height: 100%; font-family: Inter, system-ui, sans-serif; color: #1b2733; background: #f3f6f9">
+
+  <header style="background: #ffffff; border-bottom: 1px solid #dde4ea">
+    <div style="max-width: 1360px; margin: 0 auto; padding: 14px 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 24px">
+      <img src="../../assets/logo-kieswerk.png" alt="Sand- und Kieswerk Rauscheröd" style="height: 44px; width: auto">
+      <div style="font-size: 15px; font-weight: 600; color: #00496d; padding-left: 20px; border-left: 1px solid #dde4ea">Stoffstrom</div>
+      <nav aria-label="Hauptmenü" style="display: flex; flex-wrap: wrap; gap: 4px; flex-grow: 1">
+        <a href="1_Startseite.html" style="padding: 10px 14px; border-radius: 8px; background: #e3f0f7; color: #00496d; font-weight: 600; font-size: 14px; text-decoration: none">Chargen</a>
+        <a href="#" style="padding: 10px 14px; border-radius: 8px; color: #3d4b58; font-size: 14px; text-decoration: none">Baustellen</a>
+        <a href="#" style="padding: 10px 14px; border-radius: 8px; color: #3d4b58; font-size: 14px; text-decoration: none">Kunden</a>
+        <a href="#" style="padding: 10px 14px; border-radius: 8px; color: #3d4b58; font-size: 14px; text-decoration: none">Entsorgungsstellen</a>
+        <a href="5_Sammelhaufwerke.html" style="padding: 10px 14px; border-radius: 8px; color: #3d4b58; font-size: 14px; text-decoration: none">Sammelhaufwerke</a>
+        <a href="#" style="padding: 10px 14px; border-radius: 8px; color: #3d4b58; font-size: 14px; text-decoration: none">Container</a>
+        <a href="#" style="padding: 10px 14px; border-radius: 8px; color: #3d4b58; font-size: 14px; text-decoration: none">Export &amp; Backup</a>
+      </nav>
+      <a href="#" aria-label="Benachrichtigungen, 1 neu" style="position: relative; width: 44px; height: 44px; border-radius: 10px; border: 1px solid #dde4ea; display: flex; align-items: center; justify-content: center; color: #00496d">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"></path><path d="M10 20a2 2 0 0 0 4 0"></path></svg>
+        <span style="position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; border-radius: 10px; background: #b42318; color: #ffffff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center">1</span>
+      </a>
+      <div style="display: flex; align-items: center; gap: 10px; font-size: 13px; color: #3d4b58">
+        <div style="width: 34px; height: 34px; border-radius: 50%; background: #0075ae; color: #ffffff; display: flex; align-items: center; justify-content: center; font-weight: 600">M</div>
+        <div style="display: flex; flex-direction: column"><span style="font-weight: 600; color: #1b2733">Mike</span><span>Vollzugriff</span></div>
+      </div>
+    </div>
+  </header>
+
+  <main style="max-width: 1360px; margin: 0 auto; padding: 28px 32px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+
+    <div role="status" style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 10px; background: #e2f2e3; border: 1px solid #9fd0a5; color: #1f5d27; font-size: 14px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>
+      <span style="flex: 1 1 300px"><strong>Neu: CH-2026-0117 ist entsorgt.</strong> Letzter Container (09) heute 09:12 von K. Weindl freigegeben. Bitte Unterlagen prüfen und abschließen.</span>
+      <a href="2_Charge_Detail.html" style="font-weight: 600">Zur Charge</a>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+      <div>
+        <h1 style="margin: 0; font-size: 28px; font-weight: 700; color: #00496d">Offene Chargen</h1>
+        <p style="margin: 6px 0 0; font-size: 14px; color: #55636f">Alle Entsorgungsvorgänge auf einen Blick · Beispieldaten</p>
+      </div>
+      <a href="#" style="display: inline-flex; align-items: center; gap: 8px; background: #0075ae; color: #ffffff; text-decoration: none; padding: 12px 18px; border-radius: 8px; font-weight: 600; font-size: 14px">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+        Neue Charge
+      </a>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+      <div style="background: #ffffff; border: 1px solid #dde4ea; border-radius: 12px; padding: 18px 20px">
+        <div style="font-size: 13px; color: #55636f; font-weight: 500">Offene Chargen</div>
+        <div style="font-size: 32px; font-weight: 700; color: #00496d; margin-top: 4px">9</div>
+      </div>
+      <div style="background: #ffffff; border: 1px solid #dde4ea; border-radius: 12px; padding: 18px 20px">
+        <div style="font-size: 13px; color: #55636f; font-weight: 500">Angekündigt bis KW 49</div>
+        <div style="font-size: 32px; font-weight: 700; color: #00496d; margin-top: 4px">2</div>
+      </div>
+      <div style="background: #fff7ec; border: 1px solid #f1c98a; border-radius: 12px; padding: 18px 20px">
+        <div style="font-size: 13px; color: #7a4a00; font-weight: 500">Angebote zum Nachfassen</div>
+        <div style="font-size: 32px; font-weight: 700; color: #7a4a00; margin-top: 4px">1</div>
+      </div>
+      <div style="background: #fdeeee; border: 1px solid #eab0b0; border-radius: 12px; padding: 18px 20px">
+        <div style="font-size: 13px; color: #8a1c1c; font-weight: 500">Handlungsbedarf (VE fehlt, Warnung)</div>
+        <div style="font-size: 32px; font-weight: 700; color: #8a1c1c; margin-top: 4px">2</div>
+      </div>
+    </div>
+
+    <section style="background: #ffffff; border: 1px solid #dde4ea; border-radius: 12px; overflow: hidden">
+      <div style="padding: 16px 20px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; border-bottom: 1px solid #dde4ea">
+        <label for="suche" style="position: absolute; left: -9999px">Suche</label>
+        <div style="display: flex; align-items: center; gap: 8px; border: 1px solid #c5d0d9; border-radius: 8px; padding: 0 12px; height: 44px; flex: 1 1 320px; max-width: 460px; box-sizing: border-box">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#55636f" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+          <input id="suche" type="search" placeholder="Suche nach Kunde, Baustelle, Material oder #Nummer …" value="{{ query }}" onInput="{{ onSearch }}" style="border: none; outline: none; font: inherit; font-size: 14px; flex-grow: 1; background: transparent; color: #1b2733">
+        </div>
+        <div role="group" aria-label="Statusfilter" style="display: flex; flex-wrap: wrap; gap: 6px">
+          <sc-for list="{{ filters }}" as="f" hint-placeholder-count="5">
+            <button type="button" onClick="{{ f.pick }}" style="{{ f.style }}">{{ f.label }}</button>
+          </sc-for>
+        </div>
+      </div>
+
+      <div style="overflow-x: auto">
+        <table style="width: 100%; border-collapse: collapse; font-size: 14px; min-width: 1200px">
+          <thead>
+            <tr style="background: #f7f9fb; text-align: left; color: #55636f; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em">
+              <th style="padding: 12px 20px; font-weight: 600">Charge</th>
+              <th style="padding: 12px 12px; font-weight: 600">Kunde</th>
+              <th style="padding: 12px 12px; font-weight: 600">Baustelle</th>
+              <th style="padding: 12px 12px; font-weight: 600">Material · AVV</th>
+              <th style="padding: 12px 12px; font-weight: 600">Menge</th>
+              <th style="padding: 12px 12px; font-weight: 600">Ziel</th>
+              <th style="padding: 12px 12px; font-weight: 600">Status</th>
+              <th style="padding: 12px 12px; font-weight: 600">Termin</th>
+              <th style="padding: 12px 20px 12px 12px; font-weight: 600">Hinweise</th>
+            </tr>
+          </thead>
+          <tbody>
+            <sc-for list="{{ rows }}" as="r" hint-placeholder-count="6">
+              <tr style="border-top: 1px solid #e8edf1">
+                <td style="padding: 14px 20px; vertical-align: top"><a href="2_Charge_Detail.html" style="font-weight: 600; color: #005f8e">{{ r.nr }}</a></td>
+                <td style="padding: 14px 12px; vertical-align: top"><div style="font-size: 13px; font-weight: 700; color: #005f8e">{{ r.kd }}</div><div style="font-weight: 600; margin-top: 2px">{{ r.kunde }}</div></td>
+                <td style="padding: 14px 12px; vertical-align: top"><div style="font-size: 13px; font-weight: 700; color: #005f8e">{{ r.bst }}</div><div style="margin-top: 2px">{{ r.baustelle }}</div></td>
+                <td style="padding: 14px 12px; vertical-align: top"><div>{{ r.material }}</div><div style="color: #55636f; font-size: 13px; margin-top: 2px">{{ r.avv }}</div></td>
+                <td style="padding: 14px 12px; vertical-align: top; white-space: nowrap">{{ r.menge }}</td>
+                <td style="padding: 14px 12px; vertical-align: top">{{ r.ziel }}</td>
+                <td style="padding: 14px 12px; vertical-align: top"><span style="{{ r.pill }}">{{ r.status }}</span></td>
+                <td style="padding: 14px 12px; vertical-align: top; white-space: nowrap">{{ r.termin }}</td>
+                <td style="padding: 14px 20px 14px 12px; vertical-align: top">
+                  <sc-if value="{{ r.hasHint }}" hint-placeholder-val="{{ true }}">
+                    <span style="{{ r.hintStyle }}">{{ r.hint }}</span>
+                  </sc-if>
+                </td>
+              </tr>
+            </sc-for>
+          </tbody>
+        </table>
+      </div>
+      <sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}">
+        <div style="padding: 32px 20px; text-align: center; color: #55636f; font-size: 14px">Keine Chargen für diese Auswahl.</div>
+      </sc-if>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { filter: 'offen', query: '' };
+  }
+  renderVals() {
+    const S = {
+      'Anfrage': ['#eef1f4', '#3d4b58'],
+      'Angebot erstellt': ['#efe9fb', '#4b2d8a'],
+      'Beauftragt': ['#e3f0f7', '#00496d'],
+      'Freigegeben': ['#dff3ee', '#0b5e4a'],
+      'Angekündigt': ['#fff1dc', '#7a4a00'],
+      'Läuft': ['#0075ae', '#ffffff'],
+      'Entsorgt': ['#d3ecd6', '#174a1e'],
+      'Abgeschlossen': ['#eef1f4', '#1f5d27'],
+      'Nicht beauftragt': ['#e4e7ea', '#3d4b58']
+    };
+    const H = {
+      warn: 'display: inline-block; padding: 4px 10px; border-radius: 6px; background: #fdeeee; color: #8a1c1c; font-size: 12px; font-weight: 600',
+      info: 'display: inline-block; padding: 4px 10px; border-radius: 6px; background: #fff1dc; color: #7a4a00; font-size: 12px; font-weight: 600',
+      neutral: 'display: inline-block; padding: 4px 10px; border-radius: 6px; background: #eef1f4; color: #3d4b58; font-size: 12px; font-weight: 600'
+    };
+    const data = [
+      { nr: 'CH-2026-0144', kd: '#100912', bst: '#16021', kunde: 'Schmid Bau KG', baustelle: 'Gewerbegebiet Rottal-Süd', material: 'Bodenaushub, unbeprobt', avv: '17 05 04', menge: '380 t', ziel: 'Grube Linden · Haufwerk 2026-03', status: 'Läuft', termin: 'KW 46', hint: 'Beprobung in Linden', ht: 'info' },
+      { nr: 'CH-2026-0142', kd: '#100850', bst: '#15957', kunde: 'Huber Tiefbau GmbH', baustelle: 'Baugebiet Kirchfeld, Vilshofen', material: 'Humus / Überdeckmaterial', avv: '17 05 04', menge: 'ca. 1.000 m³', ziel: 'Grube Rauscheröd (Z0)', status: 'Angekündigt', termin: 'KW 48', hint: '', ht: 'neutral' },
+      { nr: 'CH-2026-0141', kd: '#100850', bst: '#15957', kunde: 'Huber Tiefbau GmbH', baustelle: 'Baugebiet Kirchfeld, Vilshofen', material: 'Bodenaushub Z1.1', avv: '17 05 04', menge: 'ca. 600 m³', ziel: 'Grube Linden (Z1.1)', status: 'Beauftragt', termin: '–', hint: 'VE fehlt', ht: 'warn' },
+      { nr: 'CH-2026-0139', kd: '#100123', bst: '#15990', kunde: 'Markt Ortenburg', baustelle: 'Kanalsanierung Marktplatz', material: 'Bitumengemisch, teerhaltig', avv: '17 03 01*', menge: 'ca. 45 t', ziel: 'Fremdentsorger · Deponie', status: 'Freigegeben', termin: 'KW 49', hint: 'gefährlich · eANV', ht: 'info' },
+      { nr: 'CH-2026-0137', kd: '#100377', bst: '#16003', kunde: 'Bau Wimmer GmbH', baustelle: 'Neubau EFH, Fürstenzell', material: 'Bodenaushub', avv: '17 05 04', menge: 'ca. 300 m³', ziel: 'Grube Schwiewag (Z0)', status: 'Angebot erstellt', termin: 'WV 24.11.', hint: 'nachfassen', ht: 'info' },
+      { nr: 'CH-2026-0135', kd: 'intern', bst: 'intern', kunde: 'Kieswerk Rauscheröd (eigen)', baustelle: 'Störstoffe aus Brecheranlage', material: 'Gemischte Bauabfälle', avv: '17 09 04', menge: '3 Container', ziel: 'Fremdentsorger · Sortieranlage', status: 'Läuft', termin: 'KW 47', hint: 'Container 07 · 12 · 23', ht: 'neutral' },
+      { nr: 'CH-2026-0131', kd: '#100912', bst: '#16021', kunde: 'Schmid Bau KG', baustelle: 'Gewerbegebiet Rottal-Süd', material: 'Bodenaushub Z1.1', avv: '17 05 04', menge: 'ca. 250 m³', ziel: 'Grube Rauscheröd (Z0)', status: 'Beauftragt', termin: '–', hint: 'Einstufung passt nicht zum Ziel', ht: 'warn' },
+      { nr: 'CH-2026-0128', kd: '#100955', bst: '#16030', kunde: 'Bauherrengem. Aidenbach', baustelle: 'Abbruch Garage', material: 'Asbestzement-Platten', avv: '17 06 05*', menge: 'ca. 2 t', ziel: 'offen', status: 'Anfrage', termin: '–', hint: 'gefährlich', ht: 'info' },
+      { nr: 'CH-2026-0117', kd: '#100123', bst: '#15990', kunde: 'Markt Ortenburg', baustelle: 'Bauhof, Umbau Halle', material: 'Gemischte Bauabfälle', avv: '17 09 04', menge: '2 Container', ziel: 'Fremdentsorger · Sortieranlage', status: 'Entsorgt', termin: 'heute', hint: 'Unterlagen prüfen', ht: 'info' },
+      { nr: 'CH-2026-0119', kd: '#100488', bst: '#15911', kunde: 'Lechner Erdbau', baustelle: 'Radweg Ortenburg–Vilshofen', material: 'Bodenaushub', avv: '17 05 04', menge: 'ca. 2.400 m³', ziel: 'Grube Rauscheröd (Z0)', status: 'Nicht beauftragt', termin: 'Archiv', hint: 'zu teuer', ht: 'neutral' },
+      { nr: 'CH-2026-0104', kd: '#100850', bst: '#15802', kunde: 'Huber Tiefbau GmbH', baustelle: 'Erschließung Am Bach, Aldersbach', material: 'Oberboden', avv: '17 05 04', menge: '812 m³', ziel: 'Grube Schwiewag (Z0)', status: 'Abgeschlossen', termin: 'KW 44', hint: '', ht: 'neutral' }
+    ];
+    const f = this.state.filter;
+    const q = (this.state.query || '').toLowerCase();
+    const rows = data.filter((r) => {
+      if (f === 'offen' && (r.status === 'Abgeschlossen' || r.status === 'Nicht beauftragt')) return false;
+      if (f === 'angebot' && !(r.status === 'Anfrage' || r.status === 'Angebot erstellt')) return false;
+      if (f === 'lauf' && !(r.status === 'Angekündigt' || r.status === 'Läuft' || r.status === 'Freigegeben' || r.status === 'Entsorgt')) return false;
+      if (f === 'archiv' && !(r.status === 'Abgeschlossen' || r.status === 'Nicht beauftragt')) return false;
+      if (q && (r.kd + ' ' + r.bst + ' ' + r.kunde + ' ' + r.baustelle + ' ' + r.material + ' ' + r.avv + ' ' + r.nr).toLowerCase().indexOf(q) === -1) return false;
+      return true;
+    }).map((r) => ({
+      ...r,
+      pill: 'display: inline-block; white-space: nowrap; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: ' + S[r.status][0] + '; color: ' + S[r.status][1],
+      hasHint: !!r.hint,
+      hintStyle: H[r.ht]
+    }));
+    const defs = [['offen', 'Offen'], ['angebot', 'Anfrage / Angebot'], ['lauf', 'Freigegeben / laufend'], ['archiv', 'Archiv'], ['alle', 'Alle']];
+    const filters = defs.map(([id, label]) => ({
+      label,
+      pick: () => this.setState({ filter: id }),
+      style: 'min-height: 44px; padding: 0 14px; border-radius: 8px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; ' + (id === f ? 'background: #00496d; color: #ffffff; border: 1px solid #00496d' : 'background: #ffffff; color: #3d4b58; border: 1px solid #c5d0d9')
+    }));
+    return {
+      rows, filters, query: this.state.query, empty: rows.length === 0,
+      onSearch: (e) => this.setState({ query: e.target.value })
+    };
+  }
+}
+</script>
+</body>
+</html>

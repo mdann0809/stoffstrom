@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Fahrer: Container 12</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#005f8e}a:hover{color:#00496d}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1060px; box-sizing: border-box; background: #f3f6f9; font-family: Inter, system-ui, sans-serif; color: #1b2733; display: flex; flex-direction: column">
+
+  <div style="background: #00496d; color: #ffffff; padding: 18px; display: flex; align-items: center; gap: 12px">
+    <a href="6_Fahrer_Containerliste.html" aria-label="Zurück zur Übersicht" style="width: 44px; height: 44px; border-radius: 10px; background: rgba(255,255,255,0.16); color: #ffffff; display: flex; align-items: center; justify-content: center">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+    </a>
+    <div style="flex-grow: 1">
+      <div style="font-size: 12px; opacity: 0.9">Abrollcontainer · 30 m³</div>
+      <div style="font-size: 22px; font-weight: 700">Container 12</div>
+    </div>
+    <span style="{{ badgeStyle }}">{{ badge }}</span>
+  </div>
+
+  <div style="padding: 16px; display: flex; flex-direction: column; gap: 14px">
+
+    <sc-if value="{{ released }}" hint-placeholder-val="{{ false }}">
+      <div role="status" style="padding: 14px 16px; border-radius: 12px; background: #e2f2e3; border: 1px solid #9fd0a5; color: #1f5d27; font-size: 14px; line-height: 1.5">
+        <div style="font-weight: 700">Container 12 ist wieder frei.</div>
+        <div>Charge CH-2026-0135: Container 07 und 23 sind noch belegt. Sobald der letzte frei ist, wechselt die Charge auf <strong>Entsorgt</strong> und das Büro bekommt eine Nachricht.</div>
+      </div>
+    </sc-if>
+
+    <section style="background: #ffffff; border: 1px solid #dde4ea; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px">
+      <div style="font-size: 12px; color: #55636f; font-weight: 600">Aktuelle Belegung</div>
+      <sc-if value="{{ occupied }}" hint-placeholder-val="{{ true }}">
+        <div style="font-size: 16px; font-weight: 700">Gemischte Bauabfälle · 17 09 04</div>
+        <div style="font-size: 14px; color: #3d4b58">CH-2026-0135 · Ziel: Sortieranlage [Name]</div>
+        <div style="font-size: 13px; color: #55636f">belegt seit 13.11.2026 · auch in dieser Charge: 07, 23</div>
+        <div style="display: flex; gap: 8px; margin-top: 4px">
+          <div style="width: 96px; height: 72px; border-radius: 8px; background: #c9d6df; display: flex; align-items: center; justify-content: center; color: #3d4b58; font-size: 11px">Foto 13.11.</div>
+          <div style="width: 96px; height: 72px; border-radius: 8px; background: #c9d6df; display: flex; align-items: center; justify-content: center; color: #3d4b58; font-size: 11px">Foto 19.11.</div>
+        </div>
+      </sc-if>
+      <sc-if value="{{ released }}" hint-placeholder-val="{{ false }}">
+        <div style="font-size: 15px; color: #1f5d27; font-weight: 600">leer – frei für neue Belegung</div>
+        <a href="8_Fahrer_Neue_Belegung.html" style="margin-top: 4px; min-height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: #0075ae; color: #ffffff; font-weight: 700; font-size: 15px; text-decoration: none">Neue Belegung erfassen</a>
+      </sc-if>
+    </section>
+
+    <section style="background: #ffffff; border: 1px solid #dde4ea; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+      <label for="standort" style="font-size: 12px; color: #55636f; font-weight: 600">Standort</label>
+      <input id="standort" type="text" value="Werk Rauscheröd, Brecheranlage" style="min-height: 44px; padding: 0 12px; border: 1px solid #c5d0d9; border-radius: 8px; font: inherit; font-size: 15px">
+      <button type="button" style="align-self: flex-start; min-height: 44px; padding: 0 14px; border-radius: 8px; border: 1px solid #c5d0d9; background: #ffffff; color: #00496d; font: inherit; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"></path><circle cx="12" cy="9" r="2.5"></circle></svg>
+        Aktuellen GPS-Standort übernehmen
+      </button>
+    </section>
+
+    <section style="background: #ffffff; border: 1px solid #dde4ea; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+      <label for="notiz" style="font-size: 12px; color: #55636f; font-weight: 600">Notiz zum Container</label>
+      <textarea id="notiz" rows="2" style="padding: 10px 12px; border: 1px solid #c5d0d9; border-radius: 8px; font: inherit; font-size: 15px; resize: vertical">Plane eingerissen, bei Gelegenheit tauschen.</textarea>
+      <div style="font-size: 12px; color: #55636f">Zuletzt geändert: 19.11.2026 · A. Weindl</div>
+    </section>
+
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+      <button type="button" style="min-height: 56px; border-radius: 12px; border: 1px solid #c5d0d9; background: #ffffff; color: #00496d; font: inherit; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"></path><circle cx="12" cy="13" r="3.5"></circle></svg>
+        Foto
+      </button>
+      <button type="button" style="min-height: 56px; border-radius: 12px; border: 1px solid #c5d0d9; background: #ffffff; color: #00496d; font: inherit; font-size: 14px; font-weight: 600">Speichern</button>
+    </div>
+
+    <sc-if value="{{ occupied }}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 4px">
+        <button type="button" onClick="{{ release }}" style="min-height: 64px; border-radius: 12px; border: none; background: #0b6b53; color: #ffffff; font: inherit; font-size: 17px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>
+          Entleert – Container freigeben
+        </button>
+        <div style="font-size: 12px; color: #55636f; text-align: center">Nur nach Entladung bzw. Entsorgung drücken.</div>
+      </div>
+    </sc-if>
+
+    <section style="background: #ffffff; border: 1px solid #dde4ea; border-radius: 12px; padding: 14px 16px; font-size: 13px; color: #3d4b58; display: flex; flex-direction: column; gap: 6px">
+      <div style="font-size: 12px; color: #55636f; font-weight: 600">Verlauf Container 12</div>
+      <div>19.11. · Foto ergänzt · A. Weindl</div>
+      <div>13.11. · belegt mit CH-2026-0135 · A. Weindl</div>
+      <div>12.11. · freigegeben nach Entsorgung CH-2026-0117 · K. Weindl</div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1060}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { released: false };
+  }
+  renderVals() {
+    const r = this.state.released;
+    return {
+      released: r,
+      occupied: !r,
+      badge: r ? 'Frei' : 'Belegt',
+      badgeStyle: 'padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; ' + (r ? 'background: #e2f2e3; color: #1f5d27' : 'background: #ffffff; color: #00496d'),
+      release: () => this.setState({ released: true })
+    };
+  }
+}
+</script>
+</body>
+</html>

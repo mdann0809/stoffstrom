@@ -1,0 +1,5 @@
+name;rolle;benutzername;bemerkung
+Mike;Vollzugriff;[BENUTZERNAME VON MIKE];Administrator, legt weitere Büro-Nutzer selbst an
+Andreas Weindl;Fahrer;[BENUTZERNAME];Abroll-LKW
+Kurt Weindl;Fahrer;[BENUTZERNAME];Abroll-LKW
+# Entscheidung 23.11.2026 (Mike): Login für ALLE Nutzer nur mit Benutzername + Passwort, keine E-Mail.
