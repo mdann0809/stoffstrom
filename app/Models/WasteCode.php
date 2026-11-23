@@ -18,6 +18,17 @@ class WasteCode extends Model
         return ['is_hazardous' => 'boolean', 'usage_count' => 'integer'];
     }
 
+    public function charges(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(Charge::class);
+    }
+
+    /** Für Auswahllisten: häufig genutzte zuerst (Kap. 5.6), dann nach Schlüssel */
+    public static function forSelect()
+    {
+        return static::withCount('charges')->orderByDesc('charges_count')->orderByDesc('usage_count')->orderBy('code')->get();
+    }
+
     /** z. B. "17 06 05*" */
     public function displayCode(): string
     {

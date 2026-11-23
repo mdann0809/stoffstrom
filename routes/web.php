@@ -1,6 +1,9 @@
 <?php
 
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\ChargeController;
+use App\Http\Controllers\ChargeLocationController;
+use App\Http\Controllers\ContainerController;
 use App\Http\Controllers\ClassificationController;
 use App\Http\Controllers\ConstructionSiteController;
 use App\Http\Controllers\ContactController;
@@ -21,13 +24,13 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 
-    // Startseite: Fahrer werden in ihren Bereich weitergeleitet
-    Route::get('/', function () {
+    // Startseite = Chargen-Liste; Fahrer werden in ihren Bereich weitergeleitet
+    Route::get('/', function (Illuminate\Http\Request $request) {
         if (auth()->user()->isDriver()) {
             return redirect()->route('fahrer');
         }
 
-        return view('start');
+        return app(ChargeController::class)->index($request);
     })->name('start');
 
     // Fahrer-Bereich (Container folgen in Stufe 3)
@@ -40,6 +43,8 @@ Route::middleware('auth')->group(function () {
         'betreiber' => 'operator',
         'entsorgungsstellen' => 'disposalSite',
         'einstufungen' => 'classification',
+        'chargen' => 'charge',
+        'container' => 'container',
     ];
 
     // ÄNDERN: nur Vollzugriff (muss vor den Ansicht-Routen stehen, wegen ".../create")
@@ -53,6 +58,15 @@ Route::middleware('auth')->group(function () {
         Route::resource('betreiber', OperatorController::class)->only(['create', 'store', 'edit', 'update'])->parameters($parameters);
         Route::resource('entsorgungsstellen', DisposalSiteController::class)->only(['create', 'store', 'edit', 'update'])->parameters($parameters);
         Route::resource('einstufungen', ClassificationController::class)->only(['create', 'store', 'edit', 'update'])->parameters($parameters);
+
+        Route::resource('container', ContainerController::class)->only(['create', 'store', 'edit', 'update'])->parameters($parameters);
+
+        // Chargen: anlegen, bearbeiten, Status, Lagerorte
+        Route::resource('chargen', ChargeController::class)->only(['create', 'store', 'edit', 'update'])->parameters($parameters);
+        Route::post('/chargen/{charge}/status', [ChargeController::class, 'updateStatus'])->name('chargen.status');
+        Route::post('/chargen/{charge}/reaktivieren', [ChargeController::class, 'reactivate'])->name('chargen.reaktivieren');
+        Route::post('/chargen/{charge}/lagerorte', [ChargeLocationController::class, 'store'])->name('chargen.lagerorte.store');
+        Route::delete('/chargen/{charge}/lagerorte/{location}', [ChargeLocationController::class, 'destroy'])->name('chargen.lagerorte.destroy');
 
         // Ansprechpartner eines Kunden
         Route::post('/kunden/{customer}/ansprechpartner', [ContactController::class, 'store'])->name('ansprechpartner.store');
@@ -68,6 +82,8 @@ Route::middleware('auth')->group(function () {
         Route::resource('betreiber', OperatorController::class)->only(['index'])->parameters($parameters);
         Route::resource('entsorgungsstellen', DisposalSiteController::class)->only(['index'])->parameters($parameters);
         Route::resource('einstufungen', ClassificationController::class)->only(['index'])->parameters($parameters);
+        Route::resource('chargen', ChargeController::class)->only(['show'])->parameters($parameters);
+        Route::resource('container', ContainerController::class)->only(['index'])->parameters($parameters);
         Route::get('/avv', [WasteCodeController::class, 'index'])->name('avv.index');
         Route::view('/verwaltung', 'verwaltung.index')->name('verwaltung');
     });

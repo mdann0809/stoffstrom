@@ -1,0 +1,133 @@
+{{-- Gemeinsames Formular für "Neue Charge" und "Charge bearbeiten" --}}
+<x-fehlerliste />
+
+{{-- ---------- Herkunft ---------- --}}
+<h2 class="abschnitt">Herkunft</h2>
+
+<div class="feld">
+    <label for="construction_site_id">Baustelle (und damit Kunde)</label>
+    <input type="search" class="filter" data-filter-for="construction_site_id" placeholder="Liste durchsuchen: #Nummer, Baustelle oder Kunde …" aria-label="Baustellen-Liste durchsuchen">
+    <select id="construction_site_id" name="construction_site_id" required size="1" @class(['ungueltig' => $errors->has('construction_site_id')])>
+        <option value="">– bitte wählen –</option>
+        @foreach ($sites as $site)
+            <option value="{{ $site->id }}" data-customer="{{ $site->customer_id }}"
+                    @selected((string) old('construction_site_id', $charge->construction_site_id) === (string) $site->id)>
+                {{ $site->displayNumber() ? $site->displayNumber().' ' : '' }}{{ $site->name }} — {{ $site->customer->displayNumber() ? $site->customer->displayNumber().' ' : '' }}{{ $site->customer->name }}
+            </option>
+        @endforeach
+    </select>
+    <span class="hilfe">Baustelle fehlt? <a href="{{ route('baustellen.create', ['zurueck' => 'charge']) }}">Neue Baustelle anlegen</a> (danach geht es hierher zurück).</span>
+    @error('construction_site_id') <span class="fehler">{{ $message }}</span> @enderror
+</div>
+
+<div class="feld">
+    <label for="contact_id">Ansprechpartner</label>
+    <select id="contact_id" name="contact_id" @class(['ungueltig' => $errors->has('contact_id')])>
+        <option value="">– keiner –</option>
+        @foreach ($contacts as $contact)
+            <option value="{{ $contact->id }}" data-customer="{{ $contact->customer_id }}"
+                    @selected((string) old('contact_id', $charge->contact_id) === (string) $contact->id)>
+                {{ $contact->label() }}{{ $contact->phone ? ' · '.$contact->phone : '' }}
+            </option>
+        @endforeach
+    </select>
+    <span class="hilfe">Es erscheinen die Ansprechpartner des Kunden. Neue legst du auf der Kundenseite an.</span>
+    @error('contact_id') <span class="fehler">{{ $message }}</span> @enderror
+</div>
+
+{{-- ---------- Material ---------- --}}
+<h2 class="abschnitt">Material</h2>
+
+<x-feld name="material" label="Material / Bezeichnung" :value="$charge->material" required hilfe="z. B. „Bodenaushub Z1.1“ oder „Humus / Überdeckmaterial“" />
+
+<div class="feld">
+    <label for="waste_code_id">AVV-Abfallschlüssel</label>
+    <input type="search" class="filter" data-filter-for="waste_code_id" placeholder="Nummer oder Text suchen, z. B. 17 05 oder Boden …" aria-label="AVV-Liste durchsuchen">
+    <select id="waste_code_id" name="waste_code_id" @class(['ungueltig' => $errors->has('waste_code_id')])>
+        <option value="">– noch offen –</option>
+        @foreach ($wasteCodes as $code)
+            <option value="{{ $code->id }}" @selected((string) old('waste_code_id', $charge->waste_code_id) === (string) $code->id)>
+                {{ $code->displayCode() }} – {{ \Illuminate\Support\Str::limit($code->description, 90) }}
+            </option>
+        @endforeach
+    </select>
+    <span class="hilfe">Häufig genutzte stehen oben. Schlüssel mit * sind gefährlich – das wird automatisch übernommen.</span>
+    @error('waste_code_id') <span class="fehler">{{ $message }}</span> @enderror
+</div>
+
+<div class="feld">
+    <label for="classification_id">Einstufung</label>
+    <select id="classification_id" name="classification_id">
+        <option value="">– noch offen –</option>
+        @foreach ($classifications as $classification)
+            <option value="{{ $classification->id }}" @selected((string) old('classification_id', $charge->classification_id) === (string) $classification->id)>{{ $classification->name }}</option>
+        @endforeach
+    </select>
+</div>
+
+<div class="feld">
+    <span class="label">Menge geplant</span>
+    <div class="menge-reihe">
+        <label class="haken" style="min-height:44px">
+            <input type="hidden" name="quantity_approx" value="0">
+            <input type="checkbox" name="quantity_approx" value="1" @checked(old('quantity_approx', $charge->quantity_approx))> ca.
+        </label>
+        <label for="quantity" class="sr-only">Menge</label>
+        <input id="quantity" name="quantity" type="text" inputmode="decimal" placeholder="z. B. 600"
+               value="{{ old('quantity', $charge->quantity !== null ? rtrim(rtrim(str_replace('.', ',', (string) $charge->quantity), '0'), ',') : '') }}"
+               @class(['ungueltig' => $errors->has('quantity')])>
+        <label for="quantity_unit" class="sr-only">Einheit</label>
+        <select id="quantity_unit" name="quantity_unit" @class(['ungueltig' => $errors->has('quantity_unit')])>
+            @foreach (\App\Models\Charge::UNITS as $value => $label)
+                <option value="{{ $value }}" @selected(old('quantity_unit', $charge->quantity_unit) === $value)>{{ $label }}</option>
+            @endforeach
+        </select>
+    </div>
+    @error('quantity') <span class="fehler">{{ $message }}</span> @enderror
+    @error('quantity_unit') <span class="fehler">{{ $message }}</span> @enderror
+</div>
+
+<div class="feld-reihe">
+    <x-feld name="sampling_by" label="Probenahme: Gutachter / Labor" :value="$charge->sampling_by" />
+    <x-feld name="sampling_date" label="Probenahme: Datum" type="date" :value="$charge->sampling_date?->format('Y-m-d')" />
+</div>
+
+{{-- ---------- Ziel ---------- --}}
+<h2 class="abschnitt">Ziel</h2>
+
+<div class="feld">
+    <label for="disposal_site_id">Entsorgungsstelle</label>
+    <select id="disposal_site_id" name="disposal_site_id" @class(['ungueltig' => $errors->has('disposal_site_id')])>
+        <option value="">– noch offen –</option>
+        @foreach ($disposalSites as $site)
+            <option value="{{ $site->id }}" @selected((string) old('disposal_site_id', $charge->disposal_site_id) === (string) $site->id)>
+                {{ $site->name }}{{ $site->maxClassification ? ' · bis '.$site->maxClassification->name : '' }} · {{ $site->unitsLabel() }}{{ $site->requires_ve ? ' · VE' : '' }}{{ $site->requires_analysis ? ' · Analytik' : '' }}
+            </option>
+        @endforeach
+    </select>
+    <span class="hilfe">Ziel fehlt? <a href="{{ route('entsorgungsstellen.create') }}">Neue Entsorgungsstelle anlegen</a></span>
+    @error('disposal_site_id') <span class="fehler">{{ $message }}</span> @enderror
+</div>
+
+<x-feld name="disposal_proof_number" label="Entsorgungsnachweis-Nr." :value="$charge->disposal_proof_number"
+        hilfe="Pflicht bei gefährlichem Abfall (AVV-Schlüssel mit *), sonst leer lassen." />
+
+{{-- ---------- Termine ---------- --}}
+<h2 class="abschnitt">Termine</h2>
+
+<div class="feld-reihe">
+    <div>
+        <x-feld name="scheduled_date" label="Termin der Abfuhr" type="date" :value="$charge->scheduled_date?->format('Y-m-d')" />
+        <x-haken name="scheduled_is_week" label="Nur die Kalenderwoche zählt (Anzeige als „KW …“)" :checked="$charge->scheduled_is_week" />
+    </div>
+    <x-feld name="follow_up_date" label="Wiedervorlage" type="date" :value="$charge->follow_up_date?->format('Y-m-d')"
+            hilfe="z. B. zum Nachfassen bei „Angebot erstellt“" />
+</div>
+
+<x-feld name="driver_notes" label="Hinweise für Fahrer" type="textarea" :value="$charge->driver_notes"
+        hilfe="Erscheint auf dem Steckbrief, z. B. Zufahrt, Ansprechpartner vor Ort. Keine Preise." />
+
+<div class="formular-knoepfe">
+    <button type="submit" class="knopf knopf-primaer">{{ $charge->exists ? 'Speichern' : 'Charge anlegen' }}</button>
+    <a href="{{ $charge->exists ? route('chargen.show', $charge) : route('start') }}" class="knopf">Abbrechen</a>
+</div>

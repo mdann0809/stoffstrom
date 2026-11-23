@@ -1,0 +1,403 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Enums\ChargeStatus;
+use App\Enums\DocumentCategory;
+use App\Models\Charge;
+use App\Models\Classification;
+use App\Models\ConstructionSite;
+use App\Models\Container;
+use App\Models\Customer;
+use App\Models\DisposalSite;
+use App\Models\User;
+use App\Models\WasteCode;
+use App\Services\ChargeRules;
+use Database\Seeders\MasterDataSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
+use Tests\TestCase;
+
+/**
+ * Chargen und Fachregeln (Arbeitsanweisung Kap. 5 und 10).
+ */
+class ChargeTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private User $admin;
+
+    private ConstructionSite $site;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(MasterDataSeeder::class);
+        $this->admin = User::factory()->create();
+
+        $customer = Customer::create(['number' => '100850', 'name' => 'Huber Tiefbau GmbH']);
+        $this->site = ConstructionSite::create([
+            'customer_id' => $customer->id, 'number' => '15957', 'name' => 'Baugebiet Kirchfeld', 'city' => 'Vilshofen',
+        ]);
+    }
+
+    // ---------- Hilfen ----------
+
+    private function grube(string $name): DisposalSite
+    {
+        return DisposalSite::where('name', $name)->firstOrFail();
+    }
+
+    private function einstufung(string $name): Classification
+    {
+        return Classification::where('name', $name)->firstOrFail();
+    }
+
+    private function avv(string $code): WasteCode
+    {
+        return WasteCode::where('code', $code)->firstOrFail();
+    }
+
+    private function charge(array $attributes = []): Charge
+    {
+        $this->actingAs($this->admin);
+
+        return Charge::createWithNumber(array_merge([
+            'construction_site_id' => $this->site->id,
+            'material' => 'Bodenaushub',
+            'waste_code_id' => $this->avv('17 05 04')->id,
+            'quantity' => 600,
+            'quantity_unit' => 't',
+        ], $attributes));
+    }
+
+    private function addDocument(Charge $charge, DocumentCategory $category): void
+    {
+        $charge->documents()->create(['category' => $category, 'original_name' => 'test.pdf']);
+    }
+
+    private function setStatus(Charge $charge, ChargeStatus $status, array $extra = [])
+    {
+        return $this->actingAs($this->admin)
+            ->from("/chargen/{$charge->id}")
+            ->post("/chargen/{$charge->id}/status", ['status' => $status->value] + $extra);
+    }
+
+    // ---------- Nummer ----------
+
+    public function test_charge_nummer_fortlaufend_pro_jahr(): void
+    {
+        Carbon::setTestNow('2026-11-23 10:00');
+
+        $this->assertSame('CH-2026-0001', $this->charge()->number);
+        $this->assertSame('CH-2026-0002', $this->charge()->number);
+
+        Carbon::setTestNow('2027-01-02 10:00');
+        $this->assertSame('CH-2027-0001', $this->charge()->number);
+
+        Carbon::setTestNow();
+    }
+
+    public function test_charge_anlegen_ueber_formular(): void
+    {
+        $this->actingAs($this->admin)->post('/chargen', [
+            'construction_site_id' => $this->site->id,
+            'material' => 'Bodenaushub Z1.1',
+            'waste_code_id' => $this->avv('17 05 04')->id,
+            'classification_id' => $this->einstufung('Z1.1')->id,
+            'quantity' => '1.000',
+            'quantity_unit' => 'm3',
+            'quantity_approx' => '1',
+            'disposal_site_id' => $this->grube('Grube Rauscheröd')->id,
+            'scheduled_date' => '2026-11-25',
+            'scheduled_is_week' => '1',
+        ])->assertRedirect();
+
+        $charge = Charge::firstOrFail();
+        $this->assertSame(ChargeStatus::Request, $charge->status);
+        $this->assertSame('ca. 1.000 m³', $charge->quantityLabel());
+        $this->assertSame('KW 48', $charge->scheduleLabel());
+        $this->assertSame('Huber Tiefbau GmbH', $charge->customer()->name);
+        $this->assertSame('Charge angelegt', $charge->events()->first()->title);
+    }
+
+    // ---------- 5.2 Freigabe ----------
+
+    public function test_grube_linden_ohne_ve_und_ohne_analytik_nicht_freigebbar(): void
+    {
+        $charge = $this->charge(['disposal_site_id' => $this->grube('Grube Linden')->id]);
+        $charge->forceFill(['status' => ChargeStatus::Ordered])->save();
+
+        $keys = array_column(ChargeRules::releaseProblems($charge), 'key');
+        $this->assertSame(['ve', 'analysis'], $keys);
+
+        $this->setStatus($charge, ChargeStatus::Released)->assertSessionHasErrors('status');
+        $this->assertSame(ChargeStatus::Ordered, $charge->fresh()->status);
+
+        // Auch spätere Status sind gesperrt
+        $this->setStatus($charge, ChargeStatus::Running)->assertSessionHasErrors('status');
+        $this->setStatus($charge, ChargeStatus::Completed)->assertSessionHasErrors('status');
+    }
+
+    public function test_grube_linden_nur_mit_ve_reicht_nicht(): void
+    {
+        $charge = $this->charge(['disposal_site_id' => $this->grube('Grube Linden')->id]);
+        $this->addDocument($charge, DocumentCategory::Ve);
+
+        $this->setStatus($charge, ChargeStatus::Released)->assertSessionHasErrors('status');
+        $this->assertSame(['analysis'], array_column(ChargeRules::releaseProblems($charge->fresh()), 'key'));
+    }
+
+    public function test_grube_linden_mit_ve_und_analytik_freigebbar(): void
+    {
+        $charge = $this->charge(['disposal_site_id' => $this->grube('Grube Linden')->id]);
+        $this->addDocument($charge, DocumentCategory::Ve);
+        $this->addDocument($charge, DocumentCategory::Analysis);
+
+        $this->setStatus($charge, ChargeStatus::Released)->assertSessionHasNoErrors();
+        $this->assertSame(ChargeStatus::Released, $charge->fresh()->status);
+    }
+
+    public function test_ve_einer_anderen_charge_derselben_baustelle_zaehlt_nicht(): void
+    {
+        $other = $this->charge(['disposal_site_id' => $this->grube('Grube Rauscheröd')->id]);
+        $this->addDocument($other, DocumentCategory::Ve);
+
+        $charge = $this->charge(['disposal_site_id' => $this->grube('Grube Rauscheröd')->id]);
+
+        $this->setStatus($charge, ChargeStatus::Released)->assertSessionHasErrors('status');
+    }
+
+    public function test_grube_rauscheroed_braucht_ve_aber_keine_analytik(): void
+    {
+        $charge = $this->charge(['disposal_site_id' => $this->grube('Grube Rauscheröd')->id]);
+        $this->assertSame(['ve'], array_column(ChargeRules::releaseProblems($charge), 'key'));
+
+        $this->addDocument($charge, DocumentCategory::Ve);
+        $this->setStatus($charge, ChargeStatus::Released)->assertSessionHasNoErrors();
+    }
+
+    public function test_fruehe_status_gehen_auch_ohne_unterlagen(): void
+    {
+        $charge = $this->charge(['disposal_site_id' => $this->grube('Grube Linden')->id]);
+
+        $this->setStatus($charge, ChargeStatus::Offered)->assertSessionHasNoErrors();
+        $this->setStatus($charge, ChargeStatus::Ordered)->assertSessionHasNoErrors();
+        $this->assertSame(ChargeStatus::Ordered, $charge->fresh()->status);
+    }
+
+    // ---------- Gefährlicher Abfall ----------
+
+    public function test_gefaehrlicher_avv_setzt_gefaehrlich_und_verlangt_nachweis_und_entsorger(): void
+    {
+        $charge = $this->charge(['waste_code_id' => $this->avv('17 05 03')->id]);
+
+        $this->assertTrue($charge->isHazardous());
+        $this->assertSame(['proof_number', 'disposer'], array_column(ChargeRules::releaseProblems($charge), 'key'));
+        $this->setStatus($charge, ChargeStatus::Released)->assertSessionHasErrors('status');
+
+        // Fremdentsorger ohne VE-/Analytik-Pflicht anlegen und eintragen
+        $deponie = DisposalSite::create(['name' => 'Deponie Test', 'unit_tonnes' => true]);
+        $charge->update(['disposal_site_id' => $deponie->id]);
+        $this->assertSame(['proof_number'], array_column(ChargeRules::releaseProblems($charge->fresh()), 'key'));
+
+        $charge->update(['disposal_proof_number' => 'ENA-123']);
+        $this->setStatus($charge, ChargeStatus::Released)->assertSessionHasNoErrors();
+    }
+
+    public function test_nicht_gefaehrlicher_avv(): void
+    {
+        $this->assertFalse($this->charge()->isHazardous());
+    }
+
+    // ---------- 5.4 Einstufung ----------
+
+    public function test_z11_material_mit_ziel_rauscheroed_zeigt_warnung(): void
+    {
+        $charge = $this->charge([
+            'classification_id' => $this->einstufung('Z1.1')->id,
+            'disposal_site_id' => $this->grube('Grube Rauscheröd')->id,
+        ]);
+
+        $this->assertTrue(ChargeRules::classificationTooHigh($charge));
+        $this->actingAs($this->admin)->get("/chargen/{$charge->id}")->assertSee('Einstufung passt nicht zum Ziel');
+        $this->actingAs($this->admin)->get('/')->assertSee('Einstufung passt nicht zum Ziel');
+    }
+
+    public function test_z11_material_mit_ziel_linden_passt(): void
+    {
+        $charge = $this->charge([
+            'classification_id' => $this->einstufung('Z1.1')->id,
+            'disposal_site_id' => $this->grube('Grube Linden')->id,
+        ]);
+
+        $this->assertFalse(ChargeRules::classificationTooHigh($charge));
+    }
+
+    public function test_einstufungs_warnung_blockiert_die_freigabe_nicht(): void
+    {
+        $charge = $this->charge([
+            'classification_id' => $this->einstufung('Z2')->id,
+            'disposal_site_id' => $this->grube('Grube Rauscheröd')->id,
+        ]);
+        $this->addDocument($charge, DocumentCategory::Ve);
+
+        $this->setStatus($charge, ChargeStatus::Released)->assertSessionHasNoErrors();
+    }
+
+    // ---------- Nur Tonnen bei Grube Linden ----------
+
+    public function test_grube_linden_nimmt_nur_tonnen(): void
+    {
+        $data = [
+            'construction_site_id' => $this->site->id,
+            'material' => 'Bodenaushub',
+            'quantity' => '600',
+            'disposal_site_id' => $this->grube('Grube Linden')->id,
+        ];
+
+        $this->actingAs($this->admin)->post('/chargen', $data + ['quantity_unit' => 'm3'])
+            ->assertSessionHasErrors('quantity_unit');
+        $this->assertSame(0, Charge::count());
+
+        $this->actingAs($this->admin)->post('/chargen', $data + ['quantity_unit' => 't'])
+            ->assertSessionHasNoErrors();
+        $this->assertSame(1, Charge::count());
+
+        // Rauscheröd nimmt auch m³
+        $this->actingAs($this->admin)->post('/chargen', ['disposal_site_id' => $this->grube('Grube Rauscheröd')->id, 'quantity_unit' => 'm3'] + $data)
+            ->assertSessionHasNoErrors();
+    }
+
+    // ---------- 5.1 Status und Verlauf ----------
+
+    public function test_statuswechsel_wird_im_verlauf_protokolliert(): void
+    {
+        $charge = $this->charge();
+
+        $this->setStatus($charge, ChargeStatus::Offered);
+
+        $event = $charge->events()->where('type', 'status')->firstOrFail();
+        $this->assertSame(['from' => 'request', 'to' => 'offered', 'reason' => null], $event->data);
+        $this->assertSame($this->admin->id, $event->user_id);
+        $this->actingAs($this->admin)->get("/chargen/{$charge->id}")->assertSee('Angebot erstellt');
+    }
+
+    public function test_nicht_beauftragt_mit_grund_und_reaktivieren(): void
+    {
+        $charge = $this->charge();
+        $this->setStatus($charge, ChargeStatus::Offered);
+        $this->setStatus($charge, ChargeStatus::NotOrdered, ['not_ordered_reason' => 'zu teuer']);
+
+        $charge->refresh();
+        $this->assertSame(ChargeStatus::NotOrdered, $charge->status);
+        $this->assertSame('zu teuer', $charge->not_ordered_reason);
+
+        // Steht im Archiv, nicht bei "Offen"
+        $this->actingAs($this->admin)->get('/?filter=archiv')->assertSee($charge->number);
+        $this->actingAs($this->admin)->get('/?filter=offen')->assertDontSee($charge->number);
+
+        $this->actingAs($this->admin)->post("/chargen/{$charge->id}/reaktivieren")->assertRedirect();
+        $charge->refresh();
+        $this->assertSame(ChargeStatus::Offered, $charge->status, 'zurück auf den Status davor');
+        $this->assertNull($charge->not_ordered_reason);
+    }
+
+    // ---------- 5.5 Lagerorte ----------
+
+    public function test_container_an_anderer_offener_charge_wird_gewarnt(): void
+    {
+        $container = Container::create(['number' => '07', 'size_m3' => 20]);
+        $first = $this->charge();
+        $second = $this->charge();
+
+        $this->actingAs($this->admin)->post("/chargen/{$first->id}/lagerorte", ['type' => 'container', 'container_id' => $container->id]);
+        $this->actingAs($this->admin)->post("/chargen/{$second->id}/lagerorte", ['type' => 'container', 'container_id' => $container->id])
+            ->assertSessionHas('status', fn ($m) => str_contains($m, 'Achtung: Container 07 hängt auch an '.$first->number));
+
+        $this->assertSame(['07' => [$first->number]], ChargeRules::containerConflicts($second->fresh()));
+        $this->actingAs($this->admin)->get("/chargen/{$second->id}")->assertSee('Container 07 hängt auch an einer anderen offenen Charge');
+
+        // Ist die erste Charge entsorgt, ist der Container wieder frei
+        $first->forceFill(['status' => ChargeStatus::Disposed])->save();
+        $this->assertSame([], ChargeRules::containerConflicts($second->fresh()));
+    }
+
+    public function test_mehrere_lagerorte_und_entfernen(): void
+    {
+        $charge = $this->charge();
+        $this->actingAs($this->admin)->post("/chargen/{$charge->id}/lagerorte", ['type' => 'site', 'description' => 'Kirchfeld']);
+        $this->actingAs($this->admin)->post("/chargen/{$charge->id}/lagerorte", ['type' => 'area', 'description' => 'Halle 2']);
+
+        $this->assertSame(2, $charge->locations()->count());
+        $this->actingAs($this->admin)->get("/chargen/{$charge->id}")->assertSee('Baustelle extern · Kirchfeld');
+
+        $location = $charge->locations()->first();
+        $this->actingAs($this->admin)->delete("/chargen/{$charge->id}/lagerorte/{$location->id}");
+        $this->assertSame(1, $charge->locations()->count());
+    }
+
+    // ---------- Suche und Liste ----------
+
+    public function test_suche_findet_charge_ueber_raute_nummer_kunde_und_material(): void
+    {
+        $charge = $this->charge(['material' => 'Humus / Überdeckmaterial']);
+        $reader = User::factory()->readOnly()->create();
+
+        foreach (['%2315957', '%23100850', 'Huber', 'Humus', '17 05 04', $charge->number] as $q) {
+            $this->actingAs($reader)->get('/?q='.$q)->assertSee($charge->number);
+        }
+        $this->actingAs($reader)->get('/?q=Gibtsnicht')->assertDontSee($charge->number);
+    }
+
+    // ---------- Rechte ----------
+
+    public function test_nur_lesen_sieht_chargen_aendert_aber_nichts(): void
+    {
+        $charge = $this->charge();
+        $reader = User::factory()->readOnly()->create();
+
+        $this->actingAs($reader)->get("/chargen/{$charge->id}")->assertOk()->assertDontSee('Status speichern');
+        $this->actingAs($reader)->get('/chargen/create')->assertForbidden();
+        $this->actingAs($reader)->post('/chargen', ['material' => 'X'])->assertForbidden();
+        $this->actingAs($reader)->get("/chargen/{$charge->id}/edit")->assertForbidden();
+        $this->actingAs($reader)->put("/chargen/{$charge->id}", ['material' => 'X'])->assertForbidden();
+        $this->actingAs($reader)->post("/chargen/{$charge->id}/status", ['status' => 'offered'])->assertForbidden();
+        $this->actingAs($reader)->post("/chargen/{$charge->id}/lagerorte", ['type' => 'area'])->assertForbidden();
+
+        $this->assertSame(ChargeStatus::Request, $charge->fresh()->status);
+        $this->assertSame('Bodenaushub', $charge->fresh()->material);
+    }
+
+    public function test_fahrer_kommt_nicht_an_chargen(): void
+    {
+        $charge = $this->charge();
+        $driver = User::factory()->driver()->create();
+
+        $this->actingAs($driver)->get("/chargen/{$charge->id}")->assertForbidden();
+        $this->actingAs($driver)->get('/')->assertRedirect('/fahrer');
+    }
+
+    public function test_formulare_oeffnen(): void
+    {
+        $charge = $this->charge();
+        Container::create(['number' => '12']);
+
+        $this->actingAs($this->admin)->get('/chargen/create')->assertOk()->assertSee('17 05 04');
+        $this->actingAs($this->admin)->get('/chargen/create?baustelle='.$this->site->id)->assertOk();
+        $this->actingAs($this->admin)->get("/chargen/{$charge->id}/edit")->assertOk();
+        $this->actingAs($this->admin)->get('/container')->assertOk()->assertSee('12');
+        $this->actingAs($this->admin)->get('/container/create')->assertOk();
+    }
+
+    public function test_ansprechpartner_muss_zum_kunden_der_baustelle_gehoeren(): void
+    {
+        $fremd = Customer::create(['name' => 'Fremd'])->contacts()->create(['name' => 'Hr. Fremd']);
+
+        $this->actingAs($this->admin)->post('/chargen', [
+            'construction_site_id' => $this->site->id,
+            'contact_id' => $fremd->id,
+            'material' => 'Bodenaushub',
+        ])->assertSessionHasErrors('contact_id');
+    }
+}

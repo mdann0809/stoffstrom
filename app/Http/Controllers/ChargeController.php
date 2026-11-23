@@ -1,0 +1,213 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Enums\ChargeStatus;
+use App\Models\Charge;
+use App\Models\ChargeEvent;
+use App\Models\Classification;
+use App\Models\ConstructionSite;
+use App\Models\Contact;
+use App\Models\Container;
+use App\Models\DisposalSite;
+use App\Models\WasteCode;
+use App\Services\ChargeRules;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
+
+/**
+ * Chargen. Ansehen: Büro. Anlegen, Bearbeiten, Status: nur Vollzugriff (Routen).
+ */
+class ChargeController extends Controller
+{
+    /** Liste mit Suche und Statusfilter (Startseite) */
+    public function index(Request $request): View
+    {
+        $filter = array_key_exists($request->query('filter'), ChargeStatus::filters()) ? $request->query('filter') : 'offen';
+
+        $charges = Charge::query()
+            ->with(['constructionSite.customer', 'wasteCode', 'classification', 'disposalSite.maxClassification', 'documents:id,charge_id,category', 'locations.container'])
+            ->search($request->query('q'))
+            ->statusFilter($filter)
+            ->orderByDesc('number')
+            ->paginate(50)
+            ->withQueryString();
+
+        return view('chargen.index', compact('charges', 'filter'));
+    }
+
+    public function create(Request $request): View
+    {
+        $charge = new Charge(['construction_site_id' => $request->integer('baustelle') ?: null, 'quantity_unit' => 't']);
+
+        return view('chargen.create', $this->formData($charge));
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $charge = Charge::createWithNumber($this->validated($request));
+        $charge->logEvent('system', 'Charge angelegt', null, ['status' => $charge->status->value]);
+
+        return redirect()->route('chargen.show', $charge)->with('status', "Charge {$charge->number} wurde angelegt.");
+    }
+
+    public function show(Charge $charge): View
+    {
+        $charge->load([
+            'constructionSite.customer', 'contact', 'wasteCode', 'classification',
+            'disposalSite.operator', 'disposalSite.maxClassification', 'locations.container',
+            'documents', 'events.user',
+        ]);
+
+        return view('chargen.show', [
+            'charge' => $charge,
+            'problems' => ChargeRules::releaseProblems($charge),
+            'classificationTooHigh' => ChargeRules::classificationTooHigh($charge),
+            'containerConflicts' => ChargeRules::containerConflicts($charge),
+            'containers' => Container::where('is_active', true)->ordered()->get(),
+        ]);
+    }
+
+    public function edit(Charge $charge): View
+    {
+        return view('chargen.edit', $this->formData($charge));
+    }
+
+    public function update(Request $request, Charge $charge): RedirectResponse
+    {
+        $charge->update($this->validated($request));
+
+        return redirect()->route('chargen.show', $charge)->with('status', 'Charge wurde gespeichert.');
+    }
+
+    /** Status ändern – mit Prüfung der Freigabe-Bedingungen (Kap. 5.1 / 5.2) */
+    public function updateStatus(Request $request, Charge $charge): RedirectResponse
+    {
+        $data = $request->validate([
+            'status' => ['required', Rule::enum(ChargeStatus::class)],
+            'not_ordered_reason' => ['nullable', 'string', 'max:255'],
+        ]);
+        $new = ChargeStatus::from($data['status']);
+        $old = $charge->status;
+
+        if ($new === $old) {
+            return back()->with('status', 'Der Status ist unverändert.');
+        }
+
+        if (! ChargeRules::canSetStatus($charge, $new)) {
+            $titles = array_column(ChargeRules::releaseProblems($charge), 'title');
+            throw ValidationException::withMessages([
+                'status' => "„{$new->label()}“ ist noch nicht möglich: ".implode(', ', $titles).'.',
+            ])->redirectTo(route('chargen.show', $charge).'#status-aendern');
+        }
+
+        $charge->status = $new;
+        if ($new === ChargeStatus::NotOrdered) {
+            $charge->not_ordered_reason = $data['not_ordered_reason'] ?? null;
+        }
+        $charge->save();
+
+        $charge->logEvent('status', null, null, [
+            'from' => $old->value,
+            'to' => $new->value,
+            'reason' => $new === ChargeStatus::NotOrdered ? $charge->not_ordered_reason : null,
+        ]);
+
+        return back()->with('status', "Status geändert: {$old->label()} → {$new->label()}");
+    }
+
+    /** "Nicht beauftragt" reaktivieren: zurück auf den Status davor */
+    public function reactivate(Charge $charge): RedirectResponse
+    {
+        abort_unless($charge->status === ChargeStatus::NotOrdered, 400);
+
+        $lastChange = $charge->events()
+            ->where('type', 'status')
+            ->get()
+            ->first(fn (ChargeEvent $e) => ($e->data['to'] ?? null) === ChargeStatus::NotOrdered->value);
+        $previous = ChargeStatus::tryFrom($lastChange?->data['from'] ?? '') ?? ChargeStatus::Offered;
+
+        // Falls der alte Status inzwischen gesperrt wäre (z. B. VE fehlt), auf "Beauftragt" zurück
+        if (! ChargeRules::canSetStatus($charge, $previous)) {
+            $previous = ChargeStatus::Ordered;
+        }
+
+        $charge->status = $previous;
+        $charge->not_ordered_reason = null;
+        $charge->save();
+        $charge->logEvent('status', 'Reaktiviert', null, ['from' => ChargeStatus::NotOrdered->value, 'to' => $previous->value]);
+
+        return back()->with('status', "Charge reaktiviert, Status jetzt: {$previous->label()}");
+    }
+
+    // ---------- Hilfen ----------
+
+    private function formData(Charge $charge): array
+    {
+        return [
+            'charge' => $charge,
+            'sites' => ConstructionSite::with('customer')->get()
+                ->sortBy(fn ($s) => [$s->customer->is_internal ? 0 : 1, $s->customer->name, $s->name])->values(),
+            'contacts' => Contact::with('customer')->orderBy('name')->get(),
+            'wasteCodes' => WasteCode::forSelect(),
+            'classifications' => Classification::where('is_active', true)
+                ->orWhere('id', $charge->classification_id)->ordered()->get(),
+            'disposalSites' => DisposalSite::with('maxClassification')->orderBy('name')->get(),
+        ];
+    }
+
+    private function validated(Request $request): array
+    {
+        // Deutsche Zahlen erlauben: "12,5" -> 12.5 und "1.000" -> 1000
+        $quantity = trim((string) $request->input('quantity'));
+        if (str_contains($quantity, ',')) {
+            $quantity = str_replace(['.', ','], ['', '.'], $quantity);
+        } elseif (preg_match('/^\d{1,3}(\.\d{3})+$/', $quantity)) {
+            $quantity = str_replace('.', '', $quantity);
+        }
+        $request->merge(['quantity' => $quantity === '' ? null : $quantity]);
+
+        $data = $request->validate([
+            'construction_site_id' => ['required', Rule::exists('construction_sites', 'id')->whereNull('deleted_at')],
+            'contact_id' => ['nullable', Rule::exists('contacts', 'id')->whereNull('deleted_at')],
+            'material' => ['required', 'string', 'max:255'],
+            'waste_code_id' => ['nullable', 'exists:waste_codes,id'],
+            'classification_id' => ['nullable', 'exists:classifications,id'],
+            'quantity' => ['nullable', 'numeric', 'min:0', 'max:9999999'],
+            'quantity_unit' => ['nullable', Rule::in(array_keys(Charge::UNITS))],
+            'quantity_approx' => ['boolean'],
+            'sampling_by' => ['nullable', 'string', 'max:255'],
+            'sampling_date' => ['nullable', 'date'],
+            'disposal_proof_number' => ['nullable', 'string', 'max:50'],
+            'disposal_site_id' => ['nullable', Rule::exists('disposal_sites', 'id')->whereNull('deleted_at')],
+            'scheduled_date' => ['nullable', 'date'],
+            'scheduled_is_week' => ['boolean'],
+            'follow_up_date' => ['nullable', 'date'],
+            'driver_notes' => ['nullable', 'string', 'max:5000'],
+        ]);
+
+        // Ansprechpartner muss zum Kunden der Baustelle gehören
+        if (! empty($data['contact_id'])) {
+            $site = ConstructionSite::find($data['construction_site_id']);
+            if (Contact::find($data['contact_id'])?->customer_id !== $site?->customer_id) {
+                throw ValidationException::withMessages(['contact_id' => 'Der Ansprechpartner gehört nicht zum Kunden dieser Baustelle.']);
+            }
+        }
+
+        // Mengeneinheit muss an der Entsorgungsstelle erlaubt sein (z. B. Grube Linden: nur Tonnen)
+        $site = isset($data['disposal_site_id']) ? DisposalSite::find($data['disposal_site_id']) : null;
+        if (filled($data['quantity'] ?? null) && ! ChargeRules::unitAllowed($site, $data['quantity_unit'] ?? null)) {
+            throw ValidationException::withMessages([
+                'quantity_unit' => "{$site->name} nimmt nur Mengen in ".implode(' oder ', $site->allowedUnits()).' an. Bitte die Menge in dieser Einheit angeben.',
+            ]);
+        }
+        if (filled($data['quantity'] ?? null) && empty($data['quantity_unit'])) {
+            throw ValidationException::withMessages(['quantity_unit' => 'Bitte eine Einheit (t oder m³) wählen.']);
+        }
+
+        return $data;
+    }
+}

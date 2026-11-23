@@ -1,0 +1,264 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\ChargeStatus;
+use App\Enums\DocumentCategory;
+use App\Enums\LocationType;
+use App\Support\WawiNumber;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Charge = ein Entsorgungsvorgang (ein Material von einer Baustelle).
+ * Die Fachregeln (Freigabe, Warnungen) stehen in App\Services\ChargeRules.
+ */
+#[Fillable([
+    'construction_site_id', 'contact_id', 'material', 'waste_code_id', 'classification_id',
+    'quantity', 'quantity_unit', 'quantity_approx', 'sampling_by', 'sampling_date',
+    'disposal_proof_number', 'disposal_site_id', 'scheduled_date', 'scheduled_is_week',
+    'follow_up_date', 'not_ordered_reason', 'driver_notes',
+])]
+class Charge extends Model
+{
+    use SoftDeletes;
+
+    /** Erlaubte Mengeneinheiten: gespeicherter Wert => Anzeige */
+    public const UNITS = ['t' => 't', 'm3' => 'm³'];
+
+    protected $attributes = ['status' => 'request'];
+
+    protected function casts(): array
+    {
+        return [
+            'status' => ChargeStatus::class,
+            'quantity' => 'decimal:2',
+            'quantity_approx' => 'boolean',
+            'sampling_date' => 'date',
+            'scheduled_date' => 'date',
+            'scheduled_is_week' => 'boolean',
+            'follow_up_date' => 'date',
+        ];
+    }
+
+    // ---------- Beziehungen ----------
+
+    public function constructionSite(): BelongsTo
+    {
+        return $this->belongsTo(ConstructionSite::class);
+    }
+
+    public function contact(): BelongsTo
+    {
+        return $this->belongsTo(Contact::class);
+    }
+
+    public function wasteCode(): BelongsTo
+    {
+        return $this->belongsTo(WasteCode::class);
+    }
+
+    public function classification(): BelongsTo
+    {
+        return $this->belongsTo(Classification::class);
+    }
+
+    public function disposalSite(): BelongsTo
+    {
+        return $this->belongsTo(DisposalSite::class);
+    }
+
+    public function locations(): HasMany
+    {
+        return $this->hasMany(ChargeLocation::class);
+    }
+
+    public function documents(): HasMany
+    {
+        return $this->hasMany(Document::class);
+    }
+
+    public function events(): HasMany
+    {
+        return $this->hasMany(ChargeEvent::class)->orderByDesc('occurred_at')->orderByDesc('id');
+    }
+
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    /** Der Kunde ergibt sich aus der Baustelle */
+    public function customer(): ?Customer
+    {
+        return $this->constructionSite?->customer;
+    }
+
+    // ---------- Fachliche Hilfen ----------
+
+    /** Gefährlicher Abfall: automatisch aus dem AVV-Schlüssel (* in der AVV) */
+    public function isHazardous(): bool
+    {
+        return (bool) $this->wasteCode?->is_hazardous;
+    }
+
+    /** Hängt an dieser Charge ein Dokument der Kategorie? */
+    public function hasDocument(DocumentCategory $category): bool
+    {
+        if ($this->relationLoaded('documents')) {
+            return $this->documents->contains(fn (Document $d) => $d->category === $category);
+        }
+
+        return $this->documents()->where('category', $category->value)->exists();
+    }
+
+    /**
+     * Ist die Charge einem Sammelhaufwerk zugeordnet? (Ausnahme bei der Analytik-Pflicht, Kap. 5.2)
+     * Sammelhaufwerke kommen in Stufe 2 – bis dahin immer "nein".
+     */
+    public function isAssignedToCollectionHeap(): bool
+    {
+        return false;
+    }
+
+    /** Container, die an dieser Charge hängen */
+    public function containerIds(): array
+    {
+        return $this->locations
+            ->where('type', LocationType::Container)
+            ->pluck('container_id')
+            ->filter()
+            ->values()
+            ->all();
+    }
+
+    // ---------- Anzeige ----------
+
+    /** z. B. "ca. 1.000 m³" */
+    public function quantityLabel(): string
+    {
+        if ($this->quantity === null) {
+            return '–';
+        }
+        $value = (float) $this->quantity;
+        if (floor($value) == $value) {
+            $number = number_format($value, 0, ',', '.');                         // 1000 -> "1.000"
+        } else {
+            $number = rtrim(rtrim(number_format($value, 2, ',', '.'), '0'), ','); // 12.50 -> "12,5"
+        }
+
+        return trim(($this->quantity_approx ? 'ca. ' : '').$number.' '.(self::UNITS[$this->quantity_unit] ?? ''));
+    }
+
+    /** z. B. "KW 48" oder "02.12.2026" */
+    public function scheduleLabel(): string
+    {
+        if (! $this->scheduled_date) {
+            return '–';
+        }
+        if ($this->scheduled_is_week) {
+            $date = $this->scheduled_date;
+            $label = 'KW '.$date->isoWeek();
+
+            return $date->isoWeekYear() === now()->isoWeekYear() ? $label : $label.'/'.$date->isoWeekYear();
+        }
+
+        return $this->scheduled_date->format('d.m.Y');
+    }
+
+    public function isFollowUpDue(): bool
+    {
+        return $this->follow_up_date !== null
+            && $this->follow_up_date->lte(Carbon::today())
+            && ! $this->status->isArchived();
+    }
+
+    // ---------- Verlauf ----------
+
+    /** Eintrag in den Verlauf schreiben (mit angemeldetem Benutzer und jetziger Zeit) */
+    public function logEvent(string $type, ?string $title = null, ?string $body = null, array $data = []): ChargeEvent
+    {
+        return $this->events()->create([
+            'user_id' => auth()->id(),
+            'type' => $type,
+            'title' => $title,
+            'body' => $body,
+            'data' => $data ?: null,
+            'occurred_at' => now(),
+        ]);
+    }
+
+    // ---------- Suche und Filter ----------
+
+    /** Ein Suchfeld über Charge-Nr., Material, AVV, Baustelle, Kunde und #Nummern (Kap. 6.1) */
+    public function scopeSearch(Builder $query, ?string $term): Builder
+    {
+        $term = trim((string) $term);
+        if ($term === '') {
+            return $query;
+        }
+        $number = WawiNumber::normalize($term);
+
+        return $query->where(function (Builder $q) use ($term, $number) {
+            $q->where('number', 'like', "%{$term}%")
+                ->orWhere('material', 'like', "%{$term}%")
+                ->orWhereHas('wasteCode', fn (Builder $w) => $w->where('code', 'like', "%{$term}%")->orWhere('description', 'like', "%{$term}%"))
+                ->orWhereHas('constructionSite', fn (Builder $s) => $s->search($term))
+                ->orWhereHas('disposalSite', fn (Builder $d) => $d->where('name', 'like', "%{$term}%"));
+            if ($number !== $term) {
+                $q->orWhere('number', 'like', "%{$number}%");
+            }
+        });
+    }
+
+    /** Statusfilter: offen, angebot, lauf, archiv, alle */
+    public function scopeStatusFilter(Builder $query, string $filter): Builder
+    {
+        $statuses = ChargeStatus::filters()[$filter][1] ?? null;
+
+        return $statuses === null
+            ? $query
+            : $query->whereIn('status', array_map(fn ($s) => $s->value, $statuses));
+    }
+
+    // ---------- Charge-Nummer ----------
+
+    /**
+     * Nächste freie Nummer im Jahr, z. B. CH-2026-0142.
+     * Zählt fortlaufend pro Jahr, auch gelöschte Chargen (Papierkorb) behalten ihre Nummer.
+     */
+    public static function nextNumber(?int $year = null): string
+    {
+        $year ??= (int) now()->format('Y');
+        $prefix = "CH-{$year}-";
+
+        $last = static::withTrashed()
+            ->where('number', 'like', $prefix.'%')
+            ->orderByDesc('number')
+            ->value('number');
+
+        $next = $last ? ((int) substr($last, strlen($prefix))) + 1 : 1;
+
+        return $prefix.str_pad((string) $next, 4, '0', STR_PAD_LEFT);
+    }
+
+    /** Neue Charge speichern und dabei sicher eine eindeutige Nummer vergeben */
+    public static function createWithNumber(array $attributes): self
+    {
+        return DB::transaction(function () use ($attributes) {
+            $charge = new static($attributes);
+            $charge->number = static::nextNumber();
+            $charge->status = ChargeStatus::Request;
+            $charge->created_by = auth()->id();
+            $charge->save();
+
+            return $charge;
+        });
+    }
+}

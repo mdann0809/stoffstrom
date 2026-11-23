@@ -4,7 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('titel', 'Start') · Stoffstrom</title>
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ filemtime(public_path('css/app.css')) }}">
+    <script src="{{ asset('js/app.js') }}?v={{ filemtime(public_path('js/app.js')) }}" defer></script>
 </head>
 <body>
     <header class="kopf">
@@ -17,11 +18,11 @@
             @auth
                 <nav class="menue" aria-label="Hauptmenü">
                     @can('buero')
-                        <a href="{{ route('start') }}" @class(['aktiv' => request()->routeIs('start')])>Chargen</a>
+                        <a href="{{ route('start') }}" @class(['aktiv' => request()->routeIs('start', 'chargen.*')])>Chargen</a>
                         <a href="{{ route('kunden.index') }}" @class(['aktiv' => request()->routeIs('kunden.*', 'ansprechpartner.*')])>Kunden</a>
                         <a href="{{ route('baustellen.index') }}" @class(['aktiv' => request()->routeIs('baustellen.*')])>Baustellen</a>
                         <a href="{{ route('entsorgungsstellen.index') }}" @class(['aktiv' => request()->routeIs('entsorgungsstellen.*', 'betreiber.*')])>Entsorgungsstellen</a>
-                        <a href="{{ route('verwaltung') }}" @class(['aktiv' => request()->routeIs('verwaltung', 'einstufungen.*', 'avv.*', 'benutzer.*')])>Verwaltung</a>
+                        <a href="{{ route('verwaltung') }}" @class(['aktiv' => request()->routeIs('verwaltung', 'einstufungen.*', 'avv.*', 'benutzer.*', 'container.*')])>Verwaltung</a>
                     @endcan
                     @if (auth()->user()->isDriver())
                         <a href="{{ route('fahrer') }}" @class(['aktiv' => request()->routeIs('fahrer')])>Container</a>

@@ -38,6 +38,12 @@ class ConstructionSiteController extends Controller
     {
         $site = ConstructionSite::create($this->validated($request));
 
+        // Kam der Nutzer aus "Neue Charge", geht es dorthin zurück (Baustelle schon ausgewählt)
+        if ($request->input('zurueck') === 'charge') {
+            return redirect()->route('chargen.create', ['baustelle' => $site->id])
+                ->with('status', "Baustelle „{$site->name}“ wurde angelegt. Jetzt die Charge erfassen.");
+        }
+
         return redirect()->route('baustellen.show', $site)
             ->with('status', "Baustelle „{$site->name}“ wurde angelegt.");
     }

@@ -45,14 +45,20 @@ class DisposalSite extends Model
         return $this->belongsTo(Classification::class, 'max_classification_id');
     }
 
+    /** Erlaubte Einheiten, z. B. ['t'] oder ['t', 'm³'] */
+    public function allowedUnits(): array
+    {
+        return array_values(array_filter([
+            $this->unit_tonnes ? 't' : null,
+            $this->unit_cubic_meters ? 'm³' : null,
+        ]));
+    }
+
     /** Erlaubte Einheiten für die Anzeige, z. B. "t, m³" oder "nur t" */
     public function unitsLabel(): string
     {
-        $units = array_filter([
-            $this->unit_tonnes ? 't' : null,
-            $this->unit_cubic_meters ? 'm³' : null,
-        ]);
+        $units = $this->allowedUnits();
 
-        return count($units) === 1 ? 'nur '.reset($units) : implode(', ', $units);
+        return count($units) === 1 ? 'nur '.$units[0] : implode(', ', $units);
     }
 }

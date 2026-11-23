@@ -66,6 +66,21 @@ Das legt die drei eigenen Gruben, die Einstufungsliste und den Kunden „Kieswer
 
 **AVV-Schlüssel:** werden aus der amtlichen Anlage der AVV übernommen (Datei `docs/stammdaten/avv.csv`), sobald die Quelle geklärt ist.
 
+## Chargen und Fachregeln
+
+Die Startseite zeigt die Chargen mit Suche und Statusfilter. Die Regeln (Arbeitsanweisung Kap. 5) stehen im Code an einer Stelle: `app/Services/ChargeRules.php`.
+
+| Regel | Was passiert |
+|---|---|
+| VE nötig (alle drei Gruben) | „Freigegeben“ und später gesperrt, bis an **dieser** Charge eine VE hängt |
+| Analytik nötig (Grube Linden) | gesperrt, bis an der Charge Deklaration/Analytik hängt (Ausnahme Sammelhaufwerk, ab Stufe 2) |
+| Gefährlicher AVV-Schlüssel (*) | gesperrt, bis Entsorgungsnachweis-Nr. und Ziel eingetragen sind |
+| Einstufung über dem Ziel | rote Warnung, blockiert aber nicht |
+| Grube Linden | Menge nur in Tonnen |
+| Container an anderer offener Charge | gelbe Warnung |
+
+Charge-Nummern werden automatisch vergeben: `CH-JJJJ-NNNN`, fortlaufend pro Jahr.
+
 ## Weitere Anleitungen
 
 Folgen in den nächsten Schritten: Backup und Wiederherstellung, Demodaten an/aus, Updates einspielen.

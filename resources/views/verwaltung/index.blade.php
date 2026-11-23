@@ -17,6 +17,10 @@
             <strong>AVV-Schlüssel</strong>
             <span class="klein-grau">Abfallschlüssel nach Abfallverzeichnis-Verordnung</span>
         </a>
+        <a class="kachel" href="{{ route('container.index') }}">
+            <strong>Container</strong>
+            <span class="klein-grau">Abrollcontainer mit Nummer und Größe</span>
+        </a>
         <a class="kachel" href="{{ route('betreiber.index') }}">
             <strong>Betreiber</strong>
             <span class="klein-grau">Betreiber der Entsorgungsstellen</span>

@@ -32,7 +32,23 @@
     </section>
 
     <section class="karte">
-        <h2>Chargen dieser Baustelle</h2>
-        <p class="klein-grau" style="margin:0">Folgt mit dem nächsten Schritt (Chargen).</p>
+        <div class="karte-kopf">
+            <h2>Chargen dieser Baustelle</h2>
+            @can('verwalten')
+                <a href="{{ route('chargen.create', ['baustelle' => $site->id]) }}" class="knopf knopf-klein">+ Neue Charge</a>
+            @endcan
+        </div>
+        @if ($site->charges->isEmpty())
+            <p class="klein-grau" style="margin:0">Noch keine Chargen.</p>
+        @else
+            <ul class="unterpunkte">
+                @foreach ($site->charges as $charge)
+                    <li>
+                        <span><a href="{{ route('chargen.show', $charge) }}"><strong>{{ $charge->number }}</strong></a> · {{ $charge->material }}</span>
+                        <x-status :status="$charge->status" />
+                    </li>
+                @endforeach
+            </ul>
+        @endif
     </section>
 @endsection

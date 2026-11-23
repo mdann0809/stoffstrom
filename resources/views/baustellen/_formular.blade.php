@@ -1,4 +1,7 @@
 <x-fehlerliste />
+@if (request('zurueck') || old('zurueck'))
+    <input type="hidden" name="zurueck" value="{{ old('zurueck', request('zurueck')) }}">
+@endif
 
 <div class="feld">
     <label for="customer_id">Kunde</label>

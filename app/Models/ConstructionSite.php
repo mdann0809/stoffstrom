@@ -21,6 +21,11 @@ class ConstructionSite extends Model
         return $this->belongsTo(Customer::class);
     }
 
+    public function charges(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(Charge::class)->latest();
+    }
+
     /** "#15957", bei internen Vorgängen ohne Nummer "intern", sonst null */
     public function displayNumber(): ?string
     {
