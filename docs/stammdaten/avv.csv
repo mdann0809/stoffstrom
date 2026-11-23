@@ -1,4 +1,6 @@
 schluessel;bezeichnung;gefaehrlich
-# Noch leer: Schlüssel und Bezeichnungen werden aus der amtlichen Anlage der AVV übernommen,
-# sobald Quelle und Startliste mit Mike geklärt sind. Nicht aus dem Gedächtnis befüllen.
-# Format pro Zeile:  [SCHLÜSSEL, z. B. 17 05 04];[BEZEICHNUNG LAUT AVV];[ja/nein]
+# Quelle: Anlage zur Abfallverzeichnis-Verordnung (AVV), https://www.gesetze-im-internet.de/avv/anlage.html
+#         Wortlaut übernommen am 23.11.2026. Nicht aus dem Gedächtnis ergänzen.
+# Startliste: von Mike bestätigt am 23.11.2026 ("Boden und Steine").
+17 05 04;Boden und Steine mit Ausnahme derjenigen, die unter 17 05 03 fallen;nein
+17 05 03;Boden und Steine, die gefährliche Stoffe enthalten;ja
