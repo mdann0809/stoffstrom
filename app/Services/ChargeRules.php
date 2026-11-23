@@ -159,7 +159,7 @@ class ChargeRules
     /**
      * Kurze Hinweise für die Spalte "Hinweise" in der Liste.
      *
-     * @return array<int, array{text: string, kind: string}>  kind: warn | info
+     * @return array<int, array{text: string, kind: string}> kind: warn | info
      */
     public static function hints(Charge $charge): array
     {

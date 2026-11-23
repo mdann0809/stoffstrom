@@ -2,20 +2,21 @@
 
 use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\Auth\LoginController;
-use App\Http\Controllers\TrashController;
 use App\Http\Controllers\ChargeController;
 use App\Http\Controllers\ChargeEventController;
-use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\ChargeLocationController;
-use App\Http\Controllers\ContainerController;
 use App\Http\Controllers\ClassificationController;
 use App\Http\Controllers\ConstructionSiteController;
 use App\Http\Controllers\ContactController;
+use App\Http\Controllers\ContainerController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DisposalSiteController;
+use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\OperatorController;
+use App\Http\Controllers\TrashController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\WasteCodeController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 // --- Anmeldung (nur für nicht angemeldete Besucher) ---
@@ -29,7 +30,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 
     // Startseite = Chargen-Liste; Fahrer werden in ihren Bereich weitergeleitet
-    Route::get('/', function (Illuminate\Http\Request $request) {
+    Route::get('/', function (Request $request) {
         if (auth()->user()->isDriver()) {
             return redirect()->route('fahrer');
         }

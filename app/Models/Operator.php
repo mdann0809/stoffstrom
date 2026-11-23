@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
 use App\Models\Concerns\HasAddress;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
@@ -12,7 +13,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 #[Fillable(['name', 'street', 'zip', 'city', 'contact_name', 'phone', 'email', 'notes'])]
 class Operator extends Model
 {
-    use \App\Models\Concerns\Auditable, HasAddress, SoftDeletes;
+    use Auditable, HasAddress, SoftDeletes;
 
     public function auditLabels(): array
     {

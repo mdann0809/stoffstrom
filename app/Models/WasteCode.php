@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * AVV-Abfallschlüssel (Abfallverzeichnis-Verordnung).
@@ -18,7 +19,7 @@ class WasteCode extends Model
         return ['is_hazardous' => 'boolean', 'usage_count' => 'integer'];
     }
 
-    public function charges(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function charges(): HasMany
     {
         return $this->hasMany(Charge::class);
     }

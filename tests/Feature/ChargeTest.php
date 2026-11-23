@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Enums\ChargeStatus;
 use App\Enums\DocumentCategory;
+use App\Enums\ExecutionType;
+use App\Models\AuditLog;
 use App\Models\Charge;
 use App\Models\Classification;
 use App\Models\ConstructionSite;
@@ -350,11 +352,11 @@ class ChargeTest extends TestCase
         ];
 
         $this->actingAs($this->admin)->put("/chargen/{$charge->id}", $data)->assertSessionHasNoErrors();
-        $this->assertSame(\App\Enums\ExecutionType::Regie, $charge->fresh()->execution_type);
+        $this->assertSame(ExecutionType::Regie, $charge->fresh()->execution_type);
 
         $this->actingAs($this->admin)->get("/chargen/{$charge->id}")->assertSee('auf Regie');
         $this->actingAs($this->admin)->get("/chargen/{$charge->id}/steckbrief")->assertViewHas('data', fn ($d) => $d['ausfuehrung'] === 'auf Regie');
-        $this->assertSame(['Ausführung', '–', 'auf Regie'], \App\Models\AuditLog::where('event', 'updated')->latest('id')->first()->changes['execution_type']);
+        $this->assertSame(['Ausführung', '–', 'auf Regie'], AuditLog::where('event', 'updated')->latest('id')->first()->changes['execution_type']);
 
         // "noch offen" (leer) ist beim Speichern erlaubt, Unsinn nicht
         $this->actingAs($this->admin)->put("/chargen/{$charge->id}", ['execution_type' => ''] + $data)->assertSessionHasNoErrors();

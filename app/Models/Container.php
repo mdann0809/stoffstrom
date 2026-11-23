@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -10,7 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 #[Fillable(['number', 'size_m3', 'notes', 'is_active'])]
 class Container extends Model
 {
-    use \App\Models\Concerns\Auditable;
+    use Auditable;
 
     public function auditLabels(): array
     {

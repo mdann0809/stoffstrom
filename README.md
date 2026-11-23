@@ -2,7 +2,19 @@
 
 Interne Web-App der Sand- und Kieswerk Rauscheröd Ulrich Alex GmbH für Entsorgungen (Chargen), Sammelhaufwerke und Container.
 
-Anforderungen: `docs/01_Arbeitsanweisung.md` · Plan der ersten Version: `docs/02_Erste_Version.md`
+Anforderungen: `docs/01_Arbeitsanweisung.md` · Plan der ersten Version: `docs/02_Erste_Version.md` · Stand der Abnahme: `docs/03_Abnahme_Version1.md`
+
+## Was die erste Version kann
+
+Lokal auf dem PC (mit Laravel Herd): Anmeldung mit drei Rollen, Stammdaten (Kunden, Baustellen, Betreiber, Entsorgungsstellen, Einstufungen, AVV, Container), **Chargen** mit Status und Fachregeln, Dokumente per Drag & Drop, Verlauf mit Notizen/Telefonnotizen/E-Mails, Startseite mit Kennzahlen, Steckbrief-Bild für WhatsApp, Papierkorb, Änderungsprotokoll, Backup.
+**Noch nicht:** Sammelhaufwerke (Stufe 2), Container- und Fahrer-Ansicht (Stufe 3), Livegang bei all-inkl und Archiv-Export (Stufe 4).
+
+## Ein Terminal im Projektordner öffnen
+
+Für die Befehle unten (`php artisan …`):
+1. Im Windows-Explorer den Ordner **Dokumente\stoffstrom-start** öffnen.
+2. Oben in die Adresszeile klicken, `powershell` eintippen und **Enter** drücken.
+3. Es öffnet sich ein blaues/schwarzes Fenster, das schon im richtigen Ordner steht. Dort den Befehl eintippen bzw. einfügen und **Enter** drücken.
 
 ## Technik
 
@@ -48,7 +60,7 @@ Dann der Reihe nach Name, Benutzername, Rolle (**Vollzugriff**) und zweimal das 
 
 Alle weiteren Benutzer legst du danach in der App an: **Menü „Benutzer“ → „+ Neuer Benutzer“**. Dort kannst du auch Rollen ändern, Benutzer deaktivieren und Passwörter neu setzen.
 
-**Sicherheit:** Nach 5 falschen Passwörtern ist die Anmeldung für 1 Minute gesperrt. Nach 120 Minuten ohne Aktivität wird man automatisch abgemeldet.
+**Sicherheit:** Nach 5 falschen Passwörtern ist die Anmeldung für 1 Minute gesperrt. Nach 120 Minuten ohne Aktivität wird man automatisch abgemeldet. Passwörter werden nur als sicherer Hash gespeichert. Jede Seite außer der Anmeldung verlangt Login; Ändern verlangt Vollzugriff (auf dem Server geprüft).
 
 ## Stammdaten und Vorbelegung
 
@@ -64,7 +76,7 @@ Das legt die drei eigenen Gruben, die Einstufungsliste und den Kunden „Kieswer
 
 **#Nummern:** Kunden- und Baustellennummern aus der Warenwirtschaft kannst du mit oder ohne `#` eingeben. Gespeichert werden sie ohne, angezeigt immer mit `#`. Jede Nummer darf nur einmal vorkommen.
 
-**AVV-Schlüssel:** werden aus der amtlichen Anlage der AVV übernommen (Datei `docs/stammdaten/avv.csv`), sobald die Quelle geklärt ist.
+**AVV-Schlüssel:** stehen in `docs/stammdaten/avv.csv`, Wortlaut aus der amtlichen Anlage der AVV (gesetze-im-internet.de, abgerufen 23.11.2026). Bisher: 17 05 04 und 17 05 03* (Boden und Steine). Weitere Schlüssel: Zeile in der Datei ergänzen (nur amtlichen Wortlaut!) und `php artisan db:seed` ausführen.
 
 ## Chargen und Fachregeln
 
@@ -142,6 +154,43 @@ php artisan stoffstrom:demodaten --entfernen
 
 Auf dem Live-System ist der Befehl gesperrt.
 
-## Updates einspielen
+## Updates einspielen (lokal)
 
-Folgt mit dem Livegang (Stufe 4).
+Wenn Claude die App weiterentwickelt hat (neue Funktionen, Fehlerbehebungen), sind die Dateien im Ordner schon aktuell. Danach einmal im Terminal:
+
+```powershell
+php artisan migrate
+```
+
+Das ergänzt neue Tabellen oder Felder in der Datenbank, **ohne** vorhandene Daten zu löschen. Sicherheitshalber vorher ein Backup machen (`php artisan stoffstrom:backup`).
+
+Falls `composer.json` geändert wurde (neue oder aktualisierte Bausteine), zusätzlich:
+
+```powershell
+composer install
+```
+
+Läuft danach etwas nicht wie erwartet: `php artisan optimize:clear` leert alle Zwischenspeicher.
+
+**Prüfen, ob alles funktioniert** (automatische Tests, dauern ca. 10 Sekunden, am Ende muss „passed“ stehen):
+
+```powershell
+php artisan test
+```
+
+Das Einspielen auf dem Live-Server (all-inkl) wird mit dem Livegang (Stufe 4) beschrieben.
+
+## Für Entwickler: wo was liegt
+
+| Was | Wo |
+|---|---|
+| Fachregeln (Freigabe, Warnungen) | `app/Services/ChargeRules.php` |
+| Kennzahlen der Startseite | `app/Services/ChargeOverview.php` |
+| Status, Rollen, Kategorien | `app/Enums/` |
+| E-Mails auslesen (.eml/.msg) | `app/Support/Mail/` |
+| Backup / Demodaten | `app/Services/Backup.php`, `app/Services/DemoData.php` |
+| Befehle `stoffstrom:*` | `app/Console/Commands/` |
+| Seiten (Blade) | `resources/views/` |
+| Gestaltung, JavaScript | `public/css/app.css`, `public/js/` |
+| Automatische Tests | `tests/Feature/` |
+| Einstellungen (Firma, Backup) | `config/stoffstrom.php` |

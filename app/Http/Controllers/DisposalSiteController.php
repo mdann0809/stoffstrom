@@ -8,6 +8,7 @@ use App\Models\Operator;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 /**
@@ -74,7 +75,7 @@ class DisposalSiteController extends Controller
 
         // Mindestens eine Mengeneinheit muss erlaubt sein
         if (! $request->boolean('unit_tonnes') && ! $request->boolean('unit_cubic_meters')) {
-            throw \Illuminate\Validation\ValidationException::withMessages([
+            throw ValidationException::withMessages([
                 'unit_tonnes' => 'Bitte mindestens eine Mengeneinheit erlauben (t oder m³).',
             ]);
         }
