@@ -8,7 +8,7 @@
 @section('inhalt')
     <div class="seitenkopf">
         <div>
-            <h1>{{ ChargeStatus::filters()[$filter][0] === 'Offen' ? 'Offene Chargen' : 'Chargen' }}</h1>
+            <h1>{{ $title }}</h1>
             <p class="untertitel">Alle Entsorgungsvorgänge auf einen Blick</p>
         </div>
         @can('verwalten')
@@ -16,9 +16,36 @@
         @endcan
     </div>
 
+    {{-- ---------- Kennzahlen (Klick filtert die Liste) ---------- --}}
+    <div class="kennzahlen">
+        <a href="{{ route('start') }}" @class(['kennzahl', 'aktiv' => $filter === 'offen'])>
+            <span class="kennzahl-titel">Offene Chargen</span>
+            <span class="kennzahl-wert">{{ $overview->open }}</span>
+        </a>
+        <a href="{{ route('start', ['filter' => 'angekuendigt']) }}" @class(['kennzahl', 'aktiv' => $filter === 'angekuendigt'])>
+            <span class="kennzahl-titel">Angekündigt bis KW {{ $overview->announcedUntil->isoWeek() }}</span>
+            <span class="kennzahl-wert">{{ count($overview->announcedIds) }}</span>
+        </a>
+        <a href="{{ route('start', ['filter' => 'nachfassen']) }}" @class(['kennzahl', 'kennzahl-gelb' => count($overview->followUpIds) > 0, 'aktiv' => $filter === 'nachfassen'])>
+            <span class="kennzahl-titel">Angebote zum Nachfassen</span>
+            <span class="kennzahl-wert">{{ count($overview->followUpIds) }}</span>
+        </a>
+        <a href="{{ route('start', ['filter' => 'handlung']) }}" @class(['kennzahl', 'kennzahl-rot' => count($overview->actionIds) > 0, 'aktiv' => $filter === 'handlung'])>
+            <span class="kennzahl-titel">Handlungsbedarf (Unterlagen fehlen, Warnung)</span>
+            <span class="kennzahl-wert">{{ count($overview->actionIds) }}</span>
+        </a>
+    </div>
+
+    @if (count($overview->followUpIds) > 0 && $filter !== 'nachfassen')
+        <div class="meldung meldung-hinweis" role="status">
+            <span style="flex:1 1 300px"><strong>Wiedervorlage fällig:</strong> {{ count($overview->followUpIds) === 1 ? '1 Charge wartet' : count($overview->followUpIds).' Chargen warten' }} auf Nachfassen.</span>
+            <a href="{{ route('start', ['filter' => 'nachfassen']) }}" style="font-weight:600">Anzeigen</a>
+        </div>
+    @endif
+
     <section class="karte karte-liste">
         <form method="GET" class="suchleiste" role="search">
-            <input type="hidden" name="filter" value="{{ $filter }}">
+            <input type="hidden" name="filter" value="{{ array_key_exists($filter, ChargeStatus::filters()) ? $filter : 'alle' }}">
             <label for="q" class="sr-only">Suche</label>
             <div class="suchfeld">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#55636f" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
@@ -34,7 +61,7 @@
         </form>
 
         <div class="tabelle-rahmen">
-            <table class="tabelle" style="min-width:1100px">
+            <table class="tabelle tabelle-chargen">
                 <thead>
                     <tr>
                         <th style="padding-left:20px">Charge</th>
@@ -52,34 +79,37 @@
                     @forelse ($charges as $charge)
                         @php($customer = $charge->customer())
                         <tr>
-                            <td style="padding-left:20px; vertical-align:top; white-space:nowrap"><a href="{{ route('chargen.show', $charge) }}"><strong>{{ $charge->number }}</strong></a></td>
-                            <td style="vertical-align:top">
+                            <td class="spalte-nr" data-label="Charge">
+                                <a href="{{ route('chargen.show', $charge) }}"><strong>{{ $charge->number }}</strong></a>
+                                <span class="nur-handy"><x-status :status="$charge->status" /></span>
+                            </td>
+                            <td data-label="Kunde">
                                 <div class="nummer">{{ $customer->displayNumber() ?? '–' }}</div>
                                 <div style="font-weight:600">{{ $customer->name }}</div>
                             </td>
-                            <td style="vertical-align:top">
+                            <td data-label="Baustelle">
                                 <div class="nummer">{{ $charge->constructionSite->displayNumber() ?? '–' }}</div>
                                 <div>{{ $charge->constructionSite->name }}</div>
                             </td>
-                            <td style="vertical-align:top">
+                            <td data-label="Material">
                                 <div>{{ $charge->material }}</div>
                                 <div class="klein-grau">{{ $charge->wasteCode?->displayCode() ?? 'AVV offen' }}</div>
                             </td>
-                            <td style="vertical-align:top; white-space:nowrap">{{ $charge->quantityLabel() }}</td>
-                            <td style="vertical-align:top">
+                            <td data-label="Menge" class="ohne-umbruch">{{ $charge->quantityLabel() }}</td>
+                            <td data-label="Ziel">
                                 {{ $charge->disposalSite?->name ?? 'offen' }}
                                 @if ($charge->disposalSite?->maxClassification)
                                     <span class="klein-grau">({{ $charge->disposalSite->maxClassification->name }})</span>
                                 @endif
                             </td>
-                            <td style="vertical-align:top"><x-status :status="$charge->status" /></td>
-                            <td style="vertical-align:top; white-space:nowrap">
+                            <td data-label="Status" class="nur-gross"><x-status :status="$charge->status" /></td>
+                            <td data-label="Termin" class="ohne-umbruch">
                                 {{ $charge->scheduleLabel() }}
                                 @if ($charge->follow_up_date && ! $charge->status->isArchived())
                                     <div class="klein-grau">WV {{ $charge->follow_up_date->format('d.m.') }}</div>
                                 @endif
                             </td>
-                            <td style="vertical-align:top; padding-right:20px">
+                            <td data-label="Hinweise" class="spalte-hinweise">
                                 @foreach (ChargeRules::hints($charge) as $hint)
                                     <span class="hinweis hinweis-{{ $hint['kind'] }}">{{ $hint['text'] }}</span>
                                 @endforeach

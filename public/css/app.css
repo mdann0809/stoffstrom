@@ -235,6 +235,51 @@ h1 { margin: 0; font-size: 28px; font-weight: 700; color: var(--dunkelblau); }
     font: inherit; font-size: 15px; background: #fff; color: var(--text);
 }
 
+/* ---------- Kennzahlen der Startseite ---------- */
+.kennzahlen { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.kennzahl {
+    display: flex; flex-direction: column; gap: 4px; padding: 18px 20px; border-radius: 12px;
+    background: #fff; border: 1px solid var(--rand); text-decoration: none; color: var(--dunkelblau);
+}
+.kennzahl:hover { border-color: var(--blau); color: var(--dunkelblau); }
+.kennzahl.aktiv { box-shadow: 0 0 0 3px #7cc1e4; }
+.kennzahl-titel { font-size: 13px; color: var(--text-leise); font-weight: 500; }
+.kennzahl-wert { font-size: 32px; font-weight: 700; line-height: 1.1; }
+.kennzahl-gelb { background: #fff7ec; border-color: #f1c98a; color: #7a4a00; }
+.kennzahl-gelb .kennzahl-titel { color: #7a4a00; }
+.kennzahl-rot { background: var(--fehler-hg); border-color: var(--fehler-rand); color: var(--fehler-text); }
+.kennzahl-rot .kennzahl-titel { color: var(--fehler-text); }
+.meldung-hinweis { background: #fff7ec; border-color: #f1c98a; color: #7a4a00; align-items: center; flex-wrap: wrap; }
+@media (max-width: 900px) { .kennzahlen { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Chargen-Tabelle: am PC Tabelle, am Handy eine Karte pro Charge */
+.tabelle-chargen { min-width: 1100px; }
+.tabelle-chargen td { vertical-align: top; }
+.tabelle-chargen .spalte-nr { padding-left: 20px; white-space: nowrap; }
+.tabelle-chargen .spalte-hinweise { padding-right: 20px; }
+.ohne-umbruch { white-space: nowrap; }
+.nur-handy { display: none; }
+@media (max-width: 760px) {
+    .tabelle-chargen { min-width: 0; }
+    .tabelle-chargen thead { display: none; }
+    .tabelle-chargen tr { display: block; padding: 14px 16px; border-top: 1px solid var(--rand); }
+    .tabelle-chargen td { display: flex; gap: 10px; padding: 3px 0; border: 0; }
+    .tabelle-chargen td::before {
+        content: attr(data-label); flex: 0 0 82px; font-size: 12px; color: var(--text-leise); padding-top: 2px;
+    }
+    .tabelle-chargen .spalte-nr { padding: 0 0 6px; justify-content: space-between; font-size: 16px; }
+    .tabelle-chargen .spalte-nr::before, .tabelle-chargen .spalte-hinweise:empty { display: none; }
+    .tabelle-chargen .spalte-hinweise { padding: 6px 0 0; display: block; }
+    .tabelle-chargen .spalte-hinweise::before { display: none; }
+    .tabelle-chargen .nur-gross { display: none; }
+    .tabelle-chargen .leer { display: block; }
+    .tabelle-chargen .leer::before { display: none; }
+    .nur-handy { display: inline; }
+    .kennzahl { padding: 14px; }
+    .kennzahl-wert { font-size: 26px; }
+    .suchleiste .filterleiste { width: 100%; }
+}
+
 /* ---------- Chargen ---------- */
 .abschnitt { margin: 8px 0 0; padding-top: 14px; border-top: 1px solid var(--rand); font-size: 16px; color: var(--dunkelblau); }
 .formular > .abschnitt:first-of-type { border-top: 0; padding-top: 0; margin-top: 0; }
@@ -319,6 +364,11 @@ details.aufklapp > summary::-webkit-details-marker { display: none; }
     .kopf-innen { gap: 12px; }
     .kopf-logo { height: 34px; }
     .kopf-appname { display: none; }
+    /* Menü am Handy: eine Zeile zum Wischen, unter Logo und Abmelden */
+    .kopf-innen { padding-top: 10px; padding-bottom: 6px; }
+    .menue { order: 3; flex: 1 0 100%; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 -16px; padding: 0 12px; }
+    .menue a { white-space: nowrap; padding: 10px 12px; }
+    .benutzer-box { order: 2; }
     h1 { font-size: 24px; }
     .benutzer-text { display: none; }
 }

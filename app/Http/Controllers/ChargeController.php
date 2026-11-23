@@ -11,6 +11,7 @@ use App\Models\Contact;
 use App\Models\Container;
 use App\Models\DisposalSite;
 use App\Models\WasteCode;
+use App\Services\ChargeOverview;
 use App\Services\ChargeRules;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -26,17 +27,30 @@ class ChargeController extends Controller
     /** Liste mit Suche und Statusfilter (Startseite) */
     public function index(Request $request): View
     {
-        $filter = array_key_exists($request->query('filter'), ChargeStatus::filters()) ? $request->query('filter') : 'offen';
+        $overview = ChargeOverview::compute();
+        $special = $overview->filters();
 
-        $charges = Charge::query()
+        $filter = (string) $request->query('filter', 'offen');
+        if (! array_key_exists($filter, ChargeStatus::filters()) && ! array_key_exists($filter, $special)) {
+            $filter = 'offen';
+        }
+
+        $query = Charge::query()
             ->with(['constructionSite.customer', 'wasteCode', 'classification', 'disposalSite.maxClassification', 'documents:id,charge_id,category', 'locations.container'])
-            ->search($request->query('q'))
-            ->statusFilter($filter)
-            ->orderByDesc('number')
-            ->paginate(50)
-            ->withQueryString();
+            ->search($request->query('q'));
 
-        return view('chargen.index', compact('charges', 'filter'));
+        // Kacheln filtern nach den berechneten Chargen, sonst nach Status
+        if (isset($special[$filter])) {
+            $query->whereIn('id', $special[$filter][1]);
+            $title = $special[$filter][0];
+        } else {
+            $query->statusFilter($filter);
+            $title = $filter === 'offen' ? 'Offene Chargen' : 'Chargen · '.ChargeStatus::filters()[$filter][0];
+        }
+
+        $charges = $query->orderByDesc('number')->paginate(50)->withQueryString();
+
+        return view('chargen.index', compact('charges', 'filter', 'overview', 'title'));
     }
 
     public function create(Request $request): View
