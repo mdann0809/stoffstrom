@@ -14,8 +14,14 @@ return new class extends Migration
         Schema::create('users', function (Blueprint $table) {
             $table->id();
             $table->string('name');
-            $table->string('email')->unique();
-            $table->timestamp('email_verified_at')->nullable();
+            // Anmeldung nur mit Benutzername + Passwort (Entscheidung Mike, 23.11.2026)
+            $table->string('username')->unique();
+            // E-Mail optional, nur für spätere E-Mail-Benachrichtigungen
+            $table->string('email')->nullable()->unique();
+            // full = Vollzugriff, read = Nur lesen, driver = Fahrer
+            $table->string('role', 20)->default('read');
+            // Deaktivierte Benutzer können sich nicht mehr anmelden
+            $table->boolean('is_active')->default(true);
             $table->string('password');
             $table->rememberToken();
             $table->timestamps();

@@ -26,6 +26,30 @@ Der Projektordner ist in Herd als Seite `stoffstrom` verknüpft. Falls die Adres
 herd link stoffstrom
 ```
 
+## Rollen
+
+| Rolle | Darf |
+|---|---|
+| Vollzugriff | alles, auch Benutzer verwalten |
+| Nur lesen | alles ansehen, nichts ändern |
+| Fahrer | nur den Container-Bereich |
+
+Die Rechte werden auf dem Server geprüft, nicht nur in der Oberfläche ausgeblendet.
+
+## Ersten Benutzer (Admin) anlegen
+
+Einmalig nach der Installation. Im Ordner `stoffstrom-start` ein Terminal öffnen und eingeben:
+
+```powershell
+php artisan stoffstrom:benutzer-anlegen
+```
+
+Dann der Reihe nach Name, Benutzername, Rolle (**Vollzugriff**) und zweimal das Passwort eingeben. Das Passwort ist beim Tippen unsichtbar, das ist normal. Es wird nur verschlüsselt (als Hash) gespeichert.
+
+Alle weiteren Benutzer legst du danach in der App an: **Menü „Benutzer“ → „+ Neuer Benutzer“**. Dort kannst du auch Rollen ändern, Benutzer deaktivieren und Passwörter neu setzen.
+
+**Sicherheit:** Nach 5 falschen Passwörtern ist die Anmeldung für 1 Minute gesperrt. Nach 120 Minuten ohne Aktivität wird man automatisch abgemeldet.
+
 ## Weitere Anleitungen
 
-Folgen in den nächsten Schritten: Benutzer anlegen, Backup und Wiederherstellung, Demodaten an/aus, Updates einspielen.
+Folgen in den nächsten Schritten: Backup und Wiederherstellung, Demodaten an/aus, Updates einspielen.
