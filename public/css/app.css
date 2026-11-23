@@ -346,6 +346,17 @@ details.aufklapp > summary { list-style: none; cursor: pointer; }
 details.aufklapp > summary::-webkit-details-marker { display: none; }
 .aufklapp-inhalt { margin-top: 12px; padding: 16px; border: 1px solid var(--rand); border-radius: 12px; background: #fff; }
 
+/* Auswahl als große Knöpfe (z. B. Ausführung: Regie / Leistung / Festpreis) */
+.auswahl-knoepfe { display: flex; flex-wrap: wrap; gap: 8px; }
+.auswahl-knopf { position: relative; }
+.auswahl-knopf input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.auswahl-knopf span {
+    display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 8px;
+    border: 1px solid var(--rand-feld); background: #fff; font-size: 14px; font-weight: 600; cursor: pointer; color: var(--text-mittel);
+}
+.auswahl-knopf input:checked + span { background: var(--dunkelblau); border-color: var(--dunkelblau); color: #fff; }
+.auswahl-knopf input:focus-visible + span { outline: 3px solid #7cc1e4; outline-offset: 2px; }
+
 /* Steckbrief-Bild: Vorschau so groß wie möglich, aber ganz sichtbar */
 .steckbrief-bild {
     display: block; width: 100%; max-width: 450px; height: auto; margin: 0 auto;

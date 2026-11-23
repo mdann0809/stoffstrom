@@ -112,8 +112,25 @@
 <x-feld name="disposal_proof_number" label="Entsorgungsnachweis-Nr." :value="$charge->disposal_proof_number"
         hilfe="Pflicht bei gefährlichem Abfall (AVV-Schlüssel mit *), sonst leer lassen." />
 
-{{-- ---------- Termine ---------- --}}
-<h2 class="abschnitt">Termine</h2>
+{{-- ---------- Transport und Termine ---------- --}}
+<h2 class="abschnitt">Transport und Termine</h2>
+
+<div class="feld">
+    <span class="label" id="execution_type_label">Ausführung (steht auf dem Steckbrief für den Fahrer)</span>
+    <div class="auswahl-knoepfe" role="radiogroup" aria-labelledby="execution_type_label">
+        <label class="auswahl-knopf">
+            <input type="radio" name="execution_type" value="" @checked(old('execution_type', $charge->execution_type?->value) === null || old('execution_type', $charge->execution_type?->value) === '')>
+            <span>noch offen</span>
+        </label>
+        @foreach (\App\Enums\ExecutionType::options() as $value => $label)
+            <label class="auswahl-knopf">
+                <input type="radio" name="execution_type" value="{{ $value }}" @checked(old('execution_type', $charge->execution_type?->value) === $value)>
+                <span>{{ $label }}</span>
+            </label>
+        @endforeach
+    </div>
+    @error('execution_type') <span class="fehler">{{ $message }}</span> @enderror
+</div>
 
 <div class="feld-reihe">
     <div>

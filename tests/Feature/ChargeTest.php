@@ -337,6 +337,30 @@ class ChargeTest extends TestCase
         $this->assertSame(1, $charge->locations()->count());
     }
 
+    // ---------- Ausführung: Regie / Leistung / Festpreis ----------
+
+    public function test_ausfuehrung_speichern_anzeigen_und_auf_steckbrief(): void
+    {
+        $charge = $this->charge();
+        $data = [
+            'construction_site_id' => $this->site->id,
+            'material' => 'Bodenaushub',
+            'execution_type' => 'regie',
+        ];
+
+        $this->actingAs($this->admin)->put("/chargen/{$charge->id}", $data)->assertSessionHasNoErrors();
+        $this->assertSame(\App\Enums\ExecutionType::Regie, $charge->fresh()->execution_type);
+
+        $this->actingAs($this->admin)->get("/chargen/{$charge->id}")->assertSee('auf Regie');
+        $this->actingAs($this->admin)->get("/chargen/{$charge->id}/steckbrief")->assertViewHas('data', fn ($d) => $d['ausfuehrung'] === 'auf Regie');
+        $this->assertSame(['Ausführung', '–', 'auf Regie'], \App\Models\AuditLog::where('event', 'updated')->latest('id')->first()->changes['execution_type']);
+
+        // "noch offen" (leer) ist erlaubt, Unsinn nicht
+        $this->actingAs($this->admin)->put("/chargen/{$charge->id}", ['execution_type' => ''] + $data)->assertSessionHasNoErrors();
+        $this->assertNull($charge->fresh()->execution_type);
+        $this->actingAs($this->admin)->put("/chargen/{$charge->id}", ['execution_type' => 'gratis'] + $data)->assertSessionHasErrors('execution_type');
+    }
+
     // ---------- Anzeige: erst Name, dann #Nummer (Vorgabe Mike) ----------
 
     public function test_name_steht_immer_vor_der_nummer(): void

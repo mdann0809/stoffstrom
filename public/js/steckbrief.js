@@ -114,6 +114,25 @@
         if (draw) { ctx.fillStyle = C.blau; ctx.fillRect(x, y, w, 6); }
         y += 6 + 24 * s;
 
+        // ---------- Ausführung (Regie / Leistung / Festpreis) – gleich oben, gut sichtbar ----------
+        if (data.ausfuehrung) {
+            box(C.dunkel, null, function (ix, iy, iw, d) {
+                var saved = draw; draw = d;
+                text('AUSFÜHRUNG', ix, iy + 28 * s, font(28 * s, 700), '#cfe6f3');
+                var h = 40 * s;
+                h += para(data.ausfuehrung.toUpperCase(), ix, iy + h, iw, 52 * s, 800, '#ffffff', 60 * s);
+                draw = saved;
+                return h;
+            });
+        } else {
+            box('#eef1f4', C.rand, function (ix, iy, iw, d) {
+                var saved = draw; draw = d;
+                var h = para('Ausführung: noch offen – bitte im Büro nachfragen', ix, iy, iw, 34 * s, 600, C.grau, 42 * s);
+                draw = saved;
+                return h;
+            });
+        }
+
         // ---------- Material ----------
         box(C.hellblau, null, function (ix, iy, iw, d) {
             var saved = draw; draw = d;

@@ -144,6 +144,7 @@
                             @endif
                         </dd>
                     </div>
+                    <div><dt>Ausführung</dt><dd>{{ $charge->execution_type?->label() ?? '– noch offen –' }}</dd></div>
                     <div><dt>Termin</dt><dd>{{ $charge->scheduleLabel() }}</dd></div>
                     <div>
                         <dt>Wiedervorlage</dt>

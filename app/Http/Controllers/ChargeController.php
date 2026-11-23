@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\ChargeStatus;
+use App\Enums\ExecutionType;
 use App\Models\Charge;
 use App\Models\ChargeEvent;
 use App\Models\Classification;
@@ -114,6 +115,7 @@ class ChargeController extends Controller
             'zielAdresse' => $target?->addressLine() ?: null,
             'annahmeBis' => $target?->maxClassification?->name,
             'betreiber' => $target?->operator?->name,
+            'ausfuehrung' => $charge->execution_type?->label(),
             'hinweise' => $charge->driver_notes,
             'firma' => config('stoffstrom.firma.name').' · '.config('stoffstrom.firma.telefon'),
             'datum' => now()->format('d.m.Y'),
@@ -235,6 +237,7 @@ class ChargeController extends Controller
             'sampling_date' => ['nullable', 'date'],
             'disposal_proof_number' => ['nullable', 'string', 'max:50'],
             'disposal_site_id' => ['nullable', Rule::exists('disposal_sites', 'id')->whereNull('deleted_at')],
+            'execution_type' => ['nullable', Rule::enum(ExecutionType::class)],
             'scheduled_date' => ['nullable', 'date'],
             'scheduled_is_week' => ['boolean'],
             'follow_up_date' => ['nullable', 'date'],

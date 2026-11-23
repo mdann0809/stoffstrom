@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\ChargeStatus;
 use App\Enums\DocumentCategory;
+use App\Enums\ExecutionType;
 use App\Enums\LocationType;
 use App\Models\Concerns\Auditable;
 use App\Support\WawiNumber;
@@ -23,7 +24,7 @@ use Illuminate\Support\Facades\DB;
 #[Fillable([
     'construction_site_id', 'contact_id', 'material', 'waste_code_id', 'classification_id',
     'quantity', 'quantity_unit', 'quantity_approx', 'sampling_by', 'sampling_date',
-    'disposal_proof_number', 'disposal_site_id', 'scheduled_date', 'scheduled_is_week',
+    'disposal_proof_number', 'disposal_site_id', 'execution_type', 'scheduled_date', 'scheduled_is_week',
     'follow_up_date', 'not_ordered_reason', 'driver_notes',
 ])]
 class Charge extends Model
@@ -46,6 +47,7 @@ class Charge extends Model
             'sampling_date' => 'Probenahme Datum',
             'disposal_proof_number' => 'Entsorgungsnachweis-Nr.',
             'disposal_site_id' => 'Ziel',
+            'execution_type' => 'Ausführung',
             'scheduled_date' => 'Termin',
             'scheduled_is_week' => 'Termin nur KW',
             'follow_up_date' => 'Wiedervorlage',
@@ -74,6 +76,7 @@ class Charge extends Model
     {
         return [
             'status' => ChargeStatus::class,
+            'execution_type' => ExecutionType::class,
             'quantity' => 'decimal:2',
             'quantity_approx' => 'boolean',
             'sampling_date' => 'date',

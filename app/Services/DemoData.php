@@ -149,7 +149,10 @@ class DemoData
             ['type' => 'phone', 'title' => 'Auftrag', 'body' => 'Bauleiter angerufen: Auftrag kommt per Mail, Zufahrt über Kirchfeldweg.', 'data' => ['partner' => 'Hr. Maier'], 'occurred_at' => $today->copy()->subDays(5)->setTime(10, 30)],
             ['type' => 'email', 'title' => 'AW: Entsorgung Bodenaushub Kirchfeld', 'body' => 'Abfuhr ab KW '.$weekDate(2)->isoWeek().' möglich, VE folgt.', 'data' => ['from' => 'Hr. Maier'], 'occurred_at' => $today->copy()->subDays(4)->setTime(15, 58)],
         ]);
-        $created['0139']->forceFill(['disposal_proof_number' => 'DEMO-ENA-0001'])->save();
+        $created['0139']->forceFill(['disposal_proof_number' => 'DEMO-ENA-0001', 'execution_type' => 'leistung'])->save();
+        $c141->forceFill(['execution_type' => 'regie'])->save();
+        $created['0142']->forceFill(['execution_type' => 'festpreis'])->save();
+        $created['0144']->forceFill(['execution_type' => 'leistung'])->save();
         $created['0137']->forceFill(['follow_up_date' => $today])->save();
         $created['0119']->forceFill(['not_ordered_reason' => 'zu teuer'])->save();
 
