@@ -146,7 +146,8 @@ Dazu gibt es **„Nicht beauftragt“**. Das ist das Archiv für Angebote ohne A
 Eine Charge kann erst auf **„Freigegeben“** (und alle späteren Status) gesetzt werden, wenn:
 1. **VE:** Ist an der Entsorgungsstelle „VE erforderlich“ gesetzt, muss **an dieser Charge** ein Dokument der Kategorie VE hängen. **Eine VE pro Charge**, eine VE pro Baustelle reicht nicht.
 2. **Analytik:** Ist an der Entsorgungsstelle „Analytik erforderlich“ gesetzt (Grube Linden), muss **an der Charge** ein Dokument „Deklaration/Analytik“ hängen. **Einzige Ausnahme:** Die Charge ist einem **Sammelhaufwerk** zugeordnet (5.7).
-3. **Gefährlicher Abfall:** Entsorgungsnachweis-Nr. und Entsorger sind ausgefüllt.
+3. **Gefährlicher Abfall:** Entsorgungsnachweis-Nr. und Entsorger sind ausgefüllt. (Entsorger = Ziel/Entsorgungsstelle, bestätigt von Mike am 23.11.2026)
+4. **Ausführung** (Regie / Leistung / Festpreis) ist festgelegt (ergänzt am 23.11.2026, Mike). Der rote Hinweis erscheint erst ab Status „Beauftragt“.
 
 Fehlt etwas, zeigt die Charge oben einen deutlichen roten Hinweis mit Direkt-Button (z. B. „VE hochladen“).
 

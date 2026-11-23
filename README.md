@@ -75,6 +75,7 @@ Die Startseite zeigt die Chargen mit Suche und Statusfilter. Die Regeln (Arbeits
 | VE nötig (alle drei Gruben) | „Freigegeben“ und später gesperrt, bis an **dieser** Charge eine VE hängt |
 | Analytik nötig (Grube Linden) | gesperrt, bis an der Charge Deklaration/Analytik hängt (Ausnahme Sammelhaufwerk, ab Stufe 2) |
 | Gefährlicher AVV-Schlüssel (*) | gesperrt, bis Entsorgungsnachweis-Nr. und Ziel eingetragen sind |
+| Ausführung (Regie / Leistung / Festpreis) | gesperrt, bis sie festgelegt ist; roter Hinweis ab „Beauftragt“ |
 | Einstufung über dem Ziel | rote Warnung, blockiert aber nicht |
 | Grube Linden | Menge nur in Tonnen |
 | Container an anderer offener Charge | gelbe Warnung |

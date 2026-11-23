@@ -46,7 +46,7 @@ class OverviewTest extends TestCase
     private function charge(ChargeStatus $status, array $attributes = []): Charge
     {
         $this->actingAs($this->admin);
-        $charge = Charge::createWithNumber(['construction_site_id' => $this->site->id, 'material' => 'Boden'] + $attributes);
+        $charge = Charge::createWithNumber($attributes + ['construction_site_id' => $this->site->id, 'material' => 'Boden', 'execution_type' => 'regie']);
         $charge->forceFill(['status' => $status])->save();
 
         return $charge;
@@ -74,6 +74,8 @@ class OverviewTest extends TestCase
             'classification_id' => Classification::where('name', 'Z1.1')->value('id'),
         ]);
         $tooHigh->documents()->create(['category' => DocumentCategory::Ve, 'original_name' => 've.pdf']);
+        // Beauftragt, ohne Ausführung -> Handlungsbedarf
+        $noExecution = $this->charge(ChargeStatus::Ordered, ['execution_type' => null]);
         // Anfrage mit fehlender VE -> noch kein Handlungsbedarf
         $this->charge(ChargeStatus::Request, ['disposal_site_id' => $rauscheroed]);
         // Archiv zählt nirgends
@@ -82,11 +84,11 @@ class OverviewTest extends TestCase
 
         $overview = ChargeOverview::compute();
 
-        $this->assertSame(8, $overview->open);
+        $this->assertSame(9, $overview->open);
         $this->assertSame([$announced->id], $overview->announcedIds);
         $this->assertSame(50, $overview->announcedUntil->isoWeek());
         $this->assertSame([$followUp->id], $overview->followUpIds);
-        $this->assertEqualsCanonicalizing([$missingVe->id, $tooHigh->id], $overview->actionIds);
+        $this->assertEqualsCanonicalizing([$missingVe->id, $tooHigh->id, $noExecution->id], $overview->actionIds);
     }
 
     public function test_kachel_filtert_die_liste(): void

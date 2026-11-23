@@ -345,11 +345,11 @@
                                 <select id="status" name="status">
                                     @foreach (ChargeStatus::cases() as $option)
                                         <option value="{{ $option->value }}" @selected($option === $charge->status)>
-                                            {{ $option->label() }}{{ $option->needsRelease() && $problems ? ' (gesperrt: Unterlagen fehlen)' : '' }}
+                                            {{ $option->label() }}{{ $option->needsRelease() && $releaseBlocked ? ' (gesperrt: Angaben fehlen)' : '' }}
                                         </option>
                                     @endforeach
                                 </select>
-                                <span class="hilfe">„Freigegeben“ und alle späteren Status gehen erst, wenn oben keine roten Hinweise mehr stehen.</span>
+                                <span class="hilfe">„Freigegeben“ und alle späteren Status gehen erst, wenn VE/Analytik (je nach Ziel) da sind und die Ausführung festgelegt ist.</span>
                             </div>
                             <div class="feld" data-show-when="status=not_ordered">
                                 <label for="not_ordered_reason">Grund (optional)</label>

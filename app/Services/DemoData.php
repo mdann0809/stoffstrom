@@ -153,6 +153,11 @@ class DemoData
         $c141->forceFill(['execution_type' => 'regie'])->save();
         $created['0142']->forceFill(['execution_type' => 'festpreis'])->save();
         $created['0144']->forceFill(['execution_type' => 'leistung'])->save();
+        // Ab "Freigegeben" muss die Ausführung feststehen
+        foreach (['0135', '0117', '0104'] as $no) {
+            $created[$no]->forceFill(['execution_type' => 'regie'])->save();
+        }
+        $created['0131']->forceFill(['execution_type' => 'festpreis'])->save();
         $created['0137']->forceFill(['follow_up_date' => $today])->save();
         $created['0119']->forceFill(['not_ordered_reason' => 'zu teuer'])->save();
 

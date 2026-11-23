@@ -68,6 +68,7 @@ class ChargeTest extends TestCase
             'waste_code_id' => $this->avv('17 05 04')->id,
             'quantity' => 600,
             'quantity_unit' => 't',
+            'execution_type' => 'regie',
         ], $attributes));
     }
 
@@ -341,7 +342,7 @@ class ChargeTest extends TestCase
 
     public function test_ausfuehrung_speichern_anzeigen_und_auf_steckbrief(): void
     {
-        $charge = $this->charge();
+        $charge = $this->charge(['execution_type' => null]);
         $data = [
             'construction_site_id' => $this->site->id,
             'material' => 'Bodenaushub',
@@ -355,10 +356,31 @@ class ChargeTest extends TestCase
         $this->actingAs($this->admin)->get("/chargen/{$charge->id}/steckbrief")->assertViewHas('data', fn ($d) => $d['ausfuehrung'] === 'auf Regie');
         $this->assertSame(['Ausführung', '–', 'auf Regie'], \App\Models\AuditLog::where('event', 'updated')->latest('id')->first()->changes['execution_type']);
 
-        // "noch offen" (leer) ist erlaubt, Unsinn nicht
+        // "noch offen" (leer) ist beim Speichern erlaubt, Unsinn nicht
         $this->actingAs($this->admin)->put("/chargen/{$charge->id}", ['execution_type' => ''] + $data)->assertSessionHasNoErrors();
         $this->assertNull($charge->fresh()->execution_type);
         $this->actingAs($this->admin)->put("/chargen/{$charge->id}", ['execution_type' => 'gratis'] + $data)->assertSessionHasErrors('execution_type');
+    }
+
+    public function test_ohne_ausfuehrung_keine_freigabe(): void
+    {
+        // Ziel ohne VE-/Analytik-Pflicht, damit nur die Ausführung fehlt
+        $deponie = DisposalSite::create(['name' => 'Deponie Test', 'unit_tonnes' => true]);
+        $charge = $this->charge(['disposal_site_id' => $deponie->id, 'execution_type' => null]);
+
+        $this->assertSame(['execution'], array_column(ChargeRules::releaseProblems($charge), 'key'));
+        $this->setStatus($charge, ChargeStatus::Released)->assertSessionHasErrors('status');
+        $this->assertStringContainsString('Ausführung fehlt', session('errors')->first('status'));
+
+        // Bei "Anfrage" noch kein roter Hinweis, ab "Beauftragt" schon
+        $this->assertSame([], ChargeRules::visibleProblems($charge));
+        $this->setStatus($charge, ChargeStatus::Ordered)->assertSessionHasNoErrors();
+        $this->assertSame(['execution'], array_column(ChargeRules::visibleProblems($charge->fresh()), 'key'));
+        $this->actingAs($this->admin)->get('/')->assertSee('Ausführung fehlt');
+
+        $charge->update(['execution_type' => 'festpreis']);
+        $this->setStatus($charge, ChargeStatus::Released)->assertSessionHasNoErrors();
+        $this->assertSame(ChargeStatus::Released, $charge->fresh()->status);
     }
 
     // ---------- Anzeige: erst Name, dann #Nummer (Vorgabe Mike) ----------

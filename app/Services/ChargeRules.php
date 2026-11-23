@@ -47,7 +47,17 @@ class ChargeRules
             ];
         }
 
-        // 3. Gefährlicher Abfall: Entsorgungsnachweis-Nr. und Entsorger (= Ziel) müssen ausgefüllt sein
+        // 3. Ausführung (Regie / Leistung / Festpreis) muss feststehen – der Fahrer braucht sie
+        //    auf dem Steckbrief (Vorgabe Mike, 23.11.2026)
+        if ($charge->execution_type === null) {
+            $problems[] = [
+                'key' => 'execution',
+                'title' => 'Ausführung fehlt',
+                'text' => 'Bitte festlegen, ob auf Regie, auf Leistung oder als Festpreis ausgeführt wird. Das steht auf dem Steckbrief für den Fahrer.',
+            ];
+        }
+
+        // 4. Gefährlicher Abfall: Entsorgungsnachweis-Nr. und Entsorger (= Ziel) müssen ausgefüllt sein
         if ($charge->isHazardous()) {
             if (blank($charge->disposal_proof_number)) {
                 $problems[] = [
@@ -66,6 +76,20 @@ class ChargeRules
         }
 
         return $problems;
+    }
+
+    /**
+     * Für die Anzeige (rote Hinweise): wie releaseProblems, aber "Ausführung fehlt"
+     * erst ab "Beauftragt" – bei Anfrage/Angebot steht sie oft noch nicht fest.
+     */
+    public static function visibleProblems(Charge $charge): array
+    {
+        $early = $charge->status->step() !== null && $charge->status->step() < ChargeStatus::Ordered->step();
+
+        return array_values(array_filter(
+            self::releaseProblems($charge),
+            fn ($problem) => ! ($early && $problem['key'] === 'execution'),
+        ));
     }
 
     /** Darf die Charge auf diesen Status gesetzt werden? */
@@ -141,10 +165,11 @@ class ChargeRules
     {
         $hints = [];
         if (! $charge->status->isArchived()) {
-            foreach (self::releaseProblems($charge) as $problem) {
+            foreach (self::visibleProblems($charge) as $problem) {
                 $hints[] = ['text' => match ($problem['key']) {
                     've' => 'VE fehlt',
                     'analysis' => 'Analytik fehlt',
+                    'execution' => 'Ausführung fehlt',
                     'proof_number' => 'Nachweis-Nr. fehlt',
                     'disposer' => 'Entsorger fehlt',
                 }, 'kind' => 'warn'];

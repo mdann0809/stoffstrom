@@ -79,7 +79,8 @@ class ChargeController extends Controller
 
         return view('chargen.show', [
             'charge' => $charge,
-            'problems' => ChargeRules::releaseProblems($charge),
+            'problems' => ChargeRules::visibleProblems($charge),
+            'releaseBlocked' => ChargeRules::releaseProblems($charge) !== [],
             'classificationTooHigh' => ChargeRules::classificationTooHigh($charge),
             'containerConflicts' => ChargeRules::containerConflicts($charge),
             'containers' => Container::where('is_active', true)->ordered()->get(),

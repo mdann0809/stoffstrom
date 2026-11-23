@@ -45,6 +45,7 @@ class DocumentTest extends TestCase
             'quantity' => 600,
             'quantity_unit' => 't',
             'disposal_site_id' => DisposalSite::where('name', 'Grube Linden')->value('id'),
+            'execution_type' => 'leistung',
         ]);
     }
 
