@@ -39,6 +39,12 @@ class Customer extends Model
         return $this->hasMany(ConstructionSite::class)->orderBy('name');
     }
 
+    /** Anzeige: immer ERST der Name, DANN die Nummer, z. B. "Huber Tiefbau GmbH #100850" (Vorgabe Mike) */
+    public function nameWithNumber(): string
+    {
+        return trim($this->name.' '.($this->displayNumber() ?? ''));
+    }
+
     /** "#100850", beim internen Kunden "intern", sonst null */
     public function displayNumber(): ?string
     {

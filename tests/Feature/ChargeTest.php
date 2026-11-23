@@ -337,6 +337,27 @@ class ChargeTest extends TestCase
         $this->assertSame(1, $charge->locations()->count());
     }
 
+    // ---------- Anzeige: erst Name, dann #Nummer (Vorgabe Mike) ----------
+
+    public function test_name_steht_immer_vor_der_nummer(): void
+    {
+        $charge = $this->charge();
+        $reader = User::factory()->readOnly()->create();
+
+        $this->assertSame('Huber Tiefbau GmbH #100850', $this->site->customer->nameWithNumber());
+        $this->assertSame('Baugebiet Kirchfeld #15957', $this->site->nameWithNumber());
+
+        foreach (['/', "/chargen/{$charge->id}", '/kunden', '/baustellen', "/kunden/{$this->site->customer_id}"] as $url) {
+            $html = $this->actingAs($reader)->get($url)->assertOk()->getContent();
+            $this->assertLessThan(strpos($html, '#100850'), strpos($html, 'Huber Tiefbau GmbH'), "Kundenname vor Nummer: {$url}");
+        }
+        foreach (['/', "/chargen/{$charge->id}", '/baustellen'] as $url) {
+            $html = $this->actingAs($reader)->get($url)->getContent();
+            $this->assertLessThan(strpos($html, '#15957'), strpos($html, 'Baugebiet Kirchfeld'), "Baustelle vor Nummer: {$url}");
+        }
+        $this->actingAs($this->admin)->get('/chargen/create')->assertSee('Baugebiet Kirchfeld #15957 — Huber Tiefbau GmbH #100850');
+    }
+
     // ---------- Suche und Liste ----------
 
     public function test_suche_findet_charge_ueber_raute_nummer_kunde_und_material(): void

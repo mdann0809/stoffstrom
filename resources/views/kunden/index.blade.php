@@ -29,8 +29,8 @@
                     @forelse ($customers as $customer)
                         <tr>
                             <td style="padding-left:20px">
-                                <div class="nummer">{{ $customer->displayNumber() ?? '–' }}</div>
                                 <a href="{{ route('kunden.show', $customer) }}"><strong>{{ $customer->name }}</strong></a>
+                                <div class="nummer">{{ $customer->displayNumber() ?? '–' }}</div>
                             </td>
                             <td>{{ trim($customer->zip.' '.$customer->city) ?: '–' }}</td>
                             <td>{{ $customer->phone ?: '–' }}</td>

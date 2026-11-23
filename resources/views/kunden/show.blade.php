@@ -101,8 +101,8 @@
                     @foreach ($customer->constructionSites as $site)
                         <li>
                             <div>
-                                <span class="nummer">{{ $site->displayNumber() ?? '–' }}</span>
                                 <a href="{{ route('baustellen.show', $site) }}"><strong>{{ $site->name }}</strong></a>
+                                <span class="nummer">{{ $site->displayNumber() ?? '' }}</span>
                                 <div class="klein-grau">{{ $site->addressLine() ?: 'keine Adresse' }}</div>
                             </div>
                         </li>

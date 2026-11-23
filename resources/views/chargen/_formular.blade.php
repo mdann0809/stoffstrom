@@ -6,13 +6,13 @@
 
 <div class="feld">
     <label for="construction_site_id">Baustelle (und damit Kunde)</label>
-    <input type="search" class="filter" data-filter-for="construction_site_id" placeholder="Liste durchsuchen: #Nummer, Baustelle oder Kunde …" aria-label="Baustellen-Liste durchsuchen">
+    <input type="search" class="filter" data-filter-for="construction_site_id" placeholder="Liste durchsuchen: Baustelle, Kunde oder #Nummer …" aria-label="Baustellen-Liste durchsuchen">
     <select id="construction_site_id" name="construction_site_id" required size="1" @class(['ungueltig' => $errors->has('construction_site_id')])>
         <option value="">– bitte wählen –</option>
         @foreach ($sites as $site)
             <option value="{{ $site->id }}" data-customer="{{ $site->customer_id }}"
                     @selected((string) old('construction_site_id', $charge->construction_site_id) === (string) $site->id)>
-                {{ $site->displayNumber() ? $site->displayNumber().' ' : '' }}{{ $site->name }} — {{ $site->customer->displayNumber() ? $site->customer->displayNumber().' ' : '' }}{{ $site->customer->name }}
+                {{ $site->nameWithNumber() }} — {{ $site->customer->nameWithNumber() }}
             </option>
         @endforeach
     </select>

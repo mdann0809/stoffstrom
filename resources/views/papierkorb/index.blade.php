@@ -16,8 +16,8 @@
     @php
         $gruppen = [
             ['Chargen', 'charge', $charges, fn ($c) => $c->number.' · '.$c->material, fn ($c) => ($c->constructionSite?->name ?? '')],
-            ['Baustellen', 'baustelle', $sites, fn ($s) => trim(($s->displayNumber() ?? '').' '.$s->name), fn ($s) => $s->customer?->name ?? ''],
-            ['Kunden', 'kunde', $customers, fn ($k) => trim(($k->displayNumber() ?? '').' '.$k->name), fn ($k) => $k->city ?? ''],
+            ['Baustellen', 'baustelle', $sites, fn ($s) => $s->nameWithNumber(), fn ($s) => $s->customer?->nameWithNumber() ?? ''],
+            ['Kunden', 'kunde', $customers, fn ($k) => $k->nameWithNumber(), fn ($k) => $k->city ?? ''],
         ];
     @endphp
 

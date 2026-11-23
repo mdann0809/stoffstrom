@@ -28,12 +28,12 @@
                     @forelse ($sites as $site)
                         <tr>
                             <td style="padding-left:20px">
-                                <div class="nummer">{{ $site->displayNumber() ?? '–' }}</div>
                                 <a href="{{ route('baustellen.show', $site) }}"><strong>{{ $site->name }}</strong></a>
+                                <div class="nummer">{{ $site->displayNumber() ?? '–' }}</div>
                             </td>
                             <td>
-                                <div class="nummer">{{ $site->customer->displayNumber() ?? '' }}</div>
                                 <a href="{{ route('kunden.show', $site->customer) }}">{{ $site->customer->name }}</a>
+                                <div class="nummer">{{ $site->customer->displayNumber() ?? '' }}</div>
                             </td>
                             <td>{{ $site->addressLine() ?: '–' }}</td>
                         </tr>

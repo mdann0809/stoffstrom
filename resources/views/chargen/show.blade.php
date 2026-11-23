@@ -24,8 +24,8 @@
     {{-- ---------- Pfad und Kopf ---------- --}}
     <nav class="pfad" aria-label="Pfad">
         <a href="{{ route('start') }}">Chargen</a><span>›</span>
-        <a href="{{ route('kunden.show', $customer) }}">{{ $customer->displayNumber() }} {{ $customer->name }}</a><span>›</span>
-        <a href="{{ route('baustellen.show', $site) }}">{{ $site->displayNumber() }} {{ $site->name }}</a><span>›</span>
+        <a href="{{ route('kunden.show', $customer) }}">{{ $customer->nameWithNumber() }}</a><span>›</span>
+        <a href="{{ route('baustellen.show', $site) }}">{{ $site->nameWithNumber() }}</a><span>›</span>
         <span style="color:var(--text); font-weight:600">{{ $charge->number }}</span>
     </nav>
 
@@ -37,8 +37,8 @@
             </div>
             <p class="untertitel">
                 {{ $charge->number }} ·
-                <strong class="nummer">{{ $customer->displayNumber() }}</strong> {{ $customer->name }} ·
-                <strong class="nummer">{{ $site->displayNumber() }}</strong> {{ $site->name }}
+                {{ $customer->name }} <strong class="nummer">{{ $customer->displayNumber() }}</strong> ·
+                {{ $site->name }} <strong class="nummer">{{ $site->displayNumber() }}</strong>
             </p>
         </div>
         <div class="formular-knoepfe">

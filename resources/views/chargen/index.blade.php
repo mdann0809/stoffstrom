@@ -84,12 +84,12 @@
                                 <span class="nur-handy"><x-status :status="$charge->status" /></span>
                             </td>
                             <td data-label="Kunde">
-                                <div class="nummer">{{ $customer->displayNumber() ?? '–' }}</div>
                                 <div style="font-weight:600">{{ $customer->name }}</div>
+                                <div class="nummer">{{ $customer->displayNumber() ?? '–' }}</div>
                             </td>
                             <td data-label="Baustelle">
-                                <div class="nummer">{{ $charge->constructionSite->displayNumber() ?? '–' }}</div>
                                 <div>{{ $charge->constructionSite->name }}</div>
+                                <div class="nummer">{{ $charge->constructionSite->displayNumber() ?? '–' }}</div>
                             </td>
                             <td data-label="Material">
                                 <div>{{ $charge->material }}</div>

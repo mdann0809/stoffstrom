@@ -6,7 +6,7 @@
     <div class="seitenkopf">
         <div>
             <nav class="pfad" aria-label="Pfad">
-                <a href="{{ route('kunden.show', $site->customer) }}">{{ $site->customer->displayNumber() }} {{ $site->customer->name }}</a>
+                <a href="{{ route('kunden.show', $site->customer) }}">{{ $site->customer->nameWithNumber() }}</a>
                 <span>›</span><span>{{ $site->name }}</span>
             </nav>
             <h1>{{ $site->name }}</h1>

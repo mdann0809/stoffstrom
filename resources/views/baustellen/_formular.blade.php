@@ -9,7 +9,7 @@
         <option value="">– bitte wählen –</option>
         @foreach ($customers as $customer)
             <option value="{{ $customer->id }}" @selected((string) old('customer_id', $site->customer_id) === (string) $customer->id)>
-                {{ $customer->displayNumber() ? $customer->displayNumber().' ' : '' }}{{ $customer->name }}
+                {{ $customer->nameWithNumber() }}
             </option>
         @endforeach
     </select>

@@ -25,4 +25,4 @@ Interne Web-App der Sand- und Kieswerk Rauscheröd Ulrich Alex GmbH (Ortenburg).
 - Firmenfarben `#0075AE` / `#00496D`, Logo in `assets/`
 
 ## Begriffe
-Charge = ein Entsorgungsvorgang (ein Material von einer Baustelle) · VE = Verantwortliche Erklärung · AVV = Abfallverzeichnis-Verordnung · #-Nummern = interne Kunden-/Baustellennummern aus der Warenwirtschaft, immer mit `#` anzeigen · Sammelhaufwerk = Haufwerk in Grube Linden, Nummer `JJJJ-NN`
+Charge = ein Entsorgungsvorgang (ein Material von einer Baustelle) · VE = Verantwortliche Erklärung · AVV = Abfallverzeichnis-Verordnung · #-Nummern = interne Kunden-/Baustellennummern aus der Warenwirtschaft, immer mit `#` anzeigen, und zwar **immer NACH dem Namen**: „Huber Tiefbau GmbH #100850“, „Baugebiet Kirchfeld #15957“ (nie „#100850 Huber …“; im Code `nameWithNumber()`) · Sammelhaufwerk = Haufwerk in Grube Linden, Nummer `JJJJ-NN`

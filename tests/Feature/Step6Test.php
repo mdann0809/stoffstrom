@@ -198,8 +198,8 @@ class Step6Test extends TestCase
         // Genau diese Daten bekommt das Bild
         $data = $response->viewData('data');
         $this->assertSame($charge->number, $data['nummer']);
-        $this->assertSame('#15957 Baugebiet Kirchfeld', $data['baustelle']);
-        $this->assertSame('#100850 Huber Tiefbau GmbH', $data['kunde']);
+        $this->assertSame('Baugebiet Kirchfeld #15957', $data['baustelle']);
+        $this->assertSame('Huber Tiefbau GmbH #100850', $data['kunde']);
         $this->assertSame('Hr. Maier (Bauleiter)', $data['vorOrt']);
         $this->assertSame('0170 1234567', $data['telefon']);
         $this->assertSame('Grube Linden · Verfüllung', $data['ziel']);

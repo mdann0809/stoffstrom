@@ -40,6 +40,12 @@ class ConstructionSite extends Model
         return $this->hasMany(Charge::class)->latest();
     }
 
+    /** Anzeige: immer ERST die Bezeichnung, DANN die Nummer, z. B. "Baugebiet Kirchfeld #15957" (Vorgabe Mike) */
+    public function nameWithNumber(): string
+    {
+        return trim($this->name.' '.($this->displayNumber() ?? ''));
+    }
+
     /** "#15957", bei internen Vorgängen ohne Nummer "intern", sonst null */
     public function displayNumber(): ?string
     {
