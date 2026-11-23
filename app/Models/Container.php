@@ -10,6 +10,13 @@ use Illuminate\Database\Eloquent\Model;
 #[Fillable(['number', 'size_m3', 'notes', 'is_active'])]
 class Container extends Model
 {
+    use \App\Models\Concerns\Auditable;
+
+    public function auditLabels(): array
+    {
+        return ['number' => 'Nummer', 'size_m3' => 'Größe m³', 'notes' => 'Notiz', 'is_active' => 'Aktiv'];
+    }
+
     protected function casts(): array
     {
         return ['is_active' => 'boolean', 'size_m3' => 'integer'];

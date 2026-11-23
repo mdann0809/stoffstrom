@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
 use App\Models\Concerns\HasAddress;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
@@ -23,7 +24,25 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 ])]
 class DisposalSite extends Model
 {
-    use HasAddress, SoftDeletes;
+    use Auditable, HasAddress, SoftDeletes;
+
+    public function auditLabels(): array
+    {
+        return [
+            'operator_id' => 'Betreiber', 'name' => 'Name', 'type' => 'Typ', 'street' => 'Straße', 'zip' => 'PLZ',
+            'city' => 'Ort', 'max_classification_id' => 'Annahme bis', 'requires_ve' => 'VE erforderlich',
+            'requires_analysis' => 'Analytik erforderlich', 'unit_tonnes' => 'Einheit t', 'unit_cubic_meters' => 'Einheit m³',
+            'notes' => 'Notizen',
+        ];
+    }
+
+    public function auditRelations(): array
+    {
+        return [
+            'operator_id' => [Operator::class, 'name'],
+            'max_classification_id' => [Classification::class, 'name'],
+        ];
+    }
 
     protected function casts(): array
     {

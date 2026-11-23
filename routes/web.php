@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\TrashController;
 use App\Http\Controllers\ChargeController;
 use App\Http\Controllers\ChargeEventController;
 use App\Http\Controllers\DocumentController;
@@ -70,6 +72,14 @@ Route::middleware('auth')->group(function () {
         Route::post('/chargen/{charge}/lagerorte', [ChargeLocationController::class, 'store'])->name('chargen.lagerorte.store');
         Route::delete('/chargen/{charge}/lagerorte/{location}', [ChargeLocationController::class, 'destroy'])->name('chargen.lagerorte.destroy');
 
+        // Papierkorb: löschen, wiederherstellen, endgültig löschen
+        Route::delete('/chargen/{charge}', [TrashController::class, 'deleteCharge'])->name('chargen.destroy');
+        Route::delete('/baustellen/{site}', [TrashController::class, 'deleteSite'])->name('baustellen.destroy');
+        Route::delete('/kunden/{customer}', [TrashController::class, 'deleteCustomer'])->name('kunden.destroy');
+        Route::get('/papierkorb', [TrashController::class, 'index'])->name('papierkorb');
+        Route::post('/papierkorb/{type}/{id}/wiederherstellen', [TrashController::class, 'restore'])->whereNumber('id')->name('papierkorb.restore');
+        Route::delete('/papierkorb/{type}/{id}', [TrashController::class, 'forceDelete'])->whereNumber('id')->name('papierkorb.force');
+
         // Dokumente und Verlauf
         Route::post('/chargen/{charge}/dokumente', [DocumentController::class, 'store'])->name('dokumente.store');
         Route::delete('/dokumente/{document}', [DocumentController::class, 'destroy'])->name('dokumente.destroy');
@@ -91,6 +101,8 @@ Route::middleware('auth')->group(function () {
         Route::resource('einstufungen', ClassificationController::class)->only(['index'])->parameters($parameters);
         Route::resource('chargen', ChargeController::class)->only(['show'])->parameters($parameters);
         Route::get('/dokumente/{document}', [DocumentController::class, 'show'])->name('dokumente.show');
+        Route::get('/chargen/{charge}/steckbrief', [ChargeController::class, 'factSheet'])->name('chargen.steckbrief');
+        Route::get('/protokoll/{type}/{id}', [AuditLogController::class, 'show'])->whereNumber('id')->name('protokoll');
         Route::resource('container', ContainerController::class)->only(['index'])->parameters($parameters);
         Route::get('/avv', [WasteCodeController::class, 'index'])->name('avv.index');
         Route::view('/verwaltung', 'verwaltung.index')->name('verwaltung');

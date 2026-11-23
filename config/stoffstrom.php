@@ -1,0 +1,20 @@
+<?php
+
+/*
+ * Einstellungen speziell für Stoffstrom.
+ */
+return [
+
+    // Firmendaten für die Fußzeile des Steckbriefs (aus dem abgestimmten Entwurf)
+    'firma' => [
+        'name' => 'Sand- und Kieswerk Rauscheröd Ulrich Alex GmbH',
+        'telefon' => '08542-96040',
+        'email' => 'info@kwr-alex.de',
+    ],
+
+    // Backups: Ordner (nicht öffentlich) und wie viele Tage sie aufbewahrt werden (Kap. 8)
+    'backup' => [
+        'ordner' => storage_path('app/backups'),
+        'aufbewahren_tage' => 30,
+    ],
+];

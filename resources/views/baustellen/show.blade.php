@@ -12,9 +12,18 @@
             <h1>{{ $site->name }}</h1>
             <p class="untertitel"><span class="nummer">{{ $site->displayNumber() ?? 'ohne Baustellennummer' }}</span></p>
         </div>
-        @can('verwalten')
-            <a href="{{ route('baustellen.edit', $site) }}" class="knopf">Bearbeiten</a>
-        @endcan
+        <div class="formular-knoepfe">
+            <a href="{{ route('protokoll', ['baustelle', $site->id]) }}" class="knopf knopf-klein">Protokoll</a>
+            @can('verwalten')
+                <a href="{{ route('baustellen.edit', $site) }}" class="knopf">Bearbeiten</a>
+                <form method="POST" action="{{ route('baustellen.destroy', $site) }}"
+                      data-frage="Baustelle {{ $site->name }} in den Papierkorb legen?" onsubmit="return confirm(this.dataset.frage)">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="knopf knopf-gefahr">Löschen</button>
+                </form>
+            @endcan
+        </div>
     </div>
 
     <section class="karte">

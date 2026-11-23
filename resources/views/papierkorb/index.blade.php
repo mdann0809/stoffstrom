@@ -1,0 +1,56 @@
+@extends('layouts.app')
+
+@section('titel', 'Papierkorb')
+
+@section('inhalt')
+    <div>
+        <nav class="pfad" aria-label="Pfad"><a href="{{ route('verwaltung') }}">Verwaltung</a><span>›</span><span>Papierkorb</span></nav>
+        <h1>Papierkorb</h1>
+        <p class="untertitel">Gelöschte Einträge lassen sich hier wiederherstellen. „Endgültig löschen“ kann man nicht rückgängig machen.</p>
+    </div>
+
+    @if ($errors->has('papierkorb'))
+        <div class="meldung meldung-fehler" role="alert">{{ $errors->first('papierkorb') }}</div>
+    @endif
+
+    @php
+        $gruppen = [
+            ['Chargen', 'charge', $charges, fn ($c) => $c->number.' · '.$c->material, fn ($c) => ($c->constructionSite?->name ?? '')],
+            ['Baustellen', 'baustelle', $sites, fn ($s) => trim(($s->displayNumber() ?? '').' '.$s->name), fn ($s) => $s->customer?->name ?? ''],
+            ['Kunden', 'kunde', $customers, fn ($k) => trim(($k->displayNumber() ?? '').' '.$k->name), fn ($k) => $k->city ?? ''],
+        ];
+    @endphp
+
+    @foreach ($gruppen as [$label, $type, $items, $title, $sub])
+        <section class="karte">
+            <h2>{{ $label }} ({{ $items->count() }})</h2>
+            @if ($items->isEmpty())
+                <p class="klein-grau" style="margin:0">Leer.</p>
+            @else
+                <ul class="unterpunkte">
+                    @foreach ($items as $item)
+                        <li>
+                            <div>
+                                <strong>{{ $title($item) }}</strong>
+                                <div class="klein-grau">{{ $sub($item) }} · gelöscht am {{ $item->deleted_at->format('d.m.Y H:i') }}</div>
+                            </div>
+                            <div class="formular-knoepfe">
+                                <form method="POST" action="{{ route('papierkorb.restore', [$type, $item->id]) }}">
+                                    @csrf
+                                    <button type="submit" class="knopf knopf-klein">Wiederherstellen</button>
+                                </form>
+                                <form method="POST" action="{{ route('papierkorb.force', [$type, $item->id]) }}"
+                                      data-frage="„{{ $title($item) }}“ endgültig löschen? Das kann nicht rückgängig gemacht werden.{{ $type === 'charge' ? ' Alle Dokumente dieser Charge werden ebenfalls gelöscht.' : '' }}"
+                                      onsubmit="return confirm(this.dataset.frage)">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="knopf knopf-klein knopf-gefahr">Endgültig löschen</button>
+                                </form>
+                            </div>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+        </section>
+    @endforeach
+@endsection

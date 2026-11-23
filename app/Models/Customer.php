@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
 use App\Models\Concerns\HasAddress;
 use App\Support\WawiNumber;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -13,7 +14,15 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 #[Fillable(['number', 'name', 'street', 'zip', 'city', 'phone', 'email', 'notes', 'is_internal'])]
 class Customer extends Model
 {
-    use HasAddress, SoftDeletes;
+    use Auditable, HasAddress, SoftDeletes;
+
+    public function auditLabels(): array
+    {
+        return [
+            'number' => 'Kundennummer', 'name' => 'Name', 'street' => 'Straße', 'zip' => 'PLZ',
+            'city' => 'Ort', 'phone' => 'Telefon', 'email' => 'E-Mail', 'notes' => 'Notizen',
+        ];
+    }
 
     protected function casts(): array
     {

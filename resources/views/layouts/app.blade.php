@@ -48,6 +48,9 @@
         @if (session('status'))
             <div class="meldung meldung-ok" role="status">{{ session('status') }}</div>
         @endif
+        @if ($errors->has('loeschen'))
+            <div class="meldung meldung-fehler" role="alert">{{ $errors->first('loeschen') }}</div>
+        @endif
 
         @yield('inhalt')
     </main>

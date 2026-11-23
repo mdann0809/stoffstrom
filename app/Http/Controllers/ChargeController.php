@@ -85,6 +85,14 @@ class ChargeController extends Controller
         ]);
     }
 
+    /** Steckbrief für die Fahrer (A4 zum Drucken) – ohne Preise und interne Notizen (Kap. 6.5) */
+    public function factSheet(Charge $charge): View
+    {
+        $charge->load(['constructionSite.customer', 'contact', 'wasteCode', 'classification', 'disposalSite.operator', 'disposalSite.maxClassification']);
+
+        return view('chargen.steckbrief', compact('charge'));
+    }
+
     public function edit(Charge $charge): View
     {
         return view('chargen.edit', $this->formData($charge));

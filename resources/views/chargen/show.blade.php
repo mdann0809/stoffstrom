@@ -41,12 +41,16 @@
                 <strong class="nummer">{{ $site->displayNumber() }}</strong> {{ $site->name }}
             </p>
         </div>
-        @can('verwalten')
-            <div class="formular-knoepfe">
+        <div class="formular-knoepfe">
+            <a href="{{ route('chargen.steckbrief', $charge) }}" class="knopf" target="_blank" rel="noopener">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"></path><rect x="3" y="9" width="18" height="8" rx="2"></rect><path d="M6 14h12v7H6z"></path></svg>
+                Steckbrief drucken
+            </a>
+            @can('verwalten')
                 <a href="{{ route('chargen.edit', $charge) }}" class="knopf">Bearbeiten</a>
                 <a href="#status-aendern" class="knopf knopf-primaer">Status ändern</a>
-            </div>
-        @endcan
+            @endcan
+        </div>
     </div>
 
     {{-- ---------- Statusleiste ---------- --}}
@@ -359,6 +363,14 @@
                             <button type="submit" class="knopf">Reaktivieren (zurück auf den Status davor)</button>
                         </form>
                     @endif
+                    <hr class="trenner" style="margin:18px 0 14px">
+                    <form method="POST" action="{{ route('chargen.destroy', $charge) }}"
+                          data-frage="Charge {{ $charge->number }} in den Papierkorb legen? Sie lässt sich dort wiederherstellen."
+                          onsubmit="return confirm(this.dataset.frage)">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="knopf knopf-klein knopf-gefahr">Charge löschen (Papierkorb)</button>
+                    </form>
                 </section>
             @endcan
         </div>
@@ -474,6 +486,7 @@
                     <li class="klein-grau">Noch keine Einträge.</li>
                 @endforelse
             </ol>
+            <a href="{{ route('protokoll', ['charge', $charge->id]) }}" style="display:inline-block; margin-top:8px; font-size:13px">Vollständiges Änderungsprotokoll anzeigen</a>
         </aside>
     </div>
 @endsection

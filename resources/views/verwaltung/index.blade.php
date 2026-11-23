@@ -26,6 +26,10 @@
             <span class="klein-grau">Betreiber der Entsorgungsstellen</span>
         </a>
         @can('verwalten')
+            <a class="kachel" href="{{ route('papierkorb') }}">
+                <strong>Papierkorb</strong>
+                <span class="klein-grau">Gelöschte Chargen, Baustellen und Kunden wiederherstellen</span>
+            </a>
             <a class="kachel" href="{{ route('benutzer.index') }}">
                 <strong>Benutzer</strong>
                 <span class="klein-grau">Zugänge, Rollen, Passwörter</span>

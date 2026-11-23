@@ -12,7 +12,15 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 #[Fillable(['name', 'street', 'zip', 'city', 'contact_name', 'phone', 'email', 'notes'])]
 class Operator extends Model
 {
-    use HasAddress, SoftDeletes;
+    use \App\Models\Concerns\Auditable, HasAddress, SoftDeletes;
+
+    public function auditLabels(): array
+    {
+        return [
+            'name' => 'Name', 'street' => 'Straße', 'zip' => 'PLZ', 'city' => 'Ort',
+            'contact_name' => 'Ansprechpartner', 'phone' => 'Telefon', 'email' => 'E-Mail', 'notes' => 'Notizen',
+        ];
+    }
 
     public function disposalSites(): HasMany
     {

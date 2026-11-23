@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\ChargeStatus;
 use App\Enums\DocumentCategory;
 use App\Enums\LocationType;
+use App\Models\Concerns\Auditable;
 use App\Support\WawiNumber;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -27,7 +28,42 @@ use Illuminate\Support\Facades\DB;
 ])]
 class Charge extends Model
 {
-    use SoftDeletes;
+    use Auditable, SoftDeletes;
+
+    public function auditLabels(): array
+    {
+        return [
+            'status' => 'Status',
+            'construction_site_id' => 'Baustelle',
+            'contact_id' => 'Ansprechpartner',
+            'material' => 'Material',
+            'waste_code_id' => 'AVV-Schlüssel',
+            'classification_id' => 'Einstufung',
+            'quantity' => 'Menge',
+            'quantity_unit' => 'Einheit',
+            'quantity_approx' => 'Menge ca.',
+            'sampling_by' => 'Probenahme Gutachter/Labor',
+            'sampling_date' => 'Probenahme Datum',
+            'disposal_proof_number' => 'Entsorgungsnachweis-Nr.',
+            'disposal_site_id' => 'Ziel',
+            'scheduled_date' => 'Termin',
+            'scheduled_is_week' => 'Termin nur KW',
+            'follow_up_date' => 'Wiedervorlage',
+            'not_ordered_reason' => 'Grund Nicht-Beauftragung',
+            'driver_notes' => 'Hinweise für Fahrer',
+        ];
+    }
+
+    public function auditRelations(): array
+    {
+        return [
+            'construction_site_id' => [ConstructionSite::class, 'name'],
+            'contact_id' => [Contact::class, 'label'],
+            'waste_code_id' => [WasteCode::class, 'displayCode'],
+            'classification_id' => [Classification::class, 'name'],
+            'disposal_site_id' => [DisposalSite::class, 'name'],
+        ];
+    }
 
     /** Erlaubte Mengeneinheiten: gespeicherter Wert => Anzeige */
     public const UNITS = ['t' => 't', 'm3' => 'm³'];

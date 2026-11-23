@@ -89,8 +89,58 @@ Charge-Nummern werden automatisch vergeben: `CH-JJJJ-NNNN`, fortlaufend pro Jahr
 - E-Mails (.eml und Outlook-.msg) werden ausgelesen: Betreff, Absender, Datum und Text erscheinen im Verlauf. Das Auslesen ist ohne Zusatzbibliothek selbst programmiert (`app/Support/Mail/`).
 - Im Verlauf gibt es Notizen, Telefonnotizen (mit Gesprächspartner, Thema, Datum) und E-Mails (als Datei oder eingefügter Text).
 
-**Wichtig für lokale Uploads:** In Laravel Herd ist PHP anfangs auf 2 MB pro Datei begrenzt. Damit 20 MB gehen, muss in Herd unter den PHP-Einstellungen die maximale Upload-Größe erhöht werden (siehe Abschnitt oben bzw. Anleitung von Claude).
+**Wichtig für lokale Uploads:** In Laravel Herd ist PHP anfangs auf 2 MB pro Datei begrenzt. Auf diesem PC wurde das am 23.11.2026 in `C:\Users\<Name>\.config\herd\bin\php85\php.ini` geändert: `upload_max_filesize = 20M`, `post_max_size = 100M` (Sicherung daneben: `php.ini.vor-stoffstrom.bak`). Danach Herd neu starten.
 
-## Weitere Anleitungen
+## Steckbrief, Papierkorb, Änderungsprotokoll
 
-Folgen in den nächsten Schritten: Backup und Wiederherstellung, Demodaten an/aus, Updates einspielen.
+- **Steckbrief:** auf der Charge „Steckbrief drucken“. Es öffnet sich eine A4-Seite; „Drucken / als PDF speichern“ druckt sie oder speichert sie als PDF. Keine Preise, keine internen Notizen. Firmendaten in der Fußzeile: `config/stoffstrom.php`.
+- **Papierkorb:** Chargen, Baustellen und Kunden werden beim Löschen nur in den Papierkorb gelegt (Verwaltung → Papierkorb). Dort wiederherstellen oder endgültig löschen (mit Rückfrage, nicht rückgängig zu machen). Eine Baustelle mit Chargen bzw. ein Kunde mit Baustellen lässt sich nicht löschen.
+- **Änderungsprotokoll:** Jede Änderung an Chargen, Kunden, Baustellen, Containern, Entsorgungsstellen und Betreibern wird mit Benutzer, Zeit, altem und neuem Wert gespeichert. Ansehen: Link „Vollständiges Änderungsprotokoll“ bzw. „Protokoll“.
+
+## Backup (Ebene 1)
+
+**Backup anlegen** (lokal von Hand, live später jede Nacht per Cronjob):
+
+```powershell
+php artisan stoffstrom:backup
+```
+
+Das erzeugt eine ZIP-Datei in `storage/app/backups/` (nicht öffentlich) mit
+- allen Tabellen als JSON (`datenbank/*.json`) – funktioniert für SQLite und MySQL,
+- bei SQLite zusätzlich der kompletten Datenbank-Datei (`datenbank/database.sqlite`),
+- allen Dokumenten (`dokumente/…`),
+- einer Beschreibung (`backup-info.json`).
+
+Backups, die älter als **30 Tage** sind, löscht der Befehl automatisch. Achtung: Das Backup enthält alle Daten (auch die verschlüsselten Passwörter) – ZIP-Dateien nur an sicheren Orten aufbewahren.
+
+**Wiederherstellen** (ersetzt ALLE jetzigen Daten und Dokumente):
+
+```powershell
+php artisan stoffstrom:backup-wiederherstellen
+```
+
+- Ohne Angabe wird das **neueste** Backup genommen. Ein bestimmtes Backup: Dateinamen dahinter schreiben, z. B. `php artisan stoffstrom:backup-wiederherstellen stoffstrom-backup-2026-11-23_164622.zip`
+- Vorher wird automatisch ein **Sicherheits-Backup** des jetzigen Stands angelegt.
+- Danach sind alle Benutzer abgemeldet.
+- Auf einem neuen Rechner/Server vorher einmal `php artisan migrate` ausführen (legt die leeren Tabellen an).
+- Getestet: automatischer Test `tests/Feature/Step6Test.php` (Backup → Daten ändern → Wiederherstellen → alter Stand inkl. Dateien ist zurück).
+
+## Demodaten zum Ausprobieren
+
+Erfundene Kunden, Baustellen und 11 Chargen aus dem Entwurf (Nummern `DEMO-…`):
+
+```powershell
+php artisan stoffstrom:demodaten
+```
+
+Wieder vollständig entfernen (echte Daten bleiben unberührt):
+
+```powershell
+php artisan stoffstrom:demodaten --entfernen
+```
+
+Auf dem Live-System ist der Befehl gesperrt.
+
+## Updates einspielen
+
+Folgt mit dem Livegang (Stufe 4).

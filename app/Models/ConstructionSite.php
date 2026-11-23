@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
 use App\Models\Concerns\HasAddress;
 use App\Support\WawiNumber;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -14,7 +15,20 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 #[Fillable(['customer_id', 'number', 'name', 'street', 'zip', 'city', 'notes'])]
 class ConstructionSite extends Model
 {
-    use HasAddress, SoftDeletes;
+    use Auditable, HasAddress, SoftDeletes;
+
+    public function auditLabels(): array
+    {
+        return [
+            'customer_id' => 'Kunde', 'number' => 'Baustellennummer', 'name' => 'Bezeichnung',
+            'street' => 'Straße', 'zip' => 'PLZ', 'city' => 'Ort', 'notes' => 'Notizen',
+        ];
+    }
+
+    public function auditRelations(): array
+    {
+        return ['customer_id' => [Customer::class, 'name']];
+    }
 
     public function customer(): BelongsTo
     {

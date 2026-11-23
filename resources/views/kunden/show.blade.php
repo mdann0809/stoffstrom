@@ -9,9 +9,20 @@
             <h1>{{ $customer->name }}</h1>
             <p class="untertitel"><span class="nummer">{{ $customer->displayNumber() ?? 'ohne Kundennummer' }}</span></p>
         </div>
-        @can('verwalten')
-            <a href="{{ route('kunden.edit', $customer) }}" class="knopf">Bearbeiten</a>
-        @endcan
+        <div class="formular-knoepfe">
+            <a href="{{ route('protokoll', ['kunde', $customer->id]) }}" class="knopf knopf-klein">Protokoll</a>
+            @can('verwalten')
+                <a href="{{ route('kunden.edit', $customer) }}" class="knopf">Bearbeiten</a>
+                @unless ($customer->is_internal)
+                    <form method="POST" action="{{ route('kunden.destroy', $customer) }}"
+                          data-frage="Kunde {{ $customer->name }} in den Papierkorb legen?" onsubmit="return confirm(this.dataset.frage)">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="knopf knopf-gefahr">Löschen</button>
+                    </form>
+                @endunless
+            @endcan
+        </div>
     </div>
 
     <section class="karte">

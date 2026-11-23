@@ -34,6 +34,7 @@
                         <td>{{ $container->notes ?: '–' }}</td>
                         <td>{!! $container->is_active ? '<span class="pill pill-gruen">aktiv</span>' : '<span class="pill">ausgemustert</span>' !!}</td>
                         <td style="text-align:right; padding-right:20px">
+                            <a href="{{ route('protokoll', ['container', $container->id]) }}" class="knopf knopf-klein">Protokoll</a>
                             @can('verwalten')
                                 <a href="{{ route('container.edit', $container) }}" class="knopf knopf-klein">Bearbeiten</a>
                             @endcan

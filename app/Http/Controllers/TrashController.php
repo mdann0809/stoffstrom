@@ -1,0 +1,134 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\AuditLog;
+use App\Models\Charge;
+use App\Models\ConstructionSite;
+use App\Models\Customer;
+use App\Models\Document;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\View\View;
+
+/**
+ * Papierkorb (Kap. 5.9): Löschen legt nur in den Papierkorb, dort wiederherstellen
+ * oder – mit Rückfrage – endgültig löschen. Alles nur mit Vollzugriff.
+ */
+class TrashController extends Controller
+{
+    public function index(): View
+    {
+        return view('papierkorb.index', [
+            'charges' => Charge::onlyTrashed()->with(['constructionSite' => fn ($q) => $q->withTrashed()])->orderByDesc('deleted_at')->get(),
+            'sites' => ConstructionSite::onlyTrashed()->with(['customer' => fn ($q) => $q->withTrashed()])->orderByDesc('deleted_at')->get(),
+            'customers' => Customer::onlyTrashed()->orderByDesc('deleted_at')->get(),
+        ]);
+    }
+
+    // ---------- In den Papierkorb legen ----------
+
+    public function deleteCharge(Charge $charge): RedirectResponse
+    {
+        $charge->delete();
+
+        return redirect()->route('start')->with('status', "Charge {$charge->number} liegt jetzt im Papierkorb.");
+    }
+
+    public function deleteSite(ConstructionSite $site): RedirectResponse
+    {
+        if ($site->charges()->exists()) {
+            return back()->withErrors(['loeschen' => 'Diese Baustelle hat noch Chargen. Bitte erst die Chargen löschen.']);
+        }
+        $site->delete();
+
+        return redirect()->route('baustellen.index')->with('status', "Baustelle „{$site->name}“ liegt jetzt im Papierkorb.");
+    }
+
+    public function deleteCustomer(Customer $customer): RedirectResponse
+    {
+        if ($customer->is_internal) {
+            return back()->withErrors(['loeschen' => 'Der interne Kunde kann nicht gelöscht werden.']);
+        }
+        if ($customer->constructionSites()->exists()) {
+            return back()->withErrors(['loeschen' => 'Dieser Kunde hat noch Baustellen. Bitte erst die Baustellen löschen.']);
+        }
+        $customer->delete();
+
+        return redirect()->route('kunden.index')->with('status', "Kunde „{$customer->name}“ liegt jetzt im Papierkorb.");
+    }
+
+    // ---------- Wiederherstellen ----------
+
+    public function restore(string $type, int $id): RedirectResponse
+    {
+        $model = $this->find($type, $id);
+
+        // Erst das "Darüberliegende" wiederherstellen (Kunde vor Baustelle vor Charge)
+        $parentTrashed = match ($type) {
+            'charge' => $model->constructionSite()->withTrashed()->first()?->trashed(),
+            'baustelle' => $model->customer()->withTrashed()->first()?->trashed(),
+            default => false,
+        };
+        if ($parentTrashed) {
+            return back()->withErrors(['papierkorb' => $type === 'charge'
+                ? 'Die Baustelle dieser Charge liegt auch im Papierkorb. Bitte zuerst die Baustelle wiederherstellen.'
+                : 'Der Kunde dieser Baustelle liegt auch im Papierkorb. Bitte zuerst den Kunden wiederherstellen.']);
+        }
+
+        $model->restore();
+
+        return back()->with('status', 'Wiederhergestellt.');
+    }
+
+    // ---------- Endgültig löschen ----------
+
+    public function forceDelete(string $type, int $id): RedirectResponse
+    {
+        $model = $this->find($type, $id);
+
+        if ($type === 'baustelle' && Charge::withTrashed()->where('construction_site_id', $id)->exists()) {
+            return back()->withErrors(['papierkorb' => 'An dieser Baustelle hängen noch Chargen (auch im Papierkorb). Bitte diese zuerst endgültig löschen.']);
+        }
+        if ($type === 'kunde' && ConstructionSite::withTrashed()->where('customer_id', $id)->exists()) {
+            return back()->withErrors(['papierkorb' => 'An diesem Kunden hängen noch Baustellen (auch im Papierkorb). Bitte diese zuerst endgültig löschen.']);
+        }
+
+        if ($model instanceof Charge) {
+            self::forceDeleteCharge($model);
+        } else {
+            AuditLog::where('auditable_type', $model::class)->where('auditable_id', $model->id)->delete();
+            if ($model instanceof Customer) {
+                $model->contacts()->withTrashed()->forceDelete();
+            }
+            $model->forceDelete();
+        }
+
+        return back()->with('status', 'Endgültig gelöscht.');
+    }
+
+    /** Charge samt Dateien, Verlauf und Protokoll endgültig entfernen */
+    public static function forceDeleteCharge(Charge $charge): void
+    {
+        foreach (Document::withTrashed()->where('charge_id', $charge->id)->get() as $document) {
+            if ($document->path) {
+                Storage::disk('local')->delete($document->path);
+            }
+        }
+        Storage::disk('local')->deleteDirectory('dokumente/'.$charge->id);
+        AuditLog::where('auditable_type', Charge::class)->where('auditable_id', $charge->id)->delete();
+        $charge->forceDelete(); // Lagerorte, Dokumente und Verlauf werden von der Datenbank mitgelöscht
+    }
+
+    private function find(string $type, int $id)
+    {
+        $class = match ($type) {
+            'charge' => Charge::class,
+            'baustelle' => ConstructionSite::class,
+            'kunde' => Customer::class,
+            default => abort(404),
+        };
+
+        return $class::onlyTrashed()->findOrFail($id);
+    }
+}
