@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\ChargeController;
+use App\Http\Controllers\ChargeEventController;
+use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\ChargeLocationController;
 use App\Http\Controllers\ContainerController;
 use App\Http\Controllers\ClassificationController;
@@ -68,6 +70,11 @@ Route::middleware('auth')->group(function () {
         Route::post('/chargen/{charge}/lagerorte', [ChargeLocationController::class, 'store'])->name('chargen.lagerorte.store');
         Route::delete('/chargen/{charge}/lagerorte/{location}', [ChargeLocationController::class, 'destroy'])->name('chargen.lagerorte.destroy');
 
+        // Dokumente und Verlauf
+        Route::post('/chargen/{charge}/dokumente', [DocumentController::class, 'store'])->name('dokumente.store');
+        Route::delete('/dokumente/{document}', [DocumentController::class, 'destroy'])->name('dokumente.destroy');
+        Route::post('/chargen/{charge}/verlauf', [ChargeEventController::class, 'store'])->name('verlauf.store');
+
         // Ansprechpartner eines Kunden
         Route::post('/kunden/{customer}/ansprechpartner', [ContactController::class, 'store'])->name('ansprechpartner.store');
         Route::get('/ansprechpartner/{contact}/edit', [ContactController::class, 'edit'])->name('ansprechpartner.edit');
@@ -83,6 +90,7 @@ Route::middleware('auth')->group(function () {
         Route::resource('entsorgungsstellen', DisposalSiteController::class)->only(['index'])->parameters($parameters);
         Route::resource('einstufungen', ClassificationController::class)->only(['index'])->parameters($parameters);
         Route::resource('chargen', ChargeController::class)->only(['show'])->parameters($parameters);
+        Route::get('/dokumente/{document}', [DocumentController::class, 'show'])->name('dokumente.show');
         Route::resource('container', ContainerController::class)->only(['index'])->parameters($parameters);
         Route::get('/avv', [WasteCodeController::class, 'index'])->name('avv.index');
         Route::view('/verwaltung', 'verwaltung.index')->name('verwaltung');

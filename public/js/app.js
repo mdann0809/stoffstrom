@@ -53,6 +53,32 @@ document.addEventListener('DOMContentLoaded', function () {
         updateContacts();
     }
 
+    // 4. Dateien per Drag & Drop in das Ablage-Feld ziehen
+    document.querySelectorAll('[data-ablage]').forEach(function (zone) {
+        var input = zone.querySelector('[data-ablage-input]');
+        var list = zone.querySelector('[data-ablage-liste]');
+        var showNames = function () {
+            var names = Array.prototype.map.call(input.files, function (f) { return f.name; });
+            list.textContent = names.length ? 'Ausgewählt: ' + names.join(', ') : '';
+        };
+        ['dragenter', 'dragover'].forEach(function (name) {
+            zone.addEventListener(name, function (e) { e.preventDefault(); zone.classList.add('ueber'); });
+        });
+        ['dragleave', 'drop'].forEach(function (name) {
+            zone.addEventListener(name, function () { zone.classList.remove('ueber'); });
+        });
+        zone.addEventListener('drop', function (e) {
+            e.preventDefault();
+            if (e.dataTransfer && e.dataTransfer.files.length) {
+                input.files = e.dataTransfer.files;
+                showNames();
+            } else {
+                list.textContent = 'Das hat nicht geklappt. Bitte die Datei zuerst speichern (z. B. auf den Desktop) und dann hineinziehen.';
+            }
+        });
+        input.addEventListener('change', showNames);
+    });
+
     // 3. Felder nur bei bestimmter Auswahl zeigen:
     //    <div data-show-when="type=container"> erscheint nur, wenn das Feld name="type" den Wert "container" hat.
     document.querySelectorAll('[data-show-when]').forEach(function (box) {

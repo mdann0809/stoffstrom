@@ -1,0 +1,89 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Enums\DocumentCategory;
+use App\Models\Charge;
+use App\Services\DocumentStore;
+use App\Support\Mail\ParsedMail;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * Neue Einträge im Verlauf (Kap. 4.4): Notiz, Telefonnotiz, E-Mail. Nur Vollzugriff.
+ */
+class ChargeEventController extends Controller
+{
+    public function store(Request $request, Charge $charge): RedirectResponse
+    {
+        $type = $request->validate(['type' => ['required', Rule::in(['note', 'phone', 'email'])]])['type'];
+
+        match ($type) {
+            'note' => $this->storeNote($request, $charge),
+            'phone' => $this->storePhone($request, $charge),
+            'email' => $this->storeEmail($request, $charge),
+        };
+
+        return redirect()->to(route('chargen.show', $charge).'#verlauf')->with('status', 'Eintrag wurde gespeichert.');
+    }
+
+    private function storeNote(Request $request, Charge $charge): void
+    {
+        $data = $request->validate(['body' => ['required', 'string', 'max:10000']], [], ['body' => 'Notiz']);
+        $charge->logEvent('note', null, $data['body']);
+    }
+
+    /** Telefonnotiz: Datum, Gesprächspartner, Thema, Inhalt */
+    private function storePhone(Request $request, Charge $charge): void
+    {
+        $data = $request->validate([
+            'phone_at' => ['nullable', 'date'],
+            'phone_partner' => ['required', 'string', 'max:255'],
+            'phone_topic' => ['nullable', 'string', 'max:255'],
+            'body' => ['nullable', 'string', 'max:10000'],
+        ], [], [
+            'phone_at' => 'Datum', 'phone_partner' => 'Gesprächspartner', 'phone_topic' => 'Thema', 'body' => 'Inhalt',
+        ]);
+
+        $event = $charge->logEvent('phone', $data['phone_topic'] ?? null, $data['body'] ?? null, ['partner' => $data['phone_partner']]);
+        if (! empty($data['phone_at'])) {
+            $event->update(['occurred_at' => Carbon::parse($data['phone_at'])]);
+        }
+    }
+
+    /** E-Mail: als Datei (.eml/.msg) oder Text eingefügt */
+    private function storeEmail(Request $request, Charge $charge): void
+    {
+        $data = $request->validate([
+            'mail_file' => ['nullable', 'file', 'max:'.DocumentStore::MAX_KB, 'extensions:eml,msg'],
+            'mail_subject' => ['nullable', 'string', 'max:255'],
+            'mail_from' => ['nullable', 'string', 'max:255'],
+            'mail_at' => ['nullable', 'date'],
+            'body' => ['nullable', 'string', 'max:20000'],
+        ], [
+            'mail_file.extensions' => 'Bitte eine E-Mail-Datei (.eml oder .msg) wählen.',
+        ], [
+            'mail_file' => 'E-Mail-Datei', 'mail_subject' => 'Betreff', 'mail_from' => 'Absender', 'mail_at' => 'Datum', 'body' => 'Text',
+        ]);
+
+        if ($request->hasFile('mail_file')) {
+            DocumentStore::store($charge, $request->file('mail_file'), DocumentCategory::Other);
+
+            return;
+        }
+
+        if (blank($data['mail_subject'] ?? null) && blank($data['body'] ?? null)) {
+            throw ValidationException::withMessages(['mail_subject' => 'Bitte eine E-Mail-Datei wählen oder Betreff bzw. Text einfügen.']);
+        }
+
+        DocumentStore::logMail($charge, new ParsedMail(
+            subject: $data['mail_subject'] ?? null,
+            from: $data['mail_from'] ?? null,
+            date: ! empty($data['mail_at']) ? Carbon::parse($data['mail_at']) : null,
+            text: $data['body'] ?? null,
+        ));
+    }
+}

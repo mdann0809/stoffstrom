@@ -77,7 +77,8 @@
             </div>
             @can('verwalten')
                 @if (in_array($problem['key'], ['ve', 'analysis']))
-                    <a href="#dokumente" class="knopf" style="background:#8a1c1c; border-color:#8a1c1c; color:#fff">
+                    <a href="{{ route('chargen.show', ['charge' => $charge, 'kategorie' => $problem['key'] === 've' ? 've' : 'analysis']) }}#dokumente"
+                       class="knopf" style="background:#8a1c1c; border-color:#8a1c1c; color:#fff">
                         {{ $problem['key'] === 've' ? 'VE hochladen' : 'Analytik hochladen' }}
                     </a>
                 @else
@@ -237,7 +238,7 @@
                 </section>
             </div>
 
-            {{-- ---------- Dokumente (Checkliste; Hochladen folgt in Schritt 4) ---------- --}}
+            {{-- ---------- Dokumente: Checkliste, alle Dateien, Hochladen ---------- --}}
             <section class="karte" id="dokumente">
                 <h2>Dokumente</h2>
                 <ul class="unterpunkte">
@@ -253,7 +254,11 @@
                             @endif
                             <span style="width:230px; color:var(--text-leise)">{{ $category->label() }}</span>
                             @if ($docs->isNotEmpty())
-                                <span>{{ $docs->pluck('original_name')->join(', ') }}</span>
+                                <span>
+                                    @foreach ($docs as $doc)
+                                        <a href="{{ route('dokumente.show', $doc) }}" target="_blank" rel="noopener">{{ $doc->original_name }}</a>@if (! $loop->last), @endif
+                                    @endforeach
+                                </span>
                             @elseif ($requiredText)
                                 <span style="color:var(--fehler-text); font-weight:600">fehlt – {{ $requiredText }}</span>
                             @else
@@ -262,7 +267,62 @@
                         </li>
                     @endforeach
                 </ul>
-                <p class="klein-grau" style="margin:14px 0 0">Das Hochladen von Dokumenten (per Drag &amp; Drop) kommt im nächsten Schritt.</p>
+
+                @if ($charge->documents->isNotEmpty())
+                    <details class="aufklapp" style="margin-top:14px">
+                        <summary class="knopf knopf-klein">Alle Dateien ({{ $charge->documents->count() }})</summary>
+                        <ul class="unterpunkte aufklapp-inhalt">
+                            @foreach ($charge->documents->sortByDesc('created_at') as $doc)
+                                <li>
+                                    <div>
+                                        <a href="{{ route('dokumente.show', $doc) }}" target="_blank" rel="noopener"><strong>{{ $doc->original_name }}</strong></a>
+                                        <div class="klein-grau">
+                                            {{ $doc->category->label() }} · {{ $doc->created_at->format('d.m.Y H:i') }}
+                                            @if ($doc->size) · {{ number_format($doc->size / 1048576, 1, ',', '.') }} MB @endif
+                                        </div>
+                                    </div>
+                                    @can('verwalten')
+                                        <form method="POST" action="{{ route('dokumente.destroy', $doc) }}"
+                                              data-frage="„{{ $doc->original_name }}“ wirklich entfernen?" onsubmit="return confirm(this.dataset.frage)">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="knopf knopf-klein knopf-gefahr">Entfernen</button>
+                                        </form>
+                                    @endcan
+                                </li>
+                            @endforeach
+                        </ul>
+                    </details>
+                @endif
+
+                @can('verwalten')
+                    @if ($errors->has('files') || $errors->has('files.*') || $errors->has('category'))
+                        <div class="meldung meldung-fehler" role="alert" style="margin-top:14px">
+                            {{ $errors->first('files') ?: ($errors->first('category') ?: collect($errors->get('files.*'))->flatten()->first()) }}
+                        </div>
+                    @endif
+                    <form method="POST" action="{{ route('dokumente.store', $charge) }}" enctype="multipart/form-data" class="formular" style="margin-top:14px" data-upload>
+                        @csrf
+                        <label class="ablage" data-ablage>
+                            <input type="file" name="files[]" multiple class="sr-only" data-ablage-input
+                                   accept=".pdf,.jpg,.jpeg,.png,.heic,.heif,.eml,.msg,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.odt,.ods,.txt,.csv,image/*">
+                            <strong>Dateien hierher ziehen</strong> oder klicken zum Auswählen
+                            <span class="klein-grau" style="display:block">PDF, Fotos, E-Mails (.eml/.msg) oder Office · höchstens 20 MB pro Datei · am Handy auch direkt mit der Kamera</span>
+                            <span class="ablage-liste" data-ablage-liste></span>
+                        </label>
+                        <div class="feld-reihe" style="align-items:end">
+                            <div class="feld">
+                                <label for="category">Kategorie</label>
+                                <select id="category" name="category" required>
+                                    @foreach (DocumentCategory::cases() as $category)
+                                        <option value="{{ $category->value }}" @selected(old('category', request('kategorie', 'other')) === $category->value)>{{ $category->label() }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div><button type="submit" class="knopf knopf-primaer">Hochladen</button></div>
+                        </div>
+                    </form>
+                @endcan
             </section>
 
             {{-- ---------- Status ändern ---------- --}}
@@ -304,24 +364,111 @@
         </div>
 
         {{-- ---------- Verlauf ---------- --}}
-        <aside class="seite karte">
+        <aside class="seite karte" id="verlauf">
             <h2>Verlauf</h2>
-            <p class="klein-grau" style="margin:0 0 8px">Notizen, Telefonnotizen und E-Mails kommen im nächsten Schritt.</p>
-            <ol class="verlauf">
+
+            @can('verwalten')
+                @php($verlaufFehler = $errors->hasAny(['type', 'body', 'phone_partner', 'phone_at', 'phone_topic', 'mail_file', 'mail_subject', 'mail_from', 'mail_at']))
+                @if ($verlaufFehler)
+                    <div class="meldung meldung-fehler" role="alert" style="margin-bottom:12px">
+                        {{ collect(['type', 'body', 'phone_partner', 'phone_at', 'phone_topic', 'mail_file', 'mail_subject', 'mail_from', 'mail_at'])->map(fn ($f) => $errors->first($f))->filter()->first() }}
+                    </div>
+                @endif
+                <form method="POST" action="{{ route('verlauf.store', $charge) }}" enctype="multipart/form-data" class="formular" style="gap:12px">
+                    @csrf
+                    <div class="feld">
+                        <label for="ev_type">Neuer Eintrag</label>
+                        <select id="ev_type" name="type">
+                            <option value="phone" @selected(old('type', 'phone') === 'phone')>Telefonnotiz</option>
+                            <option value="note" @selected(old('type') === 'note')>Notiz</option>
+                            <option value="email" @selected(old('type') === 'email')>E-Mail</option>
+                        </select>
+                    </div>
+
+                    <div data-show-when="type=phone" class="formular" style="gap:12px">
+                        <div class="feld">
+                            <label for="phone_partner">Gesprächspartner</label>
+                            <input id="phone_partner" name="phone_partner" type="text" value="{{ old('phone_partner', $charge->contact?->name) }}">
+                        </div>
+                        <div class="feld">
+                            <label for="phone_topic">Thema</label>
+                            <input id="phone_topic" name="phone_topic" type="text" value="{{ old('phone_topic') }}">
+                        </div>
+                        <div class="feld">
+                            <label for="phone_at">Datum und Uhrzeit</label>
+                            <input id="phone_at" name="phone_at" type="datetime-local" value="{{ old('phone_at', now()->format('Y-m-d\TH:i')) }}">
+                        </div>
+                    </div>
+
+                    <div data-show-when="type=email" class="formular" style="gap:12px">
+                        <div class="feld">
+                            <label for="mail_file">E-Mail-Datei (.eml oder .msg)</label>
+                            <input id="mail_file" name="mail_file" type="file" accept=".eml,.msg">
+                            <span class="hilfe">Betreff, Absender, Datum und Text werden automatisch übernommen. Oder unten von Hand einfügen:</span>
+                        </div>
+                        <div class="feld">
+                            <label for="mail_subject">Betreff</label>
+                            <input id="mail_subject" name="mail_subject" type="text" value="{{ old('mail_subject') }}">
+                        </div>
+                        <div class="feld">
+                            <label for="mail_from">Absender</label>
+                            <input id="mail_from" name="mail_from" type="text" value="{{ old('mail_from') }}">
+                        </div>
+                        <div class="feld">
+                            <label for="mail_at">Datum und Uhrzeit</label>
+                            <input id="mail_at" name="mail_at" type="datetime-local" value="{{ old('mail_at') }}">
+                        </div>
+                    </div>
+
+                    <div class="feld">
+                        <label for="ev_body">Inhalt</label>
+                        <textarea id="ev_body" name="body" rows="4" placeholder="Telefonnotiz, Vermerk oder Text der E-Mail …">{{ old('body') }}</textarea>
+                    </div>
+                    <div><button type="submit" class="knopf knopf-primaer">Eintrag speichern</button></div>
+                </form>
+            @endcan
+
+            <ol class="verlauf" style="margin-top:16px">
                 @forelse ($charge->events as $event)
                     <li>
                         <div class="kopfzeile">
-                            <span class="art">{{ $event->title ?: $event->typeLabel() }}</span>
+                            <span class="art art-{{ $event->type }}">{{ $event->typeLabel() }}</span>
                             <span>{{ $event->occurred_at->format('d.m.Y · H:i') }}{{ $event->user ? ' · '.$event->user->name : '' }}</span>
                         </div>
-                        <div style="margin-top:4px; color:var(--text-mittel)">
-                            @if ($event->type === 'status' && isset($event->data['to']))
+                        @if ($event->type === 'status' && isset($event->data['to']))
+                            <div class="verlauf-text">
+                                @if ($event->title) <strong>{{ $event->title }}:</strong> @endif
                                 {{ ChargeStatus::tryFrom($event->data['from'] ?? '')?->label() ?? '–' }} → <strong>{{ ChargeStatus::from($event->data['to'])->label() }}</strong>
                                 @if (! empty($event->data['reason'])) <div class="klein-grau">Grund: {{ $event->data['reason'] }}</div> @endif
-                            @else
-                                {{ $event->body }}
+                            </div>
+                        @elseif ($event->type === 'email')
+                            <div style="font-weight:600; margin-top:4px">{{ $event->title }}</div>
+                            @if (! empty($event->data['from'])) <div class="klein-grau">Von {{ $event->data['from'] }}</div> @endif
+                            @if (! empty($event->data['unreadable']))
+                                <div class="klein-grau">Inhalt konnte nicht ausgelesen werden – Datei öffnen.</div>
                             @endif
-                        </div>
+                            @if ($event->body)
+                                @if (mb_strlen($event->body) > 220)
+                                    <details>
+                                        <summary class="verlauf-text" style="cursor:pointer">{{ \Illuminate\Support\Str::limit($event->body, 200) }} <span class="klein-grau">(ganzen Text anzeigen)</span></summary>
+                                        <div class="verlauf-text" style="white-space:pre-line">{{ $event->body }}</div>
+                                    </details>
+                                @else
+                                    <div class="verlauf-text" style="white-space:pre-line">{{ $event->body }}</div>
+                                @endif
+                            @endif
+                            @if (! empty($event->data['document_id']) && ($mailDoc = $charge->documents->firstWhere('id', $event->data['document_id'])))
+                                <a href="{{ route('dokumente.show', $mailDoc) }}" class="klein-grau">📎 {{ $mailDoc->original_name }}</a>
+                            @endif
+                        @elseif ($event->type === 'phone')
+                            <div style="margin-top:4px">
+                                <strong>{{ $event->data['partner'] ?? '' }}</strong>{{ $event->title ? ' – '.$event->title : '' }}
+                            </div>
+                            @if ($event->body) <div class="verlauf-text" style="white-space:pre-line">{{ $event->body }}</div> @endif
+                        @else
+                            @if ($event->title && $event->type !== 'note') <div style="font-weight:600; margin-top:4px">{{ $event->title }}</div> @endif
+                            <div class="verlauf-text" style="white-space:pre-line">{{ $event->body }}</div>
+                        @endif
                     </li>
                 @empty
                     <li class="klein-grau">Noch keine Einträge.</li>

@@ -81,6 +81,16 @@ Die Startseite zeigt die Chargen mit Suche und Statusfilter. Die Regeln (Arbeits
 
 Charge-Nummern werden automatisch vergeben: `CH-JJJJ-NNNN`, fortlaufend pro Jahr.
 
+## Dokumente und Verlauf
+
+- Dateien kommen per Drag & Drop oder Auswahl in das Feld „Dateien hierher ziehen“ auf der Charge. Am Handy geht das auch direkt mit der Kamera.
+- Erlaubt sind PDF, JPG, PNG, HEIC, E-Mails (.eml, .msg) und Office-Dateien, **höchstens 20 MB pro Datei**.
+- Die Dateien liegen in `storage/app/private/dokumente/` (nicht öffentlich) und werden nur nach Anmeldung ausgeliefert. Fahrer sehen keine Dokumente.
+- E-Mails (.eml und Outlook-.msg) werden ausgelesen: Betreff, Absender, Datum und Text erscheinen im Verlauf. Das Auslesen ist ohne Zusatzbibliothek selbst programmiert (`app/Support/Mail/`).
+- Im Verlauf gibt es Notizen, Telefonnotizen (mit Gesprächspartner, Thema, Datum) und E-Mails (als Datei oder eingefügter Text).
+
+**Wichtig für lokale Uploads:** In Laravel Herd ist PHP anfangs auf 2 MB pro Datei begrenzt. Damit 20 MB gehen, muss in Herd unter den PHP-Einstellungen die maximale Upload-Größe erhöht werden (siehe Abschnitt oben bzw. Anleitung von Claude).
+
 ## Weitere Anleitungen
 
 Folgen in den nächsten Schritten: Backup und Wiederherstellung, Demodaten an/aus, Updates einspielen.

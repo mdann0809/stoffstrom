@@ -27,6 +27,9 @@
 
 * { box-sizing: border-box; }
 
+/* Ausgeblendete Felder wirklich ausblenden (auch wenn sie sonst "display: flex" haben) */
+[hidden] { display: none !important; }
+
 html, body { margin: 0; }
 
 body {
@@ -275,6 +278,24 @@ h1 { margin: 0; font-size: 28px; font-weight: 700; color: var(--dunkelblau); }
 .verlauf li { padding: 12px 0; border-top: 1px solid #e8edf1; }
 .verlauf .kopfzeile { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--text-leise); }
 .verlauf .art { font-weight: 600; color: var(--link); }
+
+.verlauf-text { margin-top: 4px; color: var(--text-mittel); }
+.verlauf .art-phone { color: #7a4a00; }
+.verlauf .art-email { color: var(--link); }
+.verlauf .art-status, .verlauf .art-system, .verlauf .art-document, .verlauf .art-location { color: var(--text-mittel); }
+.feld input[type=datetime-local], .feld input[type=file] {
+    min-height: 44px; padding: 8px 12px; border: 1px solid var(--rand-feld); border-radius: 8px;
+    font: inherit; font-size: 14px; background: #fff; color: var(--text);
+}
+
+/* Ablage-Feld für Drag & Drop */
+.ablage {
+    display: block; padding: 22px; border: 2px dashed #9fc4d9; border-radius: 10px;
+    background: #f5fafd; text-align: center; font-size: 14px; color: var(--dunkelblau); cursor: pointer;
+}
+.ablage.ueber { background: var(--hellblau); border-color: var(--blau); }
+.ablage:focus-within { outline: 3px solid #7cc1e4; outline-offset: 2px; }
+.ablage-liste { display: block; margin-top: 8px; font-weight: 600; color: var(--text); }
 
 details.aufklapp > summary { list-style: none; cursor: pointer; }
 details.aufklapp > summary::-webkit-details-marker { display: none; }
