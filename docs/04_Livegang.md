@@ -164,6 +164,8 @@ Der Cronjob macht: Backup (Datenbank + alle Dateien), löscht Backups älter als
 3. Es baut das Paket und fragt **zweimal nach dem SSH-Passwort**: einmal zum Hochladen, einmal zum Einspielen. Beim Tippen ist nichts zu sehen, das ist normal.
 4. Steht am Ende grün **„Update ist online“**, ist alles fertig. Bei einer roten Meldung: Fenster offen lassen und den Text an Claude schicken.
 
+**Ohne Passwort:** einmalig **`SSH-Schluessel-einrichten.cmd`** doppelklicken (fragt ein letztes Mal nach dem Passwort). Danach läuft das Update ohne Passwort. Der Schlüssel liegt in `%USERPROFILE%\.ssh\stoffstrom_ed25519` und ist durch die Windows-Anmeldung geschützt. Rückgängig: auf dem Server in `~/.ssh/authorized_keys` die Zeile mit „stoffstrom-update“ löschen.
+
 Falsche Server-Angaben gespeichert? Die Datei `%USERPROFILE%\.stoffstrom-server.json` löschen und neu starten.
 
 ### Von Hand (falls der Doppelklick nicht geht)

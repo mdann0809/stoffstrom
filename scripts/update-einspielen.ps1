@@ -36,6 +36,15 @@ function Read-Config {
 $cfg = Read-Config
 $target = "$($cfg.login)@$($cfg.server)"
 
+# SSH-Schluessel vorhanden (SSH-Schluessel-einrichten.cmd)? Dann ohne Passwort.
+$key = Join-Path $env:USERPROFILE '.ssh\stoffstrom_ed25519'
+$sshArgs = @()
+$pwHint = 'Jetzt das SSH-Passwort eingeben (beim Tippen ist nichts zu sehen - das ist normal).'
+if (Test-Path $key) {
+    $sshArgs = @('-i', $key)
+    $pwHint = 'Mit SSH-Schluessel - kein Passwort noetig (falls doch gefragt: Passwort eingeben).'
+}
+
 Write-Host ""
 Write-Host "=== Schritt 1 von 3: Paket bauen ===" -ForegroundColor Cyan
 & (Join-Path $PSScriptRoot 'paket-bauen.ps1')
@@ -44,13 +53,13 @@ if (-not $zip) { throw 'Kein Paket gefunden.' }
 
 Write-Host ""
 Write-Host "=== Schritt 2 von 3: Hochladen ===" -ForegroundColor Cyan
-Write-Host "Jetzt das SSH-Passwort eingeben (beim Tippen ist nichts zu sehen - das ist normal)." -ForegroundColor Yellow
-& scp $zip.FullName "${target}:$($cfg.folder)/stoffstrom-update.zip"
+Write-Host $pwHint -ForegroundColor Yellow
+& scp @sshArgs $zip.FullName "${target}:$($cfg.folder)/stoffstrom-update.zip"
 if ($LASTEXITCODE -ne 0) { throw 'Hochladen fehlgeschlagen. Am Server hat sich nichts geaendert.' }
 
 Write-Host ""
 Write-Host "=== Schritt 3 von 3: Am Server einspielen ===" -ForegroundColor Cyan
-Write-Host "Noch einmal das SSH-Passwort eingeben." -ForegroundColor Yellow
+if (-not $sshArgs) { Write-Host "Noch einmal das SSH-Passwort eingeben." -ForegroundColor Yellow }
 # Befehle fuer den Server; als Base64 uebergeben, damit keine Anfuehrungszeichen verloren gehen
 $remote = @(
     'set -e'
@@ -61,7 +70,7 @@ $remote = @(
     'php artisan stoffstrom:aktualisieren'
 ) -join "`n"
 $b64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($remote + "`n"))
-& ssh $target "echo $b64 | base64 -d | bash"
+& ssh @sshArgs $target "echo $b64 | base64 -d | bash"
 if ($LASTEXITCODE -ne 0) { throw 'Beim Einspielen ist etwas schiefgegangen - bitte die Meldungen oben an Claude schicken.' }
 
 Write-Host ""
