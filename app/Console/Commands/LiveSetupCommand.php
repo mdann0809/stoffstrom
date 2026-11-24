@@ -31,7 +31,8 @@ class LiveSetupCommand extends Command
         $this->newLine();
 
         // 1. PHP und Erweiterungen
-        $this->check(version_compare(PHP_VERSION, '8.3.0', '>='), 'PHP '.PHP_VERSION, 'PHP 8.3 oder neuer nötig (im KAS bzw. für SSH die PHP-Version umstellen).');
+        // Laravel 13 nutzt Symfony 8 – das braucht PHP 8.4.1 oder neuer (festgestellt beim Livegang 24.11.2026)
+        $this->check(version_compare(PHP_VERSION, '8.4.1', '>='), 'PHP '.PHP_VERSION, 'PHP 8.4 oder neuer nötig (im KAS bei der Subdomain und unter Tools → SSH-Zugänge die PHP-Version umstellen).');
         foreach (self::EXTENSIONS as $ext) {
             $this->check(extension_loaded($ext), "PHP-Erweiterung {$ext}", "Erweiterung {$ext} fehlt – beim all-inkl-Support nachfragen.");
         }

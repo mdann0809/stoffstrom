@@ -1,4 +1,4 @@
-# Livegang bei all-inkl (Stufe 4) – Schritt für Schritt
+﻿# Livegang bei all-inkl (Stufe 4) – Schritt für Schritt
 
 Ziel: Stoffstrom läuft unter **https://stoffstrom.kwr-alex.de** auf dem Webhosting der Firma bei all-inkl (Tarif Premium oder Business, also **mit SSH-Zugang**). Danach könnt ihr die App im Büro, am Handy und mit den Fahrern nutzen.
 
@@ -19,7 +19,7 @@ Dauer beim ersten Mal: ca. 1–2 Stunden. Die SSL-Freischaltung kann bei neuen S
 
 ### A2. PHP-Version
 1. Bei der Subdomain auf **Bearbeiten** (Stift-Symbol) klicken.
-2. Bei der PHP-Version **8.3 oder neuer** wählen (Laravel 13 braucht PHP 8.3 bis 8.5). Speichern.
+2. Bei der PHP-Version **8.4 oder neuer** wählen, am besten **8.5** (die Bibliotheken von Laravel 13 brauchen PHP 8.4.1 oder neuer). Speichern.
 
 ### A3. SSL (https)
 1. Bei der Subdomain auf **Bearbeiten** → **SSL-Schutz** → Bearbeiten.
@@ -34,7 +34,7 @@ Dauer beim ersten Mal: ca. 1–2 Stunden. Die SSL-Freischaltung kann bei neuen S
 ### A5. SSH einschalten
 1. SSH lässt sich nur im **Hauptaccount** aktivieren (all-inkl-Anleitung, Link unten).
 2. Anmeldung per SSH: mit dem im KAS angezeigten **SSH-Login** und dem **Passwort des Haupt-FTP-Benutzers**. Den **Servernamen** (z. B. `w0xxxxxx.kasserver.com`) zeigt das KAS ebenfalls an.
-3. Bei der SSH-Einstellung „Standard-PHP-Version“ ebenfalls **8.3 oder neuer** wählen (die PHP-Version für SSH ist getrennt von der der Subdomain).
+3. Bei der SSH-Einstellung „Standard-PHP-Version“ ebenfalls **8.4 oder neuer**, am besten **8.5**, wählen (die PHP-Version für SSH ist getrennt von der der Subdomain).
 
 ---
 
@@ -70,7 +70,7 @@ Dann auf dem Server:
 cd stoffstrom
 php -v
 ```
-`php -v` muss **8.3 oder höher** zeigen. Sonst die SSH-PHP-Version im KAS umstellen (A5).
+`php -v` muss **8.4 oder höher** zeigen. Sonst die SSH-PHP-Version im KAS umstellen (A5).
 
 ### C3. Paket entpacken
 ```bash
