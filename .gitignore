@@ -20,6 +20,7 @@
 /storage/pail
 /vendor
 /storage/app/backups
+/releases
 Homestead.json
 Homestead.yaml
 Thumbs.db

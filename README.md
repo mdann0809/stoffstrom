@@ -122,6 +122,13 @@ Menü **Sammelhaufwerke**: Haufwerke in Grube Linden, Nummer `JJJJ-NN` automatis
 - **Büro:** Menüpunkt **Container** zeigt alle Container mit Belegung; oben stehen Belegungen „Charge unbekannt“ zum Zuordnen. Vollzugriff-Nutzer können die Fahrer-Ansicht auch selbst öffnen.
 - **Glocke** oben rechts (Vollzugriff): Charge automatisch entsorgt, Container ohne Charge, fällige Wiedervorlagen. Wiedervorlagen werden ohne Zeitplan-Dienst beim Seitenaufruf geprüft (höchstens stündlich). E-Mail kann später in `app/Notifications/OfficeNotice.php` ergänzt werden.
 
+## Livegang und Export (Stufe 4)
+
+- **Livegang bei all-inkl:** Schritt-für-Schritt-Anleitung in `docs/04_Livegang.md` (Paket bauen mit `scripts\paket-bauen.ps1`, auf dem Server `php artisan stoffstrom:live-einrichten`, Updates mit `php artisan stoffstrom:aktualisieren`, nächtliches Backup per Cron-Adresse).
+- **Sicherheits-Check:** `docs/05_Sicherheitscheck.md`.
+- **Export & Backup** (Verwaltung): Archiv-ZIP mit PDF pro Charge, Dokumenten und Excel-Liste; Backups erstellen und herunterladen.
+- **PWA:** Am Handy „Zum Startbildschirm hinzufügen“ (nur über https).
+
 ## Steckbrief, Papierkorb, Änderungsprotokoll
 
 - **Steckbrief:** auf der Charge „Steckbrief (Bild für Fahrer)“. Es entsteht ein **JPG im Hochformat 9:16 (900 × 1600 Pixel)** mit großer Schrift, zum Verschicken per WhatsApp: am Handy über „Teilen“, am PC über „Bild herunterladen“. Keine Preise, keine internen Notizen, keine Fuhren-Tabelle. Das Bild zeichnet der Browser (`public/js/steckbrief.js`). Firmendaten in der Fußzeile: `config/stoffstrom.php`.

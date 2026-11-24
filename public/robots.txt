@@ -1,2 +1,3 @@
+# Stoffstrom ist eine interne App – Suchmaschinen bitte draußen bleiben
 User-agent: *
-Disallow:
+Disallow: /
