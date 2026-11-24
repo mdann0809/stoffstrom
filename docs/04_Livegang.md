@@ -158,6 +158,15 @@ Der Cronjob macht: Backup (Datenbank + alle Dateien), löscht Backups älter als
 
 ## Updates später einspielen
 
+### Einfach: Doppelklick
+1. Im Projektordner im Explorer **`Update-einspielen.cmd`** doppelklicken.
+2. Beim **ersten Mal** fragt es einmalig nach SSH-Login, Server und App-Ordner (aus dem KAS). Gespeichert wird das in `%USERPROFILE%\.stoffstrom-server.json`, **ohne Passwort**.
+3. Es baut das Paket und fragt **zweimal nach dem SSH-Passwort**: einmal zum Hochladen, einmal zum Einspielen. Beim Tippen ist nichts zu sehen, das ist normal.
+4. Steht am Ende grün **„Update ist online“**, ist alles fertig. Bei einer roten Meldung: Fenster offen lassen und den Text an Claude schicken.
+
+Falsche Server-Angaben gespeichert? Die Datei `%USERPROFILE%\.stoffstrom-server.json` löschen und neu starten.
+
+### Von Hand (falls der Doppelklick nicht geht)
 1. Auf dem PC: Paket bauen (Teil B).
 2. Hochladen (C1), per SSH anmelden (C2), entpacken (C3).
    Die `.env`, alle Dokumente, Fotos und Backups bleiben dabei unberührt.
