@@ -59,8 +59,13 @@
                             <strong style="color: #7a4a00">Büro ordnet zu</strong> ·
                         @endif
                         {{ $container->location ?: 'Standort offen' }}
-                        @if ($container->notes) · Notiz: {{ \Illuminate\Support\Str::limit($container->notes, 40) }} @endif
                     </div>
+                    @if ($container->status_note)
+                        <div class="klein-mittel"><strong>Notiz:</strong> {{ \Illuminate\Support\Str::limit($container->status_note, 60) }}</div>
+                    @endif
+                    @if ($container->notes)
+                        <div class="klein-grau">Büro: {{ \Illuminate\Support\Str::limit($container->notes, 50) }}</div>
+                    @endif
                 </div>
             </a>
         @empty

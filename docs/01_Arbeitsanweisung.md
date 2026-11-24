@@ -246,6 +246,10 @@ Kartenübersicht mit Nummer, Art, Status, Menge (Füllstandsbalken bei Art a) so
   - Letzter Container frei → **immer „Entsorgt“**, auch wenn für die Freigabe noch etwas fehlt (z. B. VE); das Büro bekommt dann eine Warnung. Ab „Entsorgt“ (abgerechnet, abgeschlossen) und bei „Nicht beauftragt“ ändert sich nichts.
   - **Lagerort „Container“ an der Charge = „Belegt“ beim Fahrer** (Abgleich in beide Richtungen). Beim Freigeben verschwindet der Lagerort, im Verlauf der Charge bleibt es vermerkt.
 - Zusätzlich: „Leer beim Kunden abgestellt“ (Frei → Beim Kunden) und „Leer zurückgeholt“ (Beim Kunden → Frei). GPS geht nur über HTTPS, also erst nach dem Livegang.
+- **Geändert am 24.11.2026 (Mike):**
+  - Die **Notiz zum Container** (z. B. „Tür klemmt“) pflegt nur das Büro; Fahrer sehen sie nur.
+  - Fahrer geben stattdessen bei Belegen, „Leer beim Kunden abstellen“ und „Leer zurückgeholt“ eine **kurze eigene Notiz** mit (z. B. „geplant: Bauschutt, Abholung KW 49“). Sie steht am Container und in der Liste, bis sich der Status wieder ändert, und bleibt im Verlauf.
+  - Bei einem leeren Container stehen oben **zwei gleichwertige Knöpfe**: „Neue Belegung erfassen“ und „Leer beim Kunden abstellen“ (bzw. „Leer zurückgeholt“, wenn er beim Kunden steht).
 - Große Bedienelemente (mind. 44 px), gut lesbar bei Sonne, wenig Tipparbeit.
 
 ### 6.5 Steckbrief für Fahrer (Bild, JPG)

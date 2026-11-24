@@ -99,6 +99,7 @@ class DriverContainerController extends Controller
         $data = $request->validate([
             'charge' => ['required', Rule::in([...$selectable, 'unbekannt'])],
             'location' => ['nullable', 'string', 'max:255'],
+            'note' => ['nullable', 'string', 'max:255'],
             ...$this->photoRules(),
         ], [
             'charge.required' => 'Bitte eine Charge wählen oder „Charge unbekannt“.',
@@ -108,7 +109,7 @@ class DriverContainerController extends Controller
 
         $charge = $data['charge'] === 'unbekannt' ? null : Charge::findOrFail($data['charge']);
         try {
-            ContainerService::occupy($container, $charge, $data['location'] ?? null, $request->file('photos', []));
+            ContainerService::occupy($container, $charge, $data['location'] ?? null, $request->file('photos', []), $data['note'] ?? null);
         } catch (ContainerOccupiedException $e) {
             // Jemand anderes war schneller
             return redirect()->route('fahrer.container', $container)->withErrors(['charge' => $e->getMessage()]);
@@ -137,32 +138,82 @@ class DriverContainerController extends Controller
         return redirect()->route('fahrer.container', $container)->with('status', $message);
     }
 
+    /** Formular "Leer beim Kunden abstellen" (Standort + kurze Notiz) */
+    public function atCustomerForm(Container $container): View|RedirectResponse
+    {
+        if ($container->status !== ContainerStatus::Free) {
+            return redirect()->route('fahrer.container', $container)->with('status', "Container {$container->number} ist nicht frei.");
+        }
+
+        return view('fahrer.aktion', [
+            'container' => $container,
+            'title' => 'Leer beim Kunden abstellen',
+            'action' => route('fahrer.beimkunden', $container),
+            'locationLabel' => 'Wo abgestellt?',
+            'locationPlaceholder' => 'z. B. Baustelle Kirchfeld',
+            'notePlaceholder' => 'z. B. geplant: Bauschutt, Abholung KW 49',
+            'button' => 'Leer beim Kunden abgestellt',
+        ]);
+    }
+
     public function atCustomer(Request $request, Container $container): RedirectResponse
     {
-        abort_unless($container->status === ContainerStatus::Free, 400);
-        $data = $request->validate(['location' => ['nullable', 'string', 'max:255']]);
-        ContainerService::placeAtCustomer($container, $data['location'] ?? null);
+        if ($container->status !== ContainerStatus::Free) {
+            return redirect()->route('fahrer.container', $container)->with('status', "Container {$container->number} ist nicht frei.");
+        }
+        $data = $this->validateAction($request);
+        ContainerService::placeAtCustomer($container, $data['location'] ?? null, $data['note'] ?? null);
 
         return redirect()->route('fahrer.container', $container)->with('status', "Container {$container->number}: leer beim Kunden.");
     }
 
+    /** Formular "Leer zurückgeholt" (Standort + kurze Notiz) */
+    public function returnForm(Container $container): View|RedirectResponse
+    {
+        if ($container->status !== ContainerStatus::AtCustomer) {
+            return redirect()->route('fahrer.container', $container)->with('status', "Container {$container->number} steht nicht beim Kunden.");
+        }
+
+        return view('fahrer.aktion', [
+            'container' => $container,
+            'title' => 'Leer zurückgeholt',
+            'action' => route('fahrer.zurueck', $container),
+            'locationLabel' => 'Wohin gebracht?',
+            'locationPlaceholder' => 'z. B. Werk Rauscheröd, Containerplatz',
+            'notePlaceholder' => 'z. B. Plane fehlt',
+            'button' => 'Leer zurückgeholt – frei',
+        ]);
+    }
+
     public function returnEmpty(Request $request, Container $container): RedirectResponse
     {
-        abort_unless($container->status === ContainerStatus::AtCustomer, 400);
-        $data = $request->validate(['location' => ['nullable', 'string', 'max:255']]);
-        ContainerService::returnEmpty($container, $data['location'] ?? null);
+        if ($container->status !== ContainerStatus::AtCustomer) {
+            return redirect()->route('fahrer.container', $container)->with('status', "Container {$container->number} steht nicht beim Kunden.");
+        }
+        $data = $this->validateAction($request);
+        ContainerService::returnEmpty($container, $data['location'] ?? null, $data['note'] ?? null);
 
         return redirect()->route('fahrer.container', $container)->with('status', "Container {$container->number} ist wieder frei.");
     }
 
-    /** Standort (mit GPS) und Notiz speichern */
+    private function validateAction(Request $request): array
+    {
+        return $request->validate([
+            'location' => ['nullable', 'string', 'max:255'],
+            'note' => ['nullable', 'string', 'max:255'],
+        ], [], ['location' => 'Standort', 'note' => 'Notiz']);
+    }
+
+    /**
+     * Standort (mit GPS) speichern. Die Container-Notiz (z. B. "Tür klemmt") pflegt nur das Büro
+     * (Mike, 24.11.2026) – Fahrer geben bei ihren Aktionen eine kurze eigene Notiz mit.
+     */
     public function updateData(Request $request, Container $container): RedirectResponse
     {
         $data = $request->validate([
             'location' => ['nullable', 'string', 'max:255'],
             'latitude' => ['nullable', 'numeric', 'between:-90,90'],
             'longitude' => ['nullable', 'numeric', 'between:-180,180'],
-            'notes' => ['nullable', 'string', 'max:2000'],
         ]);
 
         $changed = [];
@@ -179,17 +230,10 @@ class DriverContainerController extends Controller
             $changed[] = 'Standort';
             $container->logEvent('location', 'Standort: '.($container->location ?: '–').($container->latitude ? ' (GPS)' : ''));
         }
-        if (($data['notes'] ?? null) !== $container->notes) {
-            $container->notes = $data['notes'] ?? null;
-            $container->notes_updated_by = auth()->id();
-            $container->notes_updated_at = now();
-            $changed[] = 'Notiz';
-            $container->logEvent('note', 'Notiz: '.($container->notes ?: '(gelöscht)'));
-        }
         $container->save();
 
         return redirect()->route('fahrer.container', $container)
-            ->with('status', $changed ? implode(' und ', $changed).' gespeichert.' : 'Nichts geändert.');
+            ->with('status', $changed ? 'Standort gespeichert.' : 'Nichts geändert.');
     }
 
     public function storePhotos(Request $request, Container $container): RedirectResponse

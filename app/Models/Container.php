@@ -26,7 +26,7 @@ class Container extends Model
     {
         return [
             'number' => 'Nummer', 'size_m3' => 'Größe m³', 'notes' => 'Notiz', 'is_active' => 'Aktiv',
-            'status' => 'Status', 'location' => 'Standort',
+            'status' => 'Status', 'location' => 'Standort', 'status_note' => 'Fahrer-Notiz',
         ];
     }
 

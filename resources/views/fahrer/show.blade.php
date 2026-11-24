@@ -54,14 +54,37 @@
             @endif
         @elseif ($container->status === ContainerStatus::AtCustomer)
             <div class="handy-gross" style="color:#7a4a00">leer beim Kunden</div>
-            <a href="{{ route('fahrer.belegen', $container) }}" class="knopf knopf-primaer knopf-handy">Neue Belegung erfassen</a>
+            @if ($container->location) <div class="klein-mittel">{{ $container->location }}</div> @endif
         @else
-            <div class="handy-gross" style="color:var(--ok-text)">leer – frei für neue Belegung</div>
-            <a href="{{ route('fahrer.belegen', $container) }}" class="knopf knopf-primaer knopf-handy">Neue Belegung erfassen</a>
+            <div class="handy-gross" style="color:var(--ok-text)">leer – frei</div>
+        @endif
+
+        @if ($container->status_note)
+            <div class="fahrer-notiz"><strong>Notiz:</strong> {{ $container->status_note }}</div>
+        @endif
+
+        {{-- Bei leerem Container: zwei gleichwertige Möglichkeiten (Mike, 24.11.2026) --}}
+        @if ($container->status !== ContainerStatus::Occupied)
+            <div class="zwei-knoepfe">
+                <a href="{{ route('fahrer.belegen', $container) }}" class="knopf knopf-primaer knopf-handy">Neue Belegung erfassen</a>
+                @if ($container->status === ContainerStatus::Free)
+                    <a href="{{ route('fahrer.beimkunden.form', $container) }}" class="knopf knopf-primaer knopf-handy">Leer beim Kunden abstellen</a>
+                @else
+                    <a href="{{ route('fahrer.zurueck.form', $container) }}" class="knopf knopf-primaer knopf-handy">Leer zurückgeholt</a>
+                @endif
+            </div>
         @endif
     </section>
 
-    {{-- ---------- Standort und Notiz ---------- --}}
+    {{-- ---------- Notiz vom Büro (nur lesen) ---------- --}}
+    @if ($container->notes)
+        <section class="karte handy-karte">
+            <div class="handy-label">Notiz zum Container (vom Büro)</div>
+            <div style="white-space:pre-line">{{ $container->notes }}</div>
+        </section>
+    @endif
+
+    {{-- ---------- Standort ---------- --}}
     <form method="POST" action="{{ route('fahrer.daten', $container) }}" class="karte handy-karte formular" data-gps-form>
         @csrf
         <div class="feld">
@@ -79,14 +102,7 @@
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"></path><circle cx="12" cy="9" r="2.5"></circle></svg>
             Aktuellen GPS-Standort übernehmen
         </button>
-        <div class="feld">
-            <label for="notes" class="handy-label">Notiz zum Container</label>
-            <textarea id="notes" name="notes" rows="2">{{ old('notes', $container->notes) }}</textarea>
-            @if ($container->notes_updated_at)
-                <span class="hilfe">Zuletzt geändert: {{ $container->notes_updated_at->format('d.m.Y') }}{{ $container->notesUpdatedBy ? ' · '.$container->notesUpdatedBy->name : '' }}</span>
-            @endif
-        </div>
-        <button type="submit" class="knopf knopf-handy">Standort und Notiz speichern</button>
+        <button type="submit" class="knopf knopf-handy">Standort speichern</button>
     </form>
 
     {{-- ---------- Foto ---------- --}}
@@ -110,24 +126,6 @@
                 Entleert – Container freigeben
             </button>
             <div class="klein-grau" style="text-align:center">Nur nach Entladung bzw. Entsorgung drücken.</div>
-        </form>
-    @elseif ($container->status === ContainerStatus::Free)
-        <form method="POST" action="{{ route('fahrer.beimkunden', $container) }}" class="karte handy-karte formular">
-            @csrf
-            <div class="feld">
-                <label for="ac_location" class="handy-label">Leer beim Kunden abstellen – wo?</label>
-                <input id="ac_location" name="location" type="text" placeholder="z. B. Baustelle Kirchfeld">
-            </div>
-            <button type="submit" class="knopf knopf-handy">Leer beim Kunden abgestellt</button>
-        </form>
-    @else
-        <form method="POST" action="{{ route('fahrer.zurueck', $container) }}" class="karte handy-karte formular">
-            @csrf
-            <div class="feld">
-                <label for="rt_location" class="handy-label">Leer zurückgeholt – wohin?</label>
-                <input id="rt_location" name="location" type="text" placeholder="z. B. Werk Rauscheröd, Containerplatz">
-            </div>
-            <button type="submit" class="knopf knopf-handy">Leer zurückgeholt – frei</button>
         </form>
     @endif
 

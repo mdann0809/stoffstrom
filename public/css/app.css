@@ -463,6 +463,9 @@ details.aufklapp > summary::-webkit-details-marker { display: none; }
 .knopf-gross { min-height: 58px; font-size: 16px; }
 .foto-knopf { gap: 8px; cursor: pointer; }
 .handy-aktion { display: flex; flex-direction: column; gap: 8px; }
+.zwei-knoepfe { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 4px; }
+.zwei-knoepfe .knopf { text-align: center; line-height: 1.25; padding: 8px 10px; white-space: normal; }
+.fahrer-notiz { padding: 8px 10px; border-radius: 8px; background: #fff7ec; border: 1px solid #f1c98a; color: #5e3d00; font-size: 14px; }
 .knopf-freigeben {
     min-height: 66px; border-radius: 12px; border: none; background: #0b6b53; color: #fff; font: inherit; font-size: 18px; font-weight: 700;
     display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer; width: 100%;

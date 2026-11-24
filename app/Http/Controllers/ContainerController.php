@@ -71,7 +71,17 @@ class ContainerController extends Controller
         if (empty($data['is_active']) && $container->is_active && $container->currentOccupancy) {
             throw ValidationException::withMessages(['is_active' => "Container {$container->number} ist noch belegt. Erst freigeben, dann ausmustern."]);
         }
-        $container->update($data);
+        $notesChanged = ($data['notes'] ?? null) !== $container->notes;
+        $container->fill($data);
+        if ($notesChanged) {
+            // Die Container-Notiz pflegt nur das Büro (Mike, 24.11.2026); im Verlauf sichtbar für die Fahrer
+            $container->notes_updated_by = auth()->id();
+            $container->notes_updated_at = now();
+        }
+        $container->save();
+        if ($notesChanged) {
+            $container->logEvent('note', 'Notiz (Büro): '.($container->notes ?: '(gelöscht)'));
+        }
 
         return redirect()->route('container.index')->with('status', 'Container wurde gespeichert.');
     }

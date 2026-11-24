@@ -45,9 +45,9 @@ class ContainerService
      *
      * @param  UploadedFile[]  $photos
      */
-    public static function occupy(Container $container, ?Charge $charge, ?string $location = null, array $photos = []): ContainerOccupancy
+    public static function occupy(Container $container, ?Charge $charge, ?string $location = null, array $photos = [], ?string $note = null): ContainerOccupancy
     {
-        return DB::transaction(function () use ($container, $charge, $location, $photos) {
+        return DB::transaction(function () use ($container, $charge, $location, $photos, $note) {
             // Nur der erste Klick zählt: "frei/beim Kunden -> belegt" in einem einzigen Datenbank-Schritt.
             // Hat ein anderer den Container inzwischen belegt, ändert sich keine Zeile.
             $claimed = Container::whereKey($container->id)
@@ -67,18 +67,20 @@ class ContainerService
             if (filled($location)) {
                 $container->location = $location;
             }
+            $container->status_note = self::cleanNote($note);
             $container->save();
 
             self::storePhotos($container, $photos, $occupancy);
 
+            $noteText = $container->status_note ? " · Notiz: {$container->status_note}" : '';
             if ($charge) {
-                $container->logEvent('occupied', "belegt mit {$charge->number} · {$charge->material}", $charge->id);
+                $container->logEvent('occupied', "belegt mit {$charge->number} · {$charge->material}{$noteText}", $charge->id);
                 self::linkCharge($charge, $container);
             } else {
-                $container->logEvent('occupied', 'belegt – Charge unbekannt, Büro ordnet zu');
+                $container->logEvent('occupied', "belegt – Charge unbekannt, Büro ordnet zu{$noteText}");
                 NotificationCenter::notifyOffice(
                     "Container {$container->number} belegt ohne Charge",
-                    trim('Bitte Charge zuordnen. '.($location ? "Standort: {$location}. " : '').(count($photos) ? count($photos).' Foto(s).' : 'Kein Foto.')),
+                    trim('Bitte Charge zuordnen. '.($location ? "Standort: {$location}. " : '').($container->status_note ? "Notiz Fahrer: {$container->status_note}. " : '').(count($photos) ? count($photos).' Foto(s).' : 'Kein Foto.')),
                     route('container.index').'#container-'.$container->id,
                     'warn',
                 );
@@ -124,6 +126,7 @@ class ContainerService
 
             $occupancy?->update(['ended_at' => now(), 'ended_by' => auth()->id()]);
             $container->status = ContainerStatus::Free;
+            $container->status_note = null; // die Fahrer-Notiz gehört zur Belegung
             $container->save();
             $container->logEvent('released', 'Entleert – freigegeben'.($charge ? " ({$charge->number})" : ''), $charge?->id);
 
@@ -142,26 +145,37 @@ class ContainerService
         });
     }
 
-    /** Leer beim Kunden abgestellt */
-    public static function placeAtCustomer(Container $container, ?string $location): void
+    /** Leer beim Kunden abgestellt – mit kurzer Notiz, z. B. "geplant: Bauschutt Kirchfeld" */
+    public static function placeAtCustomer(Container $container, ?string $location, ?string $note = null): void
     {
         $container->status = ContainerStatus::AtCustomer;
         if (filled($location)) {
             $container->location = $location;
         }
+        $container->status_note = self::cleanNote($note);
         $container->save();
-        $container->logEvent('at_customer', 'leer beim Kunden abgestellt'.($location ? ": {$location}" : ''));
+        $container->logEvent('at_customer', 'leer beim Kunden abgestellt'.($location ? ": {$location}" : '')
+            .($container->status_note ? " · Notiz: {$container->status_note}" : ''));
     }
 
     /** Leer vom Kunden zurückgeholt -> frei */
-    public static function returnEmpty(Container $container, ?string $location): void
+    public static function returnEmpty(Container $container, ?string $location, ?string $note = null): void
     {
         $container->status = ContainerStatus::Free;
         if (filled($location)) {
             $container->location = $location;
         }
+        $container->status_note = self::cleanNote($note);
         $container->save();
-        $container->logEvent('returned', 'leer zurückgeholt – frei'.($location ? ": {$location}" : ''));
+        $container->logEvent('returned', 'leer zurückgeholt – frei'.($location ? ": {$location}" : '')
+            .($container->status_note ? " · Notiz: {$container->status_note}" : ''));
+    }
+
+    private static function cleanNote(?string $note): ?string
+    {
+        $note = trim((string) $note);
+
+        return $note === '' ? null : $note;
     }
 
     // ---------- Abgleich mit Lagerorten im Büro ----------
@@ -186,6 +200,7 @@ class ContainerService
         if ($occupancy && $occupancy->charge_id === $charge->id) {
             $occupancy->update(['ended_at' => now(), 'ended_by' => auth()->id()]);
             $container->status = ContainerStatus::Free;
+            $container->status_note = null;
             $container->save();
             $container->logEvent('released', "Lagerort im Büro entfernt ({$charge->number}) – Container frei", $charge->id);
         }

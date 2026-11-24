@@ -196,32 +196,62 @@ class ContainerTest extends TestCase
 
     // ---------- Beim Kunden, Standort, Notiz ----------
 
-    public function test_beim_kunden_und_zurueck(): void
+    public function test_beim_kunden_mit_notiz_und_zurueck(): void
     {
         $container = $this->container();
-        $this->actingAs($this->driver)->post("/fahrer/container/{$container->id}/beim-kunden", ['location' => 'Rottal-Süd']);
-        $this->assertSame(ContainerStatus::AtCustomer, $container->fresh()->status);
-        $this->assertSame('Rottal-Süd', $container->fresh()->location);
 
-        // vom Kunden aus direkt belegen
-        $this->actingAs($this->driver)->get("/fahrer/container/{$container->id}/belegen")->assertOk();
+        // Freier Container: zwei gleichwertige Knöpfe oben (Mike, 24.11.2026)
+        $this->actingAs($this->driver)->get("/fahrer/container/{$container->id}")
+            ->assertSeeInOrder(['Neue Belegung erfassen', 'Leer beim Kunden abstellen']);
+        $this->actingAs($this->driver)->get("/fahrer/container/{$container->id}/beim-kunden")->assertOk()->assertSee('Notiz (optional)');
 
+        $this->actingAs($this->driver)->post("/fahrer/container/{$container->id}/beim-kunden", [
+            'location' => 'Rottal-Süd', 'note' => 'geplant: Bauschutt, Abholung KW 49',
+        ])->assertSessionHasNoErrors();
+        $container->refresh();
+        $this->assertSame(ContainerStatus::AtCustomer, $container->status);
+        $this->assertSame('Rottal-Süd', $container->location);
+        $this->assertSame('geplant: Bauschutt, Abholung KW 49', $container->status_note);
+        $this->assertStringContainsString('geplant: Bauschutt', $container->events()->first()->text);
+
+        $this->actingAs($this->driver)->get('/fahrer')->assertSee('geplant: Bauschutt, Abholung KW 49');
+        $this->actingAs($this->driver)->get("/fahrer/container/{$container->id}")
+            ->assertSeeInOrder(['Neue Belegung erfassen', 'Leer zurückgeholt']);
+
+        // vom Kunden aus direkt belegen – neue Notiz ersetzt die alte
+        $charge = $this->charge(ChargeStatus::Running);
+        $this->actingAs($this->driver)->post("/fahrer/container/{$container->id}/belegen", ['charge' => $charge->id, 'note' => 'halb voll']);
+        $this->assertSame('halb voll', $container->fresh()->status_note);
+
+        // Freigeben löscht die Fahrer-Notiz
+        $this->actingAs($this->driver)->post("/fahrer/container/{$container->id}/freigeben");
+        $this->assertNull($container->fresh()->status_note);
+
+        $this->actingAs($this->driver)->post("/fahrer/container/{$container->id}/beim-kunden", ['location' => 'Kirchfeld']);
         $this->actingAs($this->driver)->post("/fahrer/container/{$container->id}/zurueck", ['location' => 'Werk']);
         $this->assertSame(ContainerStatus::Free, $container->fresh()->status);
+        $this->assertNull($container->fresh()->status_note);
     }
 
-    public function test_standort_mit_gps_und_notiz(): void
+    public function test_container_notiz_nur_buero_fahrer_sieht_sie(): void
     {
         $container = $this->container();
+
+        // Fahrer: Standort mit GPS ja, Container-Notiz nein
         $this->actingAs($this->driver)->post("/fahrer/container/{$container->id}/daten", [
             'location' => 'Werk Rauscheröd', 'latitude' => '48.6178', 'longitude' => '13.2271', 'notes' => 'Tür klemmt',
         ])->assertSessionHasNoErrors();
-
         $container->refresh();
-        $this->assertSame('Tür klemmt', $container->notes);
-        $this->assertSame($this->driver->id, $container->notes_updated_by);
         $this->assertNotNull($container->mapUrl());
-        $this->actingAs($this->driver)->get("/fahrer/container/{$container->id}")->assertSee('Tür klemmt')->assertSee('Andreas Weindl');
+        $this->assertNull($container->notes);
+        $this->actingAs($this->driver)->get("/fahrer/container/{$container->id}")->assertDontSee('name="notes"', false);
+
+        // Büro pflegt die Notiz, Fahrer sieht sie (nur lesen)
+        $this->actingAs($this->admin)->put("/container/{$container->id}", ['number' => '07', 'size_m3' => 20, 'is_active' => '1', 'notes' => 'Tür klemmt'])
+            ->assertSessionHasNoErrors();
+        $this->assertSame($this->admin->id, $container->fresh()->notes_updated_by);
+        $this->actingAs($this->driver)->get("/fahrer/container/{$container->id}")
+            ->assertSee('Notiz zum Container (vom Büro)')->assertSee('Tür klemmt');
     }
 
     // ---------- Abgleich Büro ----------

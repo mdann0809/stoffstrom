@@ -48,7 +48,9 @@ Route::middleware('auth')->group(function () {
         Route::get('/container/{container}/belegen', [DriverContainerController::class, 'create'])->name('fahrer.belegen');
         Route::post('/container/{container}/belegen', [DriverContainerController::class, 'store'])->name('fahrer.belegen.store');
         Route::post('/container/{container}/freigeben', [DriverContainerController::class, 'release'])->name('fahrer.freigeben');
+        Route::get('/container/{container}/beim-kunden', [DriverContainerController::class, 'atCustomerForm'])->name('fahrer.beimkunden.form');
         Route::post('/container/{container}/beim-kunden', [DriverContainerController::class, 'atCustomer'])->name('fahrer.beimkunden');
+        Route::get('/container/{container}/zurueck', [DriverContainerController::class, 'returnForm'])->name('fahrer.zurueck.form');
         Route::post('/container/{container}/zurueck', [DriverContainerController::class, 'returnEmpty'])->name('fahrer.zurueck');
         Route::post('/container/{container}/daten', [DriverContainerController::class, 'updateData'])->name('fahrer.daten');
         Route::post('/container/{container}/fotos', [DriverContainerController::class, 'storePhotos'])->name('fahrer.fotos');

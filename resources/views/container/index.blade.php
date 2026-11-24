@@ -103,6 +103,9 @@
                             @else
                                 –
                             @endif
+                            @if ($container->status_note)
+                                <div class="klein-grau">Notiz Fahrer: {{ $container->status_note }}</div>
+                            @endif
                         </td>
                         <td>
                             {{ $container->location ?: '–' }}

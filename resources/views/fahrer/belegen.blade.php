@@ -63,6 +63,10 @@
                 <label for="location" class="handy-label">3 · Standort</label>
                 <input id="location" name="location" type="text" value="{{ old('location', $container->location) }}" placeholder="z. B. Baustelle Kirchfeld">
             </div>
+            <div class="feld">
+                <label for="note" class="handy-label">4 · Notiz (optional)</label>
+                <input id="note" name="note" type="text" maxlength="255" value="{{ old('note') }}" placeholder="z. B. Abholung Freitag, Bauleiter informiert">
+            </div>
         </section>
 
         <button type="submit" class="knopf knopf-primaer knopf-handy knopf-gross">Belegung speichern</button>
