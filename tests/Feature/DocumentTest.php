@@ -185,6 +185,42 @@ class DocumentTest extends TestCase
             ->assertSessionHasErrors('phone_partner');
     }
 
+    public function test_whatsapp_screenshot_im_verlauf(): void
+    {
+        $this->post("/chargen/{$this->charge->id}/verlauf", [
+            'type' => 'whatsapp',
+            'wa_files' => [UploadedFile::fake()->image('Screenshot_1.jpg'), UploadedFile::fake()->image('Screenshot_2.png')],
+            'wa_partner' => 'Hr. Maier',
+            'wa_at' => '2026-11-20T08:15',
+            'body' => 'Bagger steht ab Montag.',
+        ])->assertSessionHasNoErrors();
+
+        $event = $this->charge->events()->where('type', 'whatsapp')->firstOrFail();
+        $this->assertSame('Hr. Maier', $event->data['partner']);
+        $this->assertCount(2, $event->data['document_ids']);
+        $this->assertSame('20.11.2026 08:15', $event->occurred_at->format('d.m.Y H:i'));
+
+        // Screenshots liegen geschützt bei den Dokumenten, ohne doppelten "Dokument"-Eintrag
+        $this->assertSame(2, $this->charge->documents()->count());
+        $this->assertSame(0, $this->charge->events()->where('type', 'document')->count());
+        foreach ($this->charge->documents as $doc) {
+            Storage::disk('local')->assertExists($doc->path);
+        }
+
+        $page = $this->get("/chargen/{$this->charge->id}")->assertSee('WhatsApp')->assertSee('Bagger steht ab Montag.');
+        $page->assertSee(route('dokumente.show', $this->charge->documents->first()), false);
+    }
+
+    public function test_whatsapp_braucht_screenshot_als_bild(): void
+    {
+        $this->post("/chargen/{$this->charge->id}/verlauf", ['type' => 'whatsapp', 'body' => 'nur Text'])
+            ->assertSessionHasErrors('wa_files');
+        $this->post("/chargen/{$this->charge->id}/verlauf", [
+            'type' => 'whatsapp', 'wa_files' => [UploadedFile::fake()->create('chat.pdf', 10, 'application/pdf')],
+        ])->assertSessionHasErrors('wa_files.0');
+        $this->assertSame(0, $this->charge->documents()->count());
+    }
+
     public function test_email_als_text_einfuegen(): void
     {
         $this->post("/chargen/{$this->charge->id}/verlauf", [

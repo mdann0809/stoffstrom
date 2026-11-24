@@ -356,6 +356,16 @@ details.aufklapp > summary::-webkit-details-marker { display: none; }
 }
 .auswahl-knopf input:checked + span { background: var(--dunkelblau); border-color: var(--dunkelblau); color: #fff; }
 .auswahl-knopf input:focus-visible + span { outline: 3px solid #7cc1e4; outline-offset: 2px; }
+.auswahl-untereinander { flex-direction: column; align-items: stretch; }
+.auswahl-untereinander .auswahl-knopf span { display: flex; width: 100%; padding: 10px 16px; line-height: 1.35; }
+
+/* Statusleiste: entfallene Schritte (Z0 grüne Wiese) */
+.statusleiste li.entfaellt { background: transparent; border: 1px dashed var(--rand-feld); text-decoration: line-through; }
+
+/* Verlauf: WhatsApp-Screenshots */
+.verlauf .art-whatsapp { color: #0b6b35; }
+.wa-bilder { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.wa-bilder img { display: block; max-width: 140px; max-height: 220px; border-radius: 8px; border: 1px solid var(--rand); background: var(--hintergrund); }
 
 /* Steckbrief-Bild: Vorschau so groß wie möglich, aber ganz sichtbar */
 .steckbrief-bild {

@@ -117,7 +117,7 @@ class ChargeTest extends TestCase
         ])->assertRedirect();
 
         $charge = Charge::firstOrFail();
-        $this->assertSame(ChargeStatus::Request, $charge->status);
+        $this->assertSame(ChargeStatus::Arising, $charge->status);
         $this->assertSame('ca. 1.000 m³', $charge->quantityLabel());
         $this->assertSame('KW 48', $charge->scheduleLabel());
         $this->assertSame('Huber Tiefbau GmbH', $charge->customer()->name);
@@ -281,9 +281,92 @@ class ChargeTest extends TestCase
         $this->setStatus($charge, ChargeStatus::Offered);
 
         $event = $charge->events()->where('type', 'status')->firstOrFail();
-        $this->assertSame(['from' => 'request', 'to' => 'offered', 'reason' => null], $event->data);
+        $this->assertSame(['from' => 'arising', 'to' => 'offered', 'reason' => null], $event->data);
         $this->assertSame($this->admin->id, $event->user_id);
-        $this->actingAs($this->admin)->get("/chargen/{$charge->id}")->assertSee('Angebot erstellt');
+        $this->actingAs($this->admin)->get("/chargen/{$charge->id}")->assertSee('Angebot an Kunde');
+    }
+
+    // ---------- Ablauf (Mike, 24.11.2026) ----------
+
+    public function test_ablauf_in_zeitlicher_reihenfolge(): void
+    {
+        $this->assertSame([
+            'Anfall', 'Probenahme', 'Deklaration', 'Anfrage Entsorger', 'Angebot Entsorger', 'Angebot an Kunde',
+            'Beauftragt', 'Freigegeben', 'Angekündigt', 'Läuft', 'Entsorgt', 'Abgerechnet', 'Abgeschlossen',
+        ], array_map(fn (ChargeStatus $s) => $s->label(), ChargeStatus::flow()));
+
+        // Dokumente in derselben Reihenfolge
+        $this->assertSame([
+            'Probenahmeprotokoll', 'Deklaration / Analytik', 'Grundlegende Charakterisierung', 'Anfrage (an Entsorger)',
+            'Angebot Entsorger', 'Angebot an Kunde', 'Auftrag / Unterlagen', 'VE (Verantwortliche Erklärung)',
+            'Entsorgungsnachweis', 'Rechnung', 'Foto', 'Sonstiges',
+        ], array_values(DocumentCategory::options()));
+    }
+
+    public function test_deklaration_vom_kunden_startet_bei_anfrage_entsorger(): void
+    {
+        $this->actingAs($this->admin)->post('/chargen', [
+            'construction_site_id' => $this->site->id,
+            'material' => 'Bodenaushub',
+            'start_status' => 'request',
+        ])->assertSessionHasNoErrors();
+
+        $this->assertSame(ChargeStatus::Request, Charge::firstOrFail()->status);
+
+        // Andere Start-Status sind nicht erlaubt
+        $this->actingAs($this->admin)->post('/chargen', [
+            'construction_site_id' => $this->site->id, 'material' => 'X', 'start_status' => 'released',
+        ])->assertSessionHasErrors('start_status');
+    }
+
+    public function test_gruene_wiese_nur_mit_z0(): void
+    {
+        $data = ['construction_site_id' => $this->site->id, 'material' => 'Oberboden', 'greenfield' => '1'];
+
+        $this->actingAs($this->admin)->post('/chargen', $data + ['classification_id' => $this->einstufung('Z1.1')->id])
+            ->assertSessionHasErrors('greenfield');
+        $this->actingAs($this->admin)->post('/chargen', $data)->assertSessionHasErrors('greenfield');
+
+        $this->actingAs($this->admin)->post('/chargen', $data + ['classification_id' => $this->einstufung('Z0')->id])
+            ->assertSessionHasNoErrors();
+        $this->assertTrue(Charge::firstOrFail()->greenfield);
+    }
+
+    public function test_gruene_wiese_ueberspringt_probenahme_und_deklaration(): void
+    {
+        $charge = $this->charge(['greenfield' => true, 'classification_id' => $this->einstufung('Z0')->id]);
+
+        $this->setStatus($charge, ChargeStatus::Sampling)->assertSessionHasErrors('status');
+        $this->setStatus($charge, ChargeStatus::Declaration)->assertSessionHasErrors('status');
+        $this->assertSame(ChargeStatus::Arising, $charge->fresh()->status);
+
+        $this->setStatus($charge, ChargeStatus::Request)->assertSessionHasNoErrors();
+        $this->assertSame(ChargeStatus::Request, $charge->fresh()->status);
+
+        $this->actingAs($this->admin)->get("/chargen/{$charge->id}")
+            ->assertSee('Probenahme (entfällt)')->assertSee('entfällt – Z0 „grüne Wiese“', false);
+    }
+
+    public function test_gruene_wiese_bei_linden_analytik_bleibt_pflicht(): void
+    {
+        $charge = $this->charge([
+            'greenfield' => true,
+            'classification_id' => $this->einstufung('Z0')->id,
+            'disposal_site_id' => $this->grube('Grube Linden')->id,
+        ]);
+        $this->addDocument($charge, DocumentCategory::Ve);
+
+        $this->assertContains('analysis', array_column(ChargeRules::releaseProblems($charge->fresh()), 'key'));
+        $this->setStatus($charge, ChargeStatus::Released)->assertSessionHasErrors('status');
+    }
+
+    public function test_abgerechnet_kommt_vor_abgeschlossen_und_ist_noch_offen(): void
+    {
+        $this->assertTrue(ChargeStatus::Invoiced->step() > ChargeStatus::Disposed->step());
+        $this->assertTrue(ChargeStatus::Invoiced->step() < ChargeStatus::Completed->step());
+        $this->assertFalse(ChargeStatus::Invoiced->isArchived());
+        $this->assertFalse(ChargeStatus::Invoiced->occupiesContainers());
+        $this->assertTrue(ChargeStatus::Invoiced->needsRelease());
     }
 
     public function test_nicht_beauftragt_mit_grund_und_reaktivieren(): void
@@ -434,7 +517,7 @@ class ChargeTest extends TestCase
         $this->actingAs($reader)->post("/chargen/{$charge->id}/status", ['status' => 'offered'])->assertForbidden();
         $this->actingAs($reader)->post("/chargen/{$charge->id}/lagerorte", ['type' => 'area'])->assertForbidden();
 
-        $this->assertSame(ChargeStatus::Request, $charge->fresh()->status);
+        $this->assertSame(ChargeStatus::Arising, $charge->fresh()->status);
         $this->assertSame('Bodenaushub', $charge->fresh()->material);
     }
 

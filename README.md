@@ -100,7 +100,8 @@ Charge-Nummern werden automatisch vergeben: `CH-JJJJ-NNNN`, fortlaufend pro Jahr
 - Erlaubt sind PDF, JPG, PNG, HEIC, E-Mails (.eml, .msg) und Office-Dateien, **höchstens 20 MB pro Datei**.
 - Die Dateien liegen in `storage/app/private/dokumente/` (nicht öffentlich) und werden nur nach Anmeldung ausgeliefert. Fahrer sehen keine Dokumente.
 - E-Mails (.eml und Outlook-.msg) werden ausgelesen: Betreff, Absender, Datum und Text erscheinen im Verlauf. Das Auslesen ist ohne Zusatzbibliothek selbst programmiert (`app/Support/Mail/`).
-- Im Verlauf gibt es Notizen, Telefonnotizen (mit Gesprächspartner, Thema, Datum) und E-Mails (als Datei oder eingefügter Text).
+- Im Verlauf gibt es Notizen, Telefonnotizen (mit Gesprächspartner, Thema, Datum), E-Mails (als Datei oder eingefügter Text) und WhatsApp-Nachrichten (als Screenshot).
+- Dokumente und Status folgen dem zeitlichen Ablauf: Anfall → Probenahme → Deklaration → Anfrage Entsorger → Angebot Entsorger → Angebot an Kunde → Beauftragt → … → Entsorgt → Abgerechnet → Abgeschlossen. Bei Z0 „grüne Wiese“ entfallen Probenahme und Deklaration.
 
 **Wichtig für lokale Uploads:** In Laravel Herd ist PHP anfangs auf 2 MB pro Datei begrenzt. Auf diesem PC wurde das am 23.11.2026 in `C:\Users\<Name>\.config\herd\bin\php85\php.ini` geändert: `upload_max_filesize = 20M`, `post_max_size = 100M` (Sicherung daneben: `php.ini.vor-stoffstrom.bak`). Danach Herd neu starten.
 

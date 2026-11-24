@@ -83,7 +83,7 @@ class Step6Test extends TestCase
 
         $this->actingAs($this->admin)->post("/chargen/{$charge->id}/status", ['status' => 'offered']);
         $status = AuditLog::where('event', 'updated')->latest('id')->firstOrFail();
-        $this->assertSame(['Status', 'Anfrage', 'Angebot erstellt'], $status->changes['status']);
+        $this->assertSame(['Status', 'Anfall', 'Angebot an Kunde'], $status->changes['status']);
 
         $this->actingAs(User::factory()->readOnly()->create())->get("/protokoll/charge/{$charge->id}")
             ->assertOk()->assertSee('Bodenaushub Z1.1')->assertSee('Grube Linden')->assertSee('Mike');

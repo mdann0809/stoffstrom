@@ -23,7 +23,7 @@ use Illuminate\Support\Facades\DB;
  */
 #[Fillable([
     'construction_site_id', 'contact_id', 'material', 'waste_code_id', 'classification_id',
-    'quantity', 'quantity_unit', 'quantity_approx', 'sampling_by', 'sampling_date',
+    'quantity', 'quantity_unit', 'quantity_approx', 'sampling_by', 'sampling_date', 'greenfield',
     'disposal_proof_number', 'disposal_site_id', 'execution_type', 'scheduled_date', 'scheduled_is_week',
     'follow_up_date', 'not_ordered_reason', 'driver_notes',
 ])]
@@ -45,6 +45,7 @@ class Charge extends Model
             'quantity_approx' => 'Menge ca.',
             'sampling_by' => 'Probenahme Gutachter/Labor',
             'sampling_date' => 'Probenahme Datum',
+            'greenfield' => 'Z0 grüne Wiese',
             'disposal_proof_number' => 'Entsorgungsnachweis-Nr.',
             'disposal_site_id' => 'Ziel',
             'execution_type' => 'Ausführung',
@@ -70,7 +71,7 @@ class Charge extends Model
     /** Erlaubte Mengeneinheiten: gespeicherter Wert => Anzeige */
     public const UNITS = ['t' => 't', 'm3' => 'm³'];
 
-    protected $attributes = ['status' => 'request'];
+    protected $attributes = ['status' => 'arising', 'greenfield' => false];
 
     protected function casts(): array
     {
@@ -80,6 +81,7 @@ class Charge extends Model
             'quantity' => 'decimal:2',
             'quantity_approx' => 'boolean',
             'sampling_date' => 'date',
+            'greenfield' => 'boolean',
             'scheduled_date' => 'date',
             'scheduled_is_week' => 'boolean',
             'follow_up_date' => 'date',
@@ -287,13 +289,16 @@ class Charge extends Model
         return $prefix.str_pad((string) $next, 4, '0', STR_PAD_LEFT);
     }
 
-    /** Neue Charge speichern und dabei sicher eine eindeutige Nummer vergeben */
-    public static function createWithNumber(array $attributes): self
+    /**
+     * Neue Charge speichern und dabei sicher eine eindeutige Nummer vergeben.
+     * Start ist "Anfall" – oder "Anfrage Entsorger", wenn die Deklaration schon vorliegt.
+     */
+    public static function createWithNumber(array $attributes, ChargeStatus $start = ChargeStatus::Arising): self
     {
-        return DB::transaction(function () use ($attributes) {
+        return DB::transaction(function () use ($attributes, $start) {
             $charge = new static($attributes);
             $charge->number = static::nextNumber();
-            $charge->status = ChargeStatus::Request;
+            $charge->status = $start;
             $charge->created_by = auth()->id();
             $charge->save();
 

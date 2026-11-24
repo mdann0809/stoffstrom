@@ -34,7 +34,14 @@ class DocumentStore
         return in_array(strtolower($file->getClientOriginalExtension()), self::MAIL_EXTENSIONS, true);
     }
 
-    public static function store(Charge $charge, UploadedFile $file, DocumentCategory $category): Document
+    /** Bildformate für Screenshots (z. B. WhatsApp) */
+    public const IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'heic', 'heif'];
+
+    /**
+     * Datei speichern. $logEvent = false: kein eigener "Dokument"-Eintrag im Verlauf
+     * (z. B. bei WhatsApp-Screenshots, die einen eigenen Eintrag bekommen).
+     */
+    public static function store(Charge $charge, UploadedFile $file, DocumentCategory $category, bool $logEvent = true): Document
     {
         $extension = strtolower($file->getClientOriginalExtension());
         // Eigener, zufälliger Dateiname – der Originalname wird nur in der Datenbank gemerkt
@@ -48,6 +55,10 @@ class DocumentStore
             'size' => $file->getSize(),
             'uploaded_by' => auth()->id(),
         ]);
+
+        if (! $logEvent) {
+            return $document;
+        }
 
         if (in_array($extension, self::MAIL_EXTENSIONS, true)) {
             $raw = (string) file_get_contents($file->getRealPath());

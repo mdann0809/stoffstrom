@@ -63,7 +63,10 @@ class ChargeController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $charge = Charge::createWithNumber($this->validated($request));
+        $start = $request->validate([
+            'start_status' => ['nullable', Rule::in(array_keys(ChargeStatus::startOptions()))],
+        ])['start_status'] ?? null;
+        $charge = Charge::createWithNumber($this->validated($request), ChargeStatus::tryFrom((string) $start) ?? ChargeStatus::Arising);
         $charge->logEvent('system', 'Charge angelegt', null, ['status' => $charge->status->value]);
 
         return redirect()->route('chargen.show', $charge)->with('status', "Charge {$charge->number} wurde angelegt.");
@@ -152,11 +155,9 @@ class ChargeController extends Controller
             return back()->with('status', 'Der Status ist unverändert.');
         }
 
-        if (! ChargeRules::canSetStatus($charge, $new)) {
-            $titles = array_column(ChargeRules::releaseProblems($charge), 'title');
-            throw ValidationException::withMessages([
-                'status' => "„{$new->label()}“ ist noch nicht möglich: ".implode(', ', $titles).'.',
-            ])->redirectTo(route('chargen.show', $charge).'#status-aendern');
+        if (($reason = ChargeRules::statusBlockReason($charge, $new)) !== null) {
+            throw ValidationException::withMessages(['status' => $reason])
+                ->redirectTo(route('chargen.show', $charge).'#status-aendern');
         }
 
         $charge->status = $new;
@@ -236,6 +237,7 @@ class ChargeController extends Controller
             'quantity_approx' => ['boolean'],
             'sampling_by' => ['nullable', 'string', 'max:255'],
             'sampling_date' => ['nullable', 'date'],
+            'greenfield' => ['boolean'],
             'disposal_proof_number' => ['nullable', 'string', 'max:50'],
             'disposal_site_id' => ['nullable', Rule::exists('disposal_sites', 'id')->whereNull('deleted_at')],
             'execution_type' => ['nullable', Rule::enum(ExecutionType::class)],
@@ -250,6 +252,16 @@ class ChargeController extends Controller
             $site = ConstructionSite::find($data['construction_site_id']);
             if (Contact::find($data['contact_id'])?->customer_id !== $site?->customer_id) {
                 throw ValidationException::withMessages(['contact_id' => 'Der Ansprechpartner gehört nicht zum Kunden dieser Baustelle.']);
+            }
+        }
+
+        // "Grüne Wiese" gibt es nur für Boden Z0 (Mike, 24.11.2026)
+        if (! empty($data['greenfield'])) {
+            $classification = isset($data['classification_id']) ? Classification::find($data['classification_id']) : null;
+            if ($classification?->name !== 'Z0') {
+                throw ValidationException::withMessages([
+                    'greenfield' => '„Grüne Wiese“ gilt nur für Boden Z0. Bitte als Einstufung Z0 wählen oder den Haken entfernen.',
+                ]);
             }
         }
 

@@ -95,7 +95,22 @@ class ChargeRules
     /** Darf die Charge auf diesen Status gesetzt werden? */
     public static function canSetStatus(Charge $charge, ChargeStatus $status): bool
     {
-        return ! $status->needsRelease() || self::releaseProblems($charge) === [];
+        return self::statusBlockReason($charge, $status) === null;
+    }
+
+    /** Warum geht dieser Status (noch) nicht? null = geht. */
+    public static function statusBlockReason(Charge $charge, ChargeStatus $status): ?string
+    {
+        // Z0 "grüne Wiese": Probenahme und Deklaration entfallen (Mike, 24.11.2026)
+        if ($charge->greenfield && $status->skippedForGreenfield()) {
+            return "„{$status->label()}“ entfällt bei Z0 grüne Wiese.";
+        }
+
+        if ($status->needsRelease() && ($problems = self::releaseProblems($charge)) !== []) {
+            return "„{$status->label()}“ ist noch nicht möglich: ".implode(', ', array_column($problems, 'title')).'.';
+        }
+
+        return null;
     }
 
     /**

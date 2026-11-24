@@ -34,7 +34,7 @@ Legende: ✅ automatisch geprüft (Test läuft bei `php artisan test`) · 🖥 v
 | Nur Tonnen bei Grube Linden | ✅ |
 | Zusätzlich: Ausführung (Regie/Leistung/Festpreis) Pflicht vor Freigabe | ✅ |
 
-Gesamt: **95 automatische Tests**, alle grün (`php artisan test`).
+Gesamt: **103 automatische Tests**, alle grün (`php artisan test`, Stand 24.11.2026).
 
 ## Änderungen gegenüber dem ursprünglichen Auftrag (von Mike entschieden)
 
@@ -44,6 +44,10 @@ Gesamt: **95 automatische Tests**, alle grün (`php artisan test`).
 - Steckbrief als **JPG 9:16 (900 × 1600)** für WhatsApp statt A4-PDF, große Schrift, ohne Fuhren-Tabelle.
 - Neues Feld **Ausführung** (Regie / Leistung / Festpreis), oben auf dem Steckbrief, Pflicht vor Freigabe.
 - Anzeige immer **Name vor #Nummer** („Huber Tiefbau GmbH #100850“).
+- **Ablauf in zeitlicher Reihenfolge** (24.11.2026): Anfall → Probenahme → Deklaration → Anfrage Entsorger → Angebot Entsorger → Angebot an Kunde → Beauftragt → Freigegeben → Angekündigt → Läuft → Entsorgt → Abgerechnet → Abgeschlossen. Dokumente in derselben Reihenfolge, neu: Probenahmeprotokoll, Anfrage, Angebot Entsorger, Rechnung.
+- **Z0 „grüne Wiese“**: Probenahme und Deklaration entfallen; Analytik-Pflicht von Grube Linden bleibt.
+- **Deklaration vom Kunden**: Charge kann direkt bei „Anfrage Entsorger“ starten.
+- **WhatsApp** als Eintrag im Verlauf (Screenshot).
 
 ## Noch offen
 

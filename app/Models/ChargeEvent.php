@@ -36,6 +36,7 @@ class ChargeEvent extends Model
             'note' => 'Notiz',
             'phone' => 'Telefonnotiz',
             'email' => 'E-Mail',
+            'whatsapp' => 'WhatsApp',
             'document' => 'Dokument',
             default => 'System',
         };

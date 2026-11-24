@@ -108,6 +108,7 @@ Benutzer, Änderungsprotokoll, Benachrichtigungen
 | Einstufung | Auswahl aus pflegbarer Liste mit Rangfolge, siehe 5.4 |
 | Menge geplant | Zahl + Einheit (t oder m³) + optional „ca.“ |
 | Probenahme | Gutachter/Labor, Datum |
+| Z0 „grüne Wiese“ | Haken: Boden Z0 aus eindeutiger Herkunft ohne Verdacht auf Verunreinigung – Probenahme und Deklaration entfallen. Nur mit Einstufung Z0. Verlangt das Ziel Analytik (Grube Linden), bleibt sie Pflicht (Mike, 24.11.2026) |
 | Gefährlicher Abfall | ja/nein, automatisch aus AVV (5.6) |
 | Entsorgungsnachweis-Nr. | Pflicht, wenn gefährlich |
 | Ziel | Entsorgungsstelle (→ Betreiber) |
@@ -115,18 +116,18 @@ Benutzer, Änderungsprotokoll, Benachrichtigungen
 | Lagerorte | Mehrfachauswahl, siehe 5.5 |
 | Status | siehe 5.1 |
 | Termin | geplante KW oder Datum der Abfuhr |
-| Wiedervorlage | Datum, v. a. bei Status „Angebot erstellt“ |
+| Wiedervorlage | Datum, v. a. bei Status „Angebot an Kunde“ |
 | Grund Nicht-Beauftragung | optional (z. B. zu teuer, anderer Entsorger) |
 | Hinweise für Fahrer | Freitext, erscheint auf dem Steckbrief |
 
 ### 4.3 Dokumente
 - Upload per Drag & Drop und am Handy direkt per Kamera.
-- Kategorien: **Deklaration/Analytik · Grundlegende Charakterisierung · VE (Verantwortliche Erklärung) · Entsorgungsnachweis · Auftrag/Unterlagen · Angebot · Foto · Sonstiges**.
+- Kategorien in der zeitlichen Reihenfolge des Vorgangs (Mike, 24.11.2026): **Probenahmeprotokoll · Deklaration/Analytik · Grundlegende Charakterisierung · Anfrage (an Entsorger) · Angebot Entsorger · Angebot an Kunde · Auftrag/Unterlagen · VE (Verantwortliche Erklärung) · Entsorgungsnachweis · Rechnung · Foto · Sonstiges**. In dieser Reihenfolge erscheinen sie in der Checkliste, in der Dateiliste und in der Auswahl beim Hochladen.
 - Erlaubt: PDF, Bilder (JPG/PNG/HEIC), E-Mails (`.msg`, `.eml`), Office-Dateien. Größenlimit festlegen und mit Mike abstimmen.
 - Dateien liegen **außerhalb des öffentlichen Web-Verzeichnisses** und werden nur nach Login-Prüfung ausgeliefert.
 
 ### 4.4 Verlauf
-- Eintragstypen: Notiz, **Telefonnotiz** (Datum, Gesprächspartner, Thema, Inhalt), **E-Mail** (per Drag & Drop als `.msg`/`.eml` oder Text einfügen, mit Betreff, Absender und Datum), Statuswechsel, Dokument-Upload, Systemereignis.
+- Eintragstypen: Notiz, **Telefonnotiz** (Datum, Gesprächspartner, Thema, Inhalt), **E-Mail** (per Drag & Drop als `.msg`/`.eml` oder Text einfügen, mit Betreff, Absender und Datum), **WhatsApp** (als Screenshot, dazu optional mit wem, Datum und kurzer Inhalt; ergänzt am 24.11.2026, Mike), Statuswechsel, Dokument-Upload, Systemereignis.
 - Chronologisch, neueste oben, mit Benutzer und Zeitstempel.
 
 ---
@@ -134,7 +135,13 @@ Benutzer, Änderungsprotokoll, Benachrichtigungen
 ## 5. Fachregeln (wichtig, bitte mit automatischen Tests absichern)
 
 ### 5.1 Status einer Charge
-`Anfrage → Angebot erstellt → Beauftragt → Freigegeben → Angekündigt → Läuft → Entsorgt → Abgeschlossen`
+`Anfall → Probenahme → Deklaration → Anfrage Entsorger → Angebot Entsorger → Angebot an Kunde → Beauftragt → Freigegeben → Angekündigt → Läuft → Entsorgt → Abgerechnet → Abgeschlossen`
+
+Das ist der zeitliche Ablauf einer Charge (Mike, 24.11.2026): Anfall auf der Baustelle, Probenahme, Deklaration mit Bewertung und Einstufung, Anfrage beim jeweiligen Entsorger, Angebot des Entsorgers an uns, unser Angebot an den Kunden, Auftrag, Abfuhr und Entsorgung, Abrechnung, Abschluss.
+
+- **Z0 „grüne Wiese“:** Probenahme und Deklaration entfallen (siehe 4.2). Die beiden Schritte erscheinen als „entfällt“ und lassen sich nicht setzen.
+- **Deklaration kommt vom Kunden:** Oft schickt der Kunde die Deklaration mit den Analysen schon mit der Anfrage. Dann startet die Charge beim Anlegen direkt bei „Anfrage Entsorger“.
+- **Abgerechnet:** Rechnung ist raus. Die Charge bleibt offen, bis die Unterlagen vollständig sind (**Abgeschlossen**).
 
 Dazu gibt es **„Nicht beauftragt“**. Das ist das Archiv für Angebote ohne Auftrag (häufig bei Erdreich). Optional mit Grund, jederzeit reaktivierbar.
 
@@ -179,7 +186,7 @@ Betreiber dieser drei Gruben: Sand- und Kieswerk Rauscheröd Ulrich Alex GmbH. F
 - Felder: Art, Lagerfläche, Menge in **t** (von Hand, Stand laut WaWi), Startdatum, Probenahme (Gutachter, Datum), Analytik-Dokument, Ergebnis, verknüpfte Charge (bei Art b), Notizen.
 - **Einzelne Kleinanlieferungen werden in dieser App NICHT erfasst.** Sie laufen über die WaWi, die VE wird an der Waage verlangt. Keine VE-Prüfung am Sammelhaufwerk.
 - **Status:** `In Befüllung → Zur Beprobung → Beprobung erfolgt → Freigegeben zur Verfüllung` **oder** `Annahme verweigert`. Den Abschluss („Zur Beprobung“) setzt Mike von Hand.
-- **Annahme verweigert:** Der Kunde muss das Material abholen und anderweitig entsorgen. Button **„Folge-Charge Fremdentsorgung anlegen“**: neue Charge mit übernommenem Kunden, Baustelle und Material, Ziel offen, Status „Anfrage“. So kann das Kieswerk Verladung, Transport und Entsorgung anbieten.
+- **Annahme verweigert:** Der Kunde muss das Material abholen und anderweitig entsorgen. Button **„Folge-Charge Fremdentsorgung anlegen“**: neue Charge mit übernommenem Kunden, Baustelle und Material, Ziel offen, Status „Anfrage Entsorger“. So kann das Kieswerk Verladung, Transport und Entsorgung anbieten.
 
 ### 5.8 Benachrichtigungen
 - **Hinweis in der App** (Glocke mit Zähler + Liste) an **alle Vollzugriff-Nutzer**, z. B. wenn
@@ -201,7 +208,7 @@ Betreiber dieser drei Gruben: Sand- und Kieswerk Rauscheröd Ulrich Alex GmbH. F
 - Hinweisleiste mit neuen Benachrichtigungen
 - **Tabelle der Chargen** mit den Spalten: Charge-Nr. · **#Kunde + Name** · **#Baustelle + Bezeichnung** · Material + AVV · Menge · Ziel · Status (farbiges Label) · Termin · Hinweise
 - **Ein Suchfeld** über Kunde, Baustelle, Material, AVV, Charge-Nr. **und #Nummern**
-- Statusfilter: Offen · Anfrage/Angebot · Freigegeben/laufend · Archiv · Alle
+- Statusfilter: Offen · Anfall/Probenahme/Deklaration · Anfrage/Angebot · Freigegeben/laufend · Entsorgt/abgerechnet · Archiv · Alle
 
 ### 6.2 Charge im Detail
 Kopf mit Status und Buttons (Steckbrief drucken, Bearbeiten, Status ändern), Statusleiste, Warnhinweise (5.2/5.4), dazu die Bereiche Stammdaten, Ziel (mit Einstufungs-Check), Lagerorte, Dokumente (Checkliste der nötigen Unterlagen + Upload-Feld) und Verlauf mit Notizfeld.

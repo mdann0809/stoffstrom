@@ -8,14 +8,20 @@
     $site = $charge->constructionSite;
     $target = $charge->disposalSite;
     $currentStep = $charge->status->step();
-    // Checkliste der Unterlagen: [Kategorie, Pflicht-Hinweis oder null]
-    $needed = [
-        [DocumentCategory::Analysis, $target?->requires_analysis ? 'Pflicht für '.$target->name : null],
-        [DocumentCategory::Characterization, null],
-        [DocumentCategory::Ve, $target?->requires_ve ? 'Pflicht für '.$target->name : null],
-        [DocumentCategory::Order, null],
-        [DocumentCategory::Offer, null],
-    ];
+    // Checkliste der Unterlagen in der Reihenfolge des Vorgangs (ohne Foto/Sonstiges):
+    // [Kategorie, Pflicht-Hinweis oder null, entfällt bei grüner Wiese?]
+    $needed = [];
+    foreach (DocumentCategory::cases() as $cat) {
+        if (in_array($cat, [DocumentCategory::Photo, DocumentCategory::Other], true)) {
+            continue;
+        }
+        $required = match ($cat) {
+            DocumentCategory::Analysis => $target?->requires_analysis ? 'Pflicht für '.$target->name : null,
+            DocumentCategory::Ve => $target?->requires_ve ? 'Pflicht für '.$target->name : null,
+            default => null,
+        };
+        $needed[] = [$cat, $required, $charge->greenfield && $cat->skippedForGreenfield() && ! $required];
+    }
 @endphp
 
 @section('titel', $charge->number)
@@ -57,7 +63,9 @@
     <ol class="statusleiste" aria-label="Statusverlauf">
         @foreach (ChargeStatus::flow() as $step)
             @if ($charge->status === ChargeStatus::NotOrdered)
-                <li>{{ $step->label() }}</li>
+                <li @class(['entfaellt' => $charge->greenfield && $step->skippedForGreenfield()])>{{ $step->label() }}</li>
+            @elseif ($charge->greenfield && $step->skippedForGreenfield() && $step !== $charge->status)
+                <li class="entfaellt" title="entfällt bei Z0 grüne Wiese">{{ $step->label() }} (entfällt)</li>
             @elseif ($step->step() < $currentStep)
                 <li class="erledigt">✓ {{ $step->label() }}</li>
             @elseif ($step === $charge->status)
@@ -131,7 +139,13 @@
                     <div><dt>Einstufung</dt><dd>{{ $charge->classification?->name ?? '– noch offen –' }}</dd></div>
                     <div>
                         <dt>Probenahme</dt>
-                        <dd>{{ collect([$charge->sampling_by, $charge->sampling_date?->format('d.m.Y')])->filter()->join(' · ') ?: '–' }}</dd>
+                        <dd>
+                            @if ($charge->greenfield)
+                                entfällt – Z0 „grüne Wiese“
+                            @else
+                                {{ collect([$charge->sampling_by, $charge->sampling_date?->format('d.m.Y')])->filter()->join(' · ') ?: '–' }}
+                            @endif
+                        </dd>
                     </div>
                     <div>
                         <dt>Gefährlicher Abfall</dt>
@@ -247,11 +261,13 @@
             <section class="karte" id="dokumente">
                 <h2>Dokumente</h2>
                 <ul class="unterpunkte">
-                    @foreach ($needed as [$category, $requiredText])
+                    @foreach ($needed as [$category, $requiredText, $skipped])
                         @php($docs = $charge->documents->where('category', $category))
                         <li style="justify-content:flex-start">
                             @if ($docs->isNotEmpty())
                                 <span style="width:22px; color:var(--ok-text); font-weight:700">✓</span>
+                            @elseif ($skipped)
+                                <span style="width:22px; color:var(--text-leise)">–</span>
                             @elseif ($requiredText)
                                 <span style="width:22px; color:var(--fehler-text); font-weight:700">✗</span>
                             @else
@@ -264,6 +280,8 @@
                                         <a href="{{ route('dokumente.show', $doc) }}" target="_blank" rel="noopener">{{ $doc->original_name }}</a>@if (! $loop->last), @endif
                                     @endforeach
                                 </span>
+                            @elseif ($skipped)
+                                <span class="klein-grau">entfällt – Z0 „grüne Wiese“</span>
                             @elseif ($requiredText)
                                 <span style="color:var(--fehler-text); font-weight:600">fehlt – {{ $requiredText }}</span>
                             @else
@@ -277,7 +295,7 @@
                     <details class="aufklapp" style="margin-top:14px">
                         <summary class="knopf knopf-klein">Alle Dateien ({{ $charge->documents->count() }})</summary>
                         <ul class="unterpunkte aufklapp-inhalt">
-                            @foreach ($charge->documents->sortByDesc('created_at') as $doc)
+                            @foreach ($charge->documents->sortBy([fn ($a, $b) => $a->category->position() <=> $b->category->position(), ['created_at', 'asc']]) as $doc)
                                 <li>
                                     <div>
                                         <a href="{{ route('dokumente.show', $doc) }}" target="_blank" rel="noopener"><strong>{{ $doc->original_name }}</strong></a>
@@ -344,12 +362,13 @@
                                 <label for="status">Neuer Status</label>
                                 <select id="status" name="status">
                                     @foreach (ChargeStatus::cases() as $option)
+                                        @continue($charge->greenfield && $option->skippedForGreenfield() && $option !== $charge->status)
                                         <option value="{{ $option->value }}" @selected($option === $charge->status)>
                                             {{ $option->label() }}{{ $option->needsRelease() && $releaseBlocked ? ' (gesperrt: Angaben fehlen)' : '' }}
                                         </option>
                                     @endforeach
                                 </select>
-                                <span class="hilfe">„Freigegeben“ und alle späteren Status gehen erst, wenn VE/Analytik (je nach Ziel) da sind und die Ausführung festgelegt ist.</span>
+                                <span class="hilfe">„Freigegeben“ und alle späteren Status gehen erst, wenn VE/Analytik (je nach Ziel) da sind und die Ausführung festgelegt ist. @if ($charge->greenfield) Probenahme und Deklaration entfallen (Z0 „grüne Wiese“).@endif</span>
                             </div>
                             <div class="feld" data-show-when="status=not_ordered">
                                 <label for="not_ordered_reason">Grund (optional)</label>
@@ -381,10 +400,10 @@
             <h2>Verlauf</h2>
 
             @can('verwalten')
-                @php($verlaufFehler = $errors->hasAny(['type', 'body', 'phone_partner', 'phone_at', 'phone_topic', 'mail_file', 'mail_subject', 'mail_from', 'mail_at']))
-                @if ($verlaufFehler)
+                @php($verlaufFelder = ['type', 'body', 'phone_partner', 'phone_at', 'phone_topic', 'mail_file', 'mail_subject', 'mail_from', 'mail_at', 'wa_files', 'wa_files.*', 'wa_partner', 'wa_at'])
+                @if ($errors->hasAny($verlaufFelder))
                     <div class="meldung meldung-fehler" role="alert" style="margin-bottom:12px">
-                        {{ collect(['type', 'body', 'phone_partner', 'phone_at', 'phone_topic', 'mail_file', 'mail_subject', 'mail_from', 'mail_at'])->map(fn ($f) => $errors->first($f))->filter()->first() }}
+                        {{ collect($verlaufFelder)->map(fn ($f) => $errors->first($f))->filter()->first() }}
                     </div>
                 @endif
                 <form method="POST" action="{{ route('verlauf.store', $charge) }}" enctype="multipart/form-data" class="formular" style="gap:12px">
@@ -395,7 +414,24 @@
                             <option value="phone" @selected(old('type', 'phone') === 'phone')>Telefonnotiz</option>
                             <option value="note" @selected(old('type') === 'note')>Notiz</option>
                             <option value="email" @selected(old('type') === 'email')>E-Mail</option>
+                            <option value="whatsapp" @selected(old('type') === 'whatsapp')>WhatsApp (Screenshot)</option>
                         </select>
+                    </div>
+
+                    <div data-show-when="type=whatsapp" class="formular" style="gap:12px">
+                        <div class="feld">
+                            <label for="wa_files">Screenshot(s) der Nachricht</label>
+                            <input id="wa_files" name="wa_files[]" type="file" multiple accept=".jpg,.jpeg,.png,.heic,.heif,image/*">
+                            <span class="hilfe">Am Handy: Screenshot machen, dann hier auswählen. Mehrere Bilder auf einmal gehen auch.</span>
+                        </div>
+                        <div class="feld">
+                            <label for="wa_partner">Mit wem</label>
+                            <input id="wa_partner" name="wa_partner" type="text" value="{{ old('wa_partner', $charge->contact?->name) }}">
+                        </div>
+                        <div class="feld">
+                            <label for="wa_at">Datum und Uhrzeit der Nachricht</label>
+                            <input id="wa_at" name="wa_at" type="datetime-local" value="{{ old('wa_at', now()->format('Y-m-d\TH:i')) }}">
+                        </div>
                     </div>
 
                     <div data-show-when="type=phone" class="formular" style="gap:12px">
@@ -435,7 +471,7 @@
 
                     <div class="feld">
                         <label for="ev_body">Inhalt</label>
-                        <textarea id="ev_body" name="body" rows="4" placeholder="Telefonnotiz, Vermerk oder Text der E-Mail …">{{ old('body') }}</textarea>
+                        <textarea id="ev_body" name="body" rows="4" placeholder="Telefonnotiz, Vermerk, Text der E-Mail oder kurz, worum es in der WhatsApp ging …">{{ old('body') }}</textarea>
                     </div>
                     <div><button type="submit" class="knopf knopf-primaer">Eintrag speichern</button></div>
                 </form>
@@ -478,6 +514,22 @@
                                 <strong>{{ $event->data['partner'] ?? '' }}</strong>{{ $event->title ? ' – '.$event->title : '' }}
                             </div>
                             @if ($event->body) <div class="verlauf-text" style="white-space:pre-line">{{ $event->body }}</div> @endif
+                        @elseif ($event->type === 'whatsapp')
+                            @if (! empty($event->data['partner'])) <div style="margin-top:4px"><strong>{{ $event->data['partner'] }}</strong></div> @endif
+                            @if ($event->body) <div class="verlauf-text" style="white-space:pre-line">{{ $event->body }}</div> @endif
+                            <div class="wa-bilder">
+                                @foreach ($event->data['document_ids'] ?? [] as $docId)
+                                    @if ($waDoc = $charge->documents->firstWhere('id', $docId))
+                                        @if (in_array($waDoc->mime_type, ['image/jpeg', 'image/png'], true))
+                                            <a href="{{ route('dokumente.show', $waDoc) }}" target="_blank" rel="noopener" title="Screenshot groß anzeigen">
+                                                <img src="{{ route('dokumente.show', $waDoc) }}" alt="WhatsApp-Screenshot {{ $loop->iteration }}" loading="lazy">
+                                            </a>
+                                        @else
+                                            <a href="{{ route('dokumente.show', $waDoc) }}" class="klein-grau">📎 {{ $waDoc->original_name }}</a>
+                                        @endif
+                                    @endif
+                                @endforeach
+                            </div>
                         @else
                             @if ($event->title && $event->type !== 'note') <div style="font-weight:600; margin-top:4px">{{ $event->title }}</div> @endif
                             <div class="verlauf-text" style="white-space:pre-line">{{ $event->body }}</div>

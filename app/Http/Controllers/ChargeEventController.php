@@ -13,18 +13,19 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Neue Einträge im Verlauf (Kap. 4.4): Notiz, Telefonnotiz, E-Mail. Nur Vollzugriff.
+ * Neue Einträge im Verlauf (Kap. 4.4): Notiz, Telefonnotiz, E-Mail, WhatsApp. Nur Vollzugriff.
  */
 class ChargeEventController extends Controller
 {
     public function store(Request $request, Charge $charge): RedirectResponse
     {
-        $type = $request->validate(['type' => ['required', Rule::in(['note', 'phone', 'email'])]])['type'];
+        $type = $request->validate(['type' => ['required', Rule::in(['note', 'phone', 'email', 'whatsapp'])]])['type'];
 
         match ($type) {
             'note' => $this->storeNote($request, $charge),
             'phone' => $this->storePhone($request, $charge),
             'email' => $this->storeEmail($request, $charge),
+            'whatsapp' => $this->storeWhatsApp($request, $charge),
         };
 
         return redirect()->to(route('chargen.show', $charge).'#verlauf')->with('status', 'Eintrag wurde gespeichert.');
@@ -51,6 +52,40 @@ class ChargeEventController extends Controller
         $event = $charge->logEvent('phone', $data['phone_topic'] ?? null, $data['body'] ?? null, ['partner' => $data['phone_partner']]);
         if (! empty($data['phone_at'])) {
             $event->update(['occurred_at' => Carbon::parse($data['phone_at'])]);
+        }
+    }
+
+    /**
+     * WhatsApp-Nachricht als Screenshot (Mike, 24.11.2026): ein oder mehrere Bilder,
+     * dazu optional mit wem, Datum und kurzer Inhalt.
+     */
+    private function storeWhatsApp(Request $request, Charge $charge): void
+    {
+        $data = $request->validate([
+            'wa_files' => ['required', 'array', 'max:10'],
+            'wa_files.*' => ['file', 'max:'.DocumentStore::MAX_KB, 'extensions:'.implode(',', DocumentStore::IMAGE_EXTENSIONS)],
+            'wa_partner' => ['nullable', 'string', 'max:255'],
+            'wa_at' => ['nullable', 'date'],
+            'body' => ['nullable', 'string', 'max:10000'],
+        ], [
+            'wa_files.required' => 'Bitte mindestens einen Screenshot der WhatsApp-Nachricht auswählen.',
+            'wa_files.*.extensions' => 'Bitte Screenshots als Bild (JPG, PNG oder HEIC) wählen.',
+            'wa_files.*.max' => 'Ein Screenshot ist größer als 20 MB.',
+        ], [
+            'wa_files' => 'Screenshot', 'wa_partner' => 'Mit wem', 'wa_at' => 'Datum', 'body' => 'Inhalt',
+        ]);
+
+        $ids = [];
+        foreach ($request->file('wa_files') as $file) {
+            $ids[] = DocumentStore::store($charge, $file, DocumentCategory::Other, logEvent: false)->id;
+        }
+
+        $event = $charge->logEvent('whatsapp', null, $data['body'] ?? null, array_filter([
+            'partner' => $data['wa_partner'] ?? null,
+            'document_ids' => $ids,
+        ]));
+        if (! empty($data['wa_at'])) {
+            $event->update(['occurred_at' => Carbon::parse($data['wa_at'])]);
         }
     }
 

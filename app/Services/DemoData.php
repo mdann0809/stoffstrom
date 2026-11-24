@@ -110,7 +110,7 @@ class DemoData
             ['0137', $efh, 'Bodenaushub', '17 05 04', 300, 'm3', true, $grube('Grube Schwiewag'), 'Z0', ChargeStatus::Offered, null, [DocumentCategory::Offer]],
             ['0135', $brecher, 'Gemischte Bauabfälle', null, null, null, false, $sortier->id, null, ChargeStatus::Running, $weekDate(0), []],
             ['0131', $rottal, 'Bodenaushub Z1.1', '17 05 04', 250, 'm3', true, $grube('Grube Rauscheröd'), 'Z1.1', ChargeStatus::Ordered, null, [DocumentCategory::Ve]],
-            ['0128', $garage, 'Asbestzement-Platten', null, 2, 't', true, null, null, ChargeStatus::Request, null, []],
+            ['0128', $garage, 'Asbestzement-Platten', null, 2, 't', true, null, null, ChargeStatus::Sampling, null, []],
             ['0119', $radweg, 'Bodenaushub', '17 05 04', 2400, 'm3', true, $grube('Grube Rauscheröd'), 'Z0', ChargeStatus::NotOrdered, null, [DocumentCategory::Offer]],
             ['0117', $bauhof, 'Gemischte Bauabfälle', null, null, null, false, $sortier->id, null, ChargeStatus::Disposed, $today, []],
             ['0104', $amBach, 'Oberboden', '17 05 04', 812, 'm3', false, $grube('Grube Schwiewag'), 'Z0', ChargeStatus::Completed, $weekDate(-3), [DocumentCategory::Ve, DocumentCategory::Order]],
@@ -151,7 +151,8 @@ class DemoData
         ]);
         $created['0139']->forceFill(['disposal_proof_number' => 'DEMO-ENA-0001', 'execution_type' => 'leistung'])->save();
         $c141->forceFill(['execution_type' => 'regie'])->save();
-        $created['0142']->forceFill(['execution_type' => 'festpreis'])->save();
+        $created['0142']->forceFill(['execution_type' => 'festpreis', 'greenfield' => true])->save();
+        $created['0137']->forceFill(['greenfield' => true])->save();
         $created['0144']->forceFill(['execution_type' => 'leistung'])->save();
         // Ab "Freigegeben" muss die Ausführung feststehen
         foreach (['0135', '0117', '0104'] as $no) {

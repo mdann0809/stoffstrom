@@ -87,6 +87,34 @@
     @error('quantity_unit') <span class="fehler">{{ $message }}</span> @enderror
 </div>
 
+{{-- ---------- Probenahme und Deklaration ---------- --}}
+<h2 class="abschnitt">Probenahme und Deklaration</h2>
+
+@unless ($charge->exists)
+    <div class="feld">
+        <span class="label" id="start_status_label">Stand beim Anlegen</span>
+        <div class="auswahl-knoepfe auswahl-untereinander" role="radiogroup" aria-labelledby="start_status_label">
+            @foreach (\App\Enums\ChargeStatus::startOptions() as $value => $label)
+                <label class="auswahl-knopf">
+                    <input type="radio" name="start_status" value="{{ $value }}" @checked(old('start_status', 'arising') === $value)>
+                    <span>{{ $label }}</span>
+                </label>
+            @endforeach
+        </div>
+        <span class="hilfe">Schickt der Kunde die Deklaration mit den Analysen schon mit der Anfrage, wähle die zweite Möglichkeit und lade die Unterlagen danach gleich hoch.</span>
+    </div>
+@endunless
+
+<div class="feld">
+    <label class="haken">
+        <input type="hidden" name="greenfield" value="0">
+        <input type="checkbox" name="greenfield" value="1" @checked(old('greenfield', $charge->greenfield))>
+        Boden Z0 aus eindeutiger Herkunft ohne Verdacht („grüne Wiese“) – Probenahme und Deklaration entfallen
+    </label>
+    <span class="hilfe">Nur zusammen mit der Einstufung Z0. Verlangt das Ziel eine Analytik (z. B. Grube Linden), bleibt sie trotzdem Pflicht.</span>
+    @error('greenfield') <span class="fehler">{{ $message }}</span> @enderror
+</div>
+
 <div class="feld-reihe">
     <x-feld name="sampling_by" label="Probenahme: Gutachter / Labor" :value="$charge->sampling_by" />
     <x-feld name="sampling_date" label="Probenahme: Datum" type="date" :value="$charge->sampling_date?->format('Y-m-d')" />
@@ -138,7 +166,7 @@
         <x-haken name="scheduled_is_week" label="Nur die Kalenderwoche zählt (Anzeige als „KW …“)" :checked="$charge->scheduled_is_week" />
     </div>
     <x-feld name="follow_up_date" label="Wiedervorlage" type="date" :value="$charge->follow_up_date?->format('Y-m-d')"
-            hilfe="z. B. zum Nachfassen bei „Angebot erstellt“" />
+            hilfe="z. B. zum Nachfassen bei „Angebot an Kunde“" />
 </div>
 
 <x-feld name="driver_notes" label="Hinweise für Fahrer" type="textarea" :value="$charge->driver_notes"
