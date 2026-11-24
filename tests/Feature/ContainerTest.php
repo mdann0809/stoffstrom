@@ -8,6 +8,7 @@ use App\Enums\DocumentCategory;
 use App\Enums\LocationType;
 use App\Exceptions\ContainerOccupiedException;
 use App\Models\Charge;
+use App\Models\CollectionHeap;
 use App\Models\ConstructionSite;
 use App\Models\Container;
 use App\Models\Customer;
@@ -309,6 +310,35 @@ class ContainerTest extends TestCase
         $this->actingAs($this->driver)->post("/fahrer/container/{$container->id}/freigeben")
             ->assertSessionHas('status', 'Container 07 ist schon frei.');
         $this->assertSame(1, $container->events()->where('type', 'released')->count());
+    }
+
+    public function test_charge_mit_belegtem_container_nicht_loeschbar_container_nicht_ausmusterbar(): void
+    {
+        $charge = $this->charge(ChargeStatus::Running);
+        $container = $this->container();
+        $this->actingAs($this->driver)->post("/fahrer/container/{$container->id}/belegen", ['charge' => $charge->id]);
+
+        $this->actingAs($this->admin)->delete("/chargen/{$charge->id}")->assertSessionHasErrors('loeschen');
+        $this->assertFalse($charge->fresh()->trashed());
+
+        $this->actingAs($this->admin)->put("/container/{$container->id}", ['number' => '07', 'is_active' => '0'])
+            ->assertSessionHasErrors('is_active');
+        $this->assertTrue($container->fresh()->is_active);
+
+        // Nach dem Freigeben geht beides
+        $this->actingAs($this->driver)->post("/fahrer/container/{$container->id}/freigeben");
+        $this->actingAs($this->admin)->put("/container/{$container->id}", ['number' => '07', 'is_active' => '0'])->assertSessionHasNoErrors();
+        $this->actingAs($this->admin)->delete("/chargen/{$charge->id}")->assertSessionHasNoErrors();
+        $this->assertTrue($charge->fresh()->trashed());
+    }
+
+    public function test_fehlerseiten_auf_deutsch(): void
+    {
+        $heap = CollectionHeap::createWithNumber(['kind' => 'small_deliveries']);
+        $heap->forceFill(['status' => 'released'])->save();
+        // Folge-Charge bei einem freigegebenen Haufwerk ist nicht möglich -> deutsche Seite statt "Bad Request"
+        $this->actingAs($this->admin)->post("/sammelhaufwerke/{$heap->id}/folge-charge")
+            ->assertStatus(400)->assertSee('Das geht gerade nicht');
     }
 
     // ---------- Rechte ----------

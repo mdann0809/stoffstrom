@@ -8,6 +8,7 @@ use App\Services\ContainerService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 /**
@@ -65,7 +66,12 @@ class ContainerController extends Controller
 
     public function update(Request $request, Container $container): RedirectResponse
     {
-        $container->update($this->validated($request, $container));
+        $data = $this->validated($request, $container);
+        // Ein belegter Container verschwände sonst aus der Fahrer-Liste
+        if (empty($data['is_active']) && $container->is_active && $container->currentOccupancy) {
+            throw ValidationException::withMessages(['is_active' => "Container {$container->number} ist noch belegt. Erst freigeben, dann ausmustern."]);
+        }
+        $container->update($data);
 
         return redirect()->route('container.index')->with('status', 'Container wurde gespeichert.');
     }

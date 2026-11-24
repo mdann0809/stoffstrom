@@ -120,7 +120,7 @@ enum ChargeStatus: string
             'offen' => ['Offen', array_values(array_filter(self::cases(), fn ($s) => ! $s->isArchived()))],
             'vorbereitung' => ['Anfall / Probenahme / Deklaration', [self::Arising, self::Sampling, self::Sampled, self::Declaration]],
             'angebot' => ['Anfrage / Angebot', [self::Request, self::DisposerOffer, self::Offered]],
-            'lauf' => ['Freigegeben / laufend', [self::Released, self::Announced, self::Running]],
+            'lauf' => ['Beauftragt / laufend', [self::Ordered, self::Released, self::Announced, self::Running]],
             'abrechnung' => ['Entsorgt / abgerechnet', [self::Disposed, self::Invoiced]],
             'archiv' => ['Archiv', [self::Completed, self::NotOrdered]],
             'alle' => ['Alle', null],

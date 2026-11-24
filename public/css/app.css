@@ -77,7 +77,12 @@ a:hover { color: var(--dunkelblau); }
 .menue a:hover { background: var(--grau-hg); }
 .menue a.aktiv { background: var(--hellblau); color: var(--dunkelblau); font-weight: 600; }
 
-.benutzer-box { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--text-mittel); margin-left: auto; }
+.kopf-rechts { display: flex; align-items: center; gap: 14px; margin-left: auto; }
+.benutzer-box { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--text-mittel); }
+/* Mittlere Breite: Logo + Glocke/Benutzer oben, Menü in eigener Zeile darunter */
+@media (max-width: 1180px) {
+    .menue { order: 3; flex-basis: 100%; }
+}
 .benutzer-kreis {
     width: 34px; height: 34px; border-radius: 50%;
     background: var(--blau); color: #fff;
@@ -406,11 +411,10 @@ details.aufklapp > summary::-webkit-details-marker { display: none; }
 
 /* ---------- Glocke (Benachrichtigungen) ---------- */
 .glocke {
-    position: relative; margin-left: auto; width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--rand);
+    position: relative; width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--rand);
     display: flex; align-items: center; justify-content: center; color: var(--dunkelblau); flex-shrink: 0;
 }
 .glocke:hover { background: var(--hellblau); color: var(--dunkelblau); }
-.glocke + .benutzer-box { margin-left: 0; }
 .glocke-zahl {
     position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; border-radius: 10px;
     background: #b42318; color: #fff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center;
@@ -491,7 +495,8 @@ details.aufklapp > summary::-webkit-details-marker { display: none; }
     .kopf-innen { padding-top: 10px; padding-bottom: 6px; }
     .menue { order: 3; flex: 1 0 100%; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 -16px; padding: 0 12px; }
     .menue a { white-space: nowrap; padding: 10px 12px; }
-    .benutzer-box, .glocke { order: 2; }
+    .kopf-rechts { order: 2; gap: 8px; }
+    .benutzer-kreis { display: none; }
     h1 { font-size: 24px; }
     .benutzer-text { display: none; }
 }

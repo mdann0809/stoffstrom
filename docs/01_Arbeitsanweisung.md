@@ -223,7 +223,7 @@ Betreiber dieser Gruben: Sand- und Kieswerk Rauscheröd Ulrich Alex GmbH. Fremde
 - Hinweisleiste mit neuen Benachrichtigungen
 - **Tabelle der Chargen** mit den Spalten: Charge-Nr. · **#Kunde + Name** · **#Baustelle + Bezeichnung** · Material + AVV · Menge · Ziel · Status (farbiges Label) · Termin · Hinweise
 - **Ein Suchfeld** über Kunde, Baustelle, Material, AVV, Charge-Nr. **und #Nummern**
-- Statusfilter: Offen · Anfall/Probenahme/Deklaration · Anfrage/Angebot · Freigegeben/laufend · Entsorgt/abgerechnet · Archiv · Alle
+- Statusfilter: Offen · Anfall/Probenahme/Deklaration · Anfrage/Angebot · Beauftragt/laufend · Entsorgt/abgerechnet · Archiv · Alle
 
 ### 6.2 Charge im Detail
 Kopf mit Status und Buttons (Steckbrief drucken, Bearbeiten, Status ändern), Statusleiste, Warnhinweise (5.2/5.4), dazu die Bereiche Stammdaten, Ziel (mit Einstufungs-Check), Lagerorte, Dokumente (Checkliste der nötigen Unterlagen + Upload-Feld) und Verlauf mit Notizfeld.

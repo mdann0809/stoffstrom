@@ -31,6 +31,7 @@
                     @endif
                 </nav>
 
+                <div class="kopf-rechts">
                 @can('verwalten')
                     @php($unread = auth()->user()->unreadNotifications()->count())
                     <a href="{{ route('benachrichtigungen') }}" class="glocke" aria-label="Benachrichtigungen{{ $unread ? ', '.$unread.' neu' : '' }}">
@@ -49,6 +50,7 @@
                         @csrf
                         <button type="submit" class="knopf knopf-klein">Abmelden</button>
                     </form>
+                </div>
                 </div>
             @endauth
         </div>

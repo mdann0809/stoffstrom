@@ -34,6 +34,13 @@ class TrashController extends Controller
 
     public function deleteCharge(Charge $charge): RedirectResponse
     {
+        // Sonst stünde der Container beim Fahrer als "belegt" mit einer gelöschten Charge da
+        $occupied = ContainerOccupancy::with('container')->where('charge_id', $charge->id)->whereNull('ended_at')->get();
+        if ($occupied->isNotEmpty()) {
+            return back()->withErrors(['loeschen' => 'Diese Charge belegt noch Container '
+                .$occupied->map(fn ($o) => $o->container->number)->sort()->join(', ')
+                .'. Bitte die Container erst freigeben oder unter „Lagerorte“ entfernen.']);
+        }
         $charge->delete();
 
         return redirect()->route('start')->with('status', "Charge {$charge->number} liegt jetzt im Papierkorb.");
