@@ -5,7 +5,7 @@
 
 <div class="feld">
     <label for="customer_id">Kunde</label>
-    <select id="customer_id" name="customer_id" required @class(['ungueltig' => $errors->has('customer_id')])>
+    <select id="customer_id" name="customer_id" required data-suche="Kunde suchen: Name oder #Nummer …" @class(['ungueltig' => $errors->has('customer_id')])>
         <option value="">– bitte wählen –</option>
         @foreach ($customers as $customer)
             <option value="{{ $customer->id }}" @selected((string) old('customer_id', $site->customer_id) === (string) $customer->id)>

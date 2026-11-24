@@ -7,7 +7,7 @@
     <div>
         <nav class="pfad" aria-label="Pfad"><a href="{{ route('sammelhaufwerke.index') }}">Sammelhaufwerke</a><span>›</span><span>Neu</span></nav>
         <h1>Neues Sammelhaufwerk</h1>
-        <p class="untertitel">Die Nummer (JJJJ-NN) wird beim Speichern automatisch vergeben. Status zu Beginn: In Befüllung.</p>
+        <p class="untertitel">Nummer automatisch (S-HW-JJJJ-NN) oder von Hand. Status zu Beginn: In Befüllung.</p>
     </div>
     <section class="karte">
         <form method="POST" action="{{ route('sammelhaufwerke.store') }}" class="formular">

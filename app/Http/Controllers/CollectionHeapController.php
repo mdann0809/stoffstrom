@@ -41,7 +41,6 @@ class CollectionHeapController extends Controller
         return view('sammelhaufwerke.index', [
             'heaps' => $heaps,
             'showAll' => $showAll,
-            'nextNumber' => CollectionHeap::nextNumber(),
         ]);
     }
 
@@ -56,10 +55,11 @@ class CollectionHeapController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $heap = CollectionHeap::createWithNumber($this->validated($request));
+        $number = $this->manualNumber($request);
+        $heap = CollectionHeap::createWithNumber($this->validated($request), $number);
         $this->linkCharge($heap);
 
-        return redirect()->route('sammelhaufwerke.show', $heap)->with('status', "Sammelhaufwerk {$heap->number} wurde angelegt.");
+        return redirect()->route('sammelhaufwerke.show', $heap)->with('status', "{$heap->label()} wurde angelegt.");
     }
 
     public function show(CollectionHeap $heap): View
@@ -81,7 +81,12 @@ class CollectionHeapController extends Controller
 
     public function update(Request $request, CollectionHeap $heap): RedirectResponse
     {
-        $heap->update($this->validated($request));
+        $number = $this->manualNumber($request, $heap);
+        $heap->fill($this->validated($request));
+        if ($number !== null) {
+            $heap->number = $number;
+        }
+        $heap->save();
         $this->linkCharge($heap);
 
         return redirect()->route('sammelhaufwerke.show', $heap)->with('status', 'Sammelhaufwerk wurde gespeichert.');
@@ -108,7 +113,7 @@ class CollectionHeapController extends Controller
         }
         $heap->save();
 
-        return back()->with('status', "Sammelhaufwerk {$heap->number}: {$new->label()}");
+        return back()->with('status', "{$heap->label()}: {$new->label()}");
     }
 
     /** "Analytik hochladen & freigeben": Prüfbericht + Ergebnis -> Freigegeben zur Verfüllung */
@@ -124,7 +129,7 @@ class CollectionHeapController extends Controller
             $heap->save();
         });
 
-        return back()->with('status', "Sammelhaufwerk {$heap->number} ist freigegeben zur Verfüllung.");
+        return back()->with('status', "{$heap->label()} ist freigegeben zur Verfüllung.");
     }
 
     /** "Annahme verweigern": Ergebnis eintragen, Prüfbericht optional */
@@ -140,7 +145,7 @@ class CollectionHeapController extends Controller
             $heap->save();
         });
 
-        return back()->with('status', "Sammelhaufwerk {$heap->number}: Annahme verweigert. Du kannst jetzt die Folge-Charge anlegen.");
+        return back()->with('status', "{$heap->label()}: Annahme verweigert. Du kannst jetzt die Folge-Charge anlegen.");
     }
 
     /**
@@ -225,7 +230,7 @@ class CollectionHeapController extends Controller
         }
         $heap->delete();
 
-        return redirect()->route('sammelhaufwerke.index')->with('status', "Sammelhaufwerk {$heap->number} liegt jetzt im Papierkorb.");
+        return redirect()->route('sammelhaufwerke.index')->with('status', "{$heap->label()} liegt jetzt im Papierkorb.");
     }
 
     // ---------- Hilfen ----------
@@ -272,6 +277,25 @@ class CollectionHeapController extends Controller
         }
 
         return $data;
+    }
+
+    /**
+     * Nummer von Hand (optional, frei tippbar, eindeutig – Mike 24.11.2026).
+     * Leer = automatisch (neu) bzw. unverändert (bearbeiten). "S-HW-" wird nicht mitgespeichert.
+     */
+    private function manualNumber(Request $request, ?CollectionHeap $heap = null): ?string
+    {
+        $request->merge(['number' => CollectionHeap::cleanNumber($request->input('number'))]);
+        $data = $request->validate([
+            // Rule::unique prüft auch Haufwerke im Papierkorb (deren Nummer bleibt belegt)
+            'number' => ['nullable', 'string', 'max:20', 'regex:/^[\pL\pN][\pL\pN ._\/-]*$/u',
+                Rule::unique('collection_heaps', 'number')->ignore($heap?->id)],
+        ], [
+            'number.regex' => 'Die Nummer darf nur Buchstaben, Ziffern, Leerzeichen und . _ / - enthalten.',
+            'number.unique' => 'Diese Nummer ist schon vergeben (ggf. auch im Papierkorb).',
+        ], ['number' => 'Nummer']);
+
+        return ($data['number'] ?? '') !== '' ? $data['number'] : null;
     }
 
     /** Art b: die verknüpfte Charge bekommt automatisch den Lagerort "Sammelhaufwerk" */

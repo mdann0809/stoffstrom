@@ -12,7 +12,7 @@
             <p class="untertitel">Material ohne eigene Analytik wird hier gesammelt und im Nachgang beprobt · Mengen in Tonnen</p>
         </div>
         @can('verwalten')
-            <a href="{{ route('sammelhaufwerke.create') }}" class="knopf knopf-primaer">+ Neues Haufwerk (Nr. {{ $nextNumber }})</a>
+            <a href="{{ route('sammelhaufwerke.create') }}" class="knopf knopf-primaer">+ Neues Haufwerk</a>
         @endcan
     </div>
 
@@ -28,7 +28,7 @@
             @foreach ($heaps as $heap)
                 <a href="{{ route('sammelhaufwerke.show', $heap) }}" class="karte haufwerk-karte">
                     <div class="haufwerk-kopf">
-                        <span class="haufwerk-nummer">{{ $heap->number }}</span>
+                        <span class="haufwerk-nummer">{{ $heap->code() }}</span>
                         <x-status :status="$heap->status" />
                     </div>
                     <div class="klein-mittel">{{ $heap->kind->label() }}</div>

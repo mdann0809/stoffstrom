@@ -83,6 +83,53 @@ class CollectionHeapTest extends TestCase
         Carbon::setTestNow();
     }
 
+    public function test_anzeige_immer_mit_s_hw(): void
+    {
+        $heap = $this->heap();
+        $this->assertSame('S-HW-'.$heap->number, $heap->code());
+        $this->assertSame('Sammelhaufwerk S-HW-'.$heap->number, $heap->label());
+        $this->actingAs($this->admin)->get('/sammelhaufwerke')->assertSee('S-HW-'.$heap->number);
+    }
+
+    public function test_nummer_von_hand_frei_und_eindeutig(): void
+    {
+        $this->actingAs($this->admin)->post('/sammelhaufwerke', ['kind' => 'small_deliveries', 'number' => 'Linden-Ost-3'])
+            ->assertRedirect();
+        $heap = CollectionHeap::where('number', 'Linden-Ost-3')->firstOrFail();
+        $this->assertSame('S-HW-Linden-Ost-3', $heap->code());
+
+        // Mitgetipptes "S-HW-" wird nicht doppelt gespeichert; gleiche Nummer ist nicht erlaubt
+        $this->actingAs($this->admin)->post('/sammelhaufwerke', ['kind' => 'small_deliveries', 'number' => 's-hw-Linden-Ost-3'])
+            ->assertSessionHasErrors('number');
+        // Nummer im Papierkorb bleibt belegt
+        $heap->delete();
+        $this->actingAs($this->admin)->post('/sammelhaufwerke', ['kind' => 'small_deliveries', 'number' => 'Linden-Ost-3'])
+            ->assertSessionHasErrors('number');
+        // Unerlaubte Zeichen
+        $this->actingAs($this->admin)->post('/sammelhaufwerke', ['kind' => 'small_deliveries', 'number' => '<b>x</b>'])
+            ->assertSessionHasErrors('number');
+        // Leer = automatisch
+        $this->actingAs($this->admin)->post('/sammelhaufwerke', ['kind' => 'small_deliveries', 'number' => '']);
+        $this->assertTrue(CollectionHeap::where('number', CollectionHeap::nextNumber())->doesntExist());
+        $this->assertSame(1, CollectionHeap::where('number', 'like', now()->format('Y').'-%')->count());
+    }
+
+    public function test_nummer_beim_bearbeiten_aendern_oder_behalten(): void
+    {
+        $heap = $this->heap();
+        $old = $heap->number;
+        $this->actingAs($this->admin)->put("/sammelhaufwerke/{$heap->id}", ['kind' => 'small_deliveries', 'number' => ''])
+            ->assertRedirect();
+        $this->assertSame($old, $heap->fresh()->number);
+
+        $this->actingAs($this->admin)->put("/sammelhaufwerke/{$heap->id}", ['kind' => 'small_deliveries', 'number' => 'S-HW-Nord 1'])
+            ->assertRedirect();
+        $this->assertSame('Nord 1', $heap->fresh()->number);
+        // eigene Nummer erneut speichern ist kein Konflikt
+        $this->actingAs($this->admin)->put("/sammelhaufwerke/{$heap->id}", ['kind' => 'small_deliveries', 'number' => 'Nord 1'])
+            ->assertSessionHasNoErrors();
+    }
+
     // ---------- Ausnahme Analytik (Kap. 5.2) ----------
 
     public function test_ausnahme_sammelhaufwerk_greift_sofort(): void
@@ -98,7 +145,7 @@ class CollectionHeapTest extends TestCase
         // Zuordnung reicht – Freigabe sofort möglich (Mike, 24.11.2026)
         $this->assertSame([], ChargeRules::releaseProblems($charge->fresh()));
         $this->actingAs($this->admin)->get("/chargen/{$charge->id}")
-            ->assertSee('kommt über Sammelhaufwerk '.$heap->number)->assertDontSee('fehlt – Pflicht für Grube Linden');
+            ->assertSee('kommt über '.$heap->label())->assertDontSee('fehlt – Pflicht für Grube Linden');
         $this->actingAs($this->admin)->post("/chargen/{$charge->id}/status", ['status' => 'released'])->assertSessionHasNoErrors();
         $this->assertSame(ChargeStatus::Released, $charge->fresh()->status);
 
@@ -157,7 +204,7 @@ class CollectionHeapTest extends TestCase
         $heap = CollectionHeap::firstOrFail();
         $this->assertSame($charge->id, $heap->charge_id);
         $this->assertTrue($charge->fresh()->isAssignedToCollectionHeap());
-        $this->actingAs($this->admin)->get("/chargen/{$charge->id}")->assertSee('Sammelhaufwerk '.$heap->number);
+        $this->actingAs($this->admin)->get("/chargen/{$charge->id}")->assertSee($heap->label());
         $this->actingAs($this->admin)->get("/sammelhaufwerke/{$heap->id}")->assertSee($charge->number)->assertSee('Gewerbegebiet Rottal-Süd #16021');
     }
 
@@ -283,7 +330,7 @@ class CollectionHeapTest extends TestCase
         $this->actingAs($this->admin)->delete("/sammelhaufwerke/{$heap->id}");
         $this->assertTrue($heap->fresh()->trashed());
 
-        $this->actingAs($this->admin)->get('/papierkorb')->assertSee('Sammelhaufwerk '.$heap->number);
+        $this->actingAs($this->admin)->get('/papierkorb')->assertSee($heap->label());
         $this->actingAs($this->admin)->post("/papierkorb/sammelhaufwerk/{$heap->id}/wiederherstellen");
         $this->assertFalse($heap->fresh()->trashed());
     }

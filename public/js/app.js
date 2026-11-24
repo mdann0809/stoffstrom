@@ -4,32 +4,139 @@
  */
 document.addEventListener('DOMContentLoaded', function () {
 
-    // 1. Auswahlliste mit Suchfeld:
-    //    <input data-filter-for="waste_code_id"> filtert die Einträge der Liste mit dieser id.
-    document.querySelectorAll('input[data-filter-for]').forEach(function (input) {
-        var select = document.getElementById(input.dataset.filterFor);
-        if (!select) return;
-        var all = Array.prototype.map.call(select.options, function (o) { return o.cloneNode(true); });
+    // 1. Auswahl per Suchfeld (statt langer Ausklappliste):
+    //    <select data-suche="Platzhalter …"> bekommt ein Suchfeld mit Trefferliste zum Antippen.
+    //    Die echte Auswahlliste bleibt (versteckt) im Formular und wird mitgeschickt.
+    //    Ohne JavaScript bleibt die normale Ausklappliste.
+    var suchNr = 0;
+    var norm = function (s) { return (s || '').toLowerCase().replace(/\s+/g, ' ').trim(); };
+    document.querySelectorAll('select[data-suche]').forEach(function (select) {
+        suchNr++;
+        var listId = 'suchauswahl-liste-' + suchNr;
+        var box = document.createElement('div');
+        box.className = 'suchauswahl';
+        var input = document.createElement('input');
+        input.type = 'text';
+        input.className = 'suchauswahl-eingabe' + (select.classList.contains('ungueltig') ? ' ungueltig' : '');
+        input.id = (select.id || 'suche') + '_suche';
+        input.placeholder = select.dataset.suche;
+        input.autocomplete = 'off';
+        input.spellcheck = false;
+        input.setAttribute('role', 'combobox');
+        input.setAttribute('aria-autocomplete', 'list');
+        input.setAttribute('aria-expanded', 'false');
+        input.setAttribute('aria-controls', listId);
+        var list = document.createElement('ul');
+        list.className = 'suchauswahl-liste';
+        list.id = listId;
+        list.setAttribute('role', 'listbox');
+        list.hidden = true;
 
-        input.addEventListener('input', function () {
-            var q = input.value.trim().toLowerCase();
-            var before = select.value;
-            select.innerHTML = '';
-            all.forEach(function (o) {
-                var text = (o.text + ' ' + (o.dataset.search || '')).toLowerCase();
-                if (!o.value || o.value === before || text.indexOf(q) !== -1) {
-                    select.appendChild(o.cloneNode(true));
-                }
+        select.parentNode.insertBefore(box, select);
+        box.appendChild(input);
+        box.appendChild(list);
+        box.appendChild(select);
+        select.hidden = true;
+        select.tabIndex = -1;
+        // Beschriftung zeigt jetzt auf das Suchfeld
+        if (select.id) {
+            document.querySelectorAll('label[for="' + select.id + '"]').forEach(function (l) { l.htmlFor = input.id; });
+        }
+
+        var current = function () {
+            var o = select.options[select.selectedIndex];
+            return o && o.value ? o.text.replace(/\s+/g, ' ').trim() : '';
+        };
+        input.value = current();
+        var active = -1;
+        var hits = [];
+
+        var close = function () {
+            list.hidden = true;
+            input.setAttribute('aria-expanded', 'false');
+            input.removeAttribute('aria-activedescendant');
+            active = -1;
+        };
+        var choose = function (option) {
+            select.value = option.value;
+            input.value = current();
+            input.classList.remove('ungueltig');
+            close();
+            select.dispatchEvent(new Event('change', { bubbles: true }));
+        };
+        var mark = function (i) {
+            var items = list.querySelectorAll('[role=option]');
+            items.forEach(function (li) { li.classList.remove('aktiv'); li.setAttribute('aria-selected', 'false'); });
+            active = i;
+            if (items[i]) {
+                items[i].classList.add('aktiv');
+                items[i].setAttribute('aria-selected', 'true');
+                input.setAttribute('aria-activedescendant', items[i].id);
+                items[i].scrollIntoView({ block: 'nearest' });
+            }
+        };
+        var render = function () {
+            // Alle Suchwörter müssen vorkommen (Reihenfolge egal); "#" wird ignoriert
+            var words = norm(input.value === current() ? '' : input.value).replace(/#/g, '').split(' ').filter(Boolean);
+            hits = Array.prototype.filter.call(select.options, function (o) {
+                if (!o.value) return false;
+                var text = norm(o.text + ' ' + (o.dataset.search || '')).replace(/#/g, '');
+                return words.every(function (w) { return text.indexOf(w) !== -1; });
             });
-            select.value = before;
-            // Genau ein Treffer und noch nichts gewählt: direkt auswählen
-            var hits = Array.prototype.filter.call(select.options, function (o) { return o.value; });
-            if (!before && q && hits.length === 1) {
-                select.value = hits[0].value;
+            list.innerHTML = '';
+            var max = 60;
+            hits.slice(0, max).forEach(function (o, i) {
+                var li = document.createElement('li');
+                li.id = listId + '-' + i;
+                li.setAttribute('role', 'option');
+                li.setAttribute('aria-selected', 'false');
+                li.textContent = o.text.replace(/\s+/g, ' ').trim();
+                if (o.value === select.value) li.classList.add('gewaehlt');
+                // mousedown statt click: kommt vor dem "blur" des Suchfelds
+                li.addEventListener('mousedown', function (e) { e.preventDefault(); choose(o); });
+                list.appendChild(li);
+            });
+            if (!hits.length) {
+                var none = document.createElement('li');
+                none.className = 'suchauswahl-leer';
+                none.textContent = 'Nichts gefunden.';
+                list.appendChild(none);
+            } else if (hits.length > max) {
+                var more = document.createElement('li');
+                more.className = 'suchauswahl-leer';
+                more.textContent = (hits.length - max) + ' weitere – bitte genauer suchen.';
+                list.appendChild(more);
             }
-            if (select.value !== before) {
-                select.dispatchEvent(new Event('change'));
+            list.hidden = false;
+            input.setAttribute('aria-expanded', 'true');
+            mark(words.length ? 0 : -1);
+        };
+
+        input.addEventListener('focus', function () { input.select(); render(); });
+        input.addEventListener('click', function () { if (list.hidden) render(); });
+        input.addEventListener('input', render);
+        input.addEventListener('keydown', function (e) {
+            var count = Math.min(hits.length, 60);
+            if (e.key === 'ArrowDown') { e.preventDefault(); if (list.hidden) render(); mark(Math.min(active + 1, count - 1)); }
+            else if (e.key === 'ArrowUp') { e.preventDefault(); mark(Math.max(active - 1, 0)); }
+            else if (e.key === 'Enter') {
+                if (!list.hidden) { e.preventDefault(); if (active >= 0 && hits[active]) choose(hits[active]); }
+            } else if (e.key === 'Escape') { input.value = current(); close(); }
+        });
+        input.addEventListener('blur', function () {
+            // Feld geleert = Auswahl aufheben; sonst die gewählte Bezeichnung wieder anzeigen
+            if (!input.value.trim() && select.value) {
+                select.value = '';
+                select.dispatchEvent(new Event('change', { bubbles: true }));
             }
+            input.value = current();
+            close();
+        });
+        // Pflichtfeld leer abgeschickt: Suchfeld rot markieren und hineinspringen
+        select.addEventListener('invalid', function (e) {
+            e.preventDefault();
+            input.classList.add('ungueltig');
+            input.focus();
         });
     });
 

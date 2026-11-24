@@ -191,7 +191,7 @@ Betreiber dieser Gruben: Sand- und Kieswerk Rauscheröd Ulrich Alex GmbH. Fremde
 - Die häufig verwendeten Schlüssel stehen oben (nach Nutzungshäufigkeit).
 
 ### 5.7 Sammelhaufwerke (nur Grube Linden)
-- Nummer automatisch nach **`JJJJ-NN`** (z. B. `2026-04`), fortlaufend pro Jahr.
+- Nummer automatisch nach **`JJJJ-NN`** (z. B. `2026-04`), fortlaufend pro Jahr – oder von Hand frei getippt (eindeutig). Angezeigt immer mit Vorsatz **`S-HW-`**, z. B. `S-HW-2026-04` (Mike, 24.11.2026).
 - **Art:** (a) **Sammelhaufwerk für Kleinanlieferungen**, meist private Kleinstmengen bis ca. 10 t, gesammelt bis ca. 500–1.000 t, um Analysekosten zu sparen; oder (b) **Einzelcharge einer Baustelle**, die dort nicht beprobt werden konnte und in Linden auf separater Fläche beprobt wird.
 - Felder: Art, Lagerfläche, Menge in **t** (von Hand, Stand laut WaWi), Startdatum, Probenahme (Gutachter, Datum), Analytik-Dokument, Ergebnis, verknüpfte Charge (bei Art b), Notizen.
 - **Einzelne Kleinanlieferungen werden in dieser App NICHT erfasst.** Sie laufen über die WaWi, die VE wird an der Waage verlangt. Keine VE-Prüfung am Sammelhaufwerk.

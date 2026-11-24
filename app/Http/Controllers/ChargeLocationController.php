@@ -39,7 +39,7 @@ class ChargeLocationController extends Controller
                 throw ValidationException::withMessages(['collection_heap_id' => 'Bitte ein Sammelhaufwerk auswählen.']);
             }
             if ($heap->status->isFinal()) {
-                throw ValidationException::withMessages(['collection_heap_id' => "Sammelhaufwerk {$heap->number} ist schon abgeschlossen ({$heap->status->label()})."]);
+                throw ValidationException::withMessages(['collection_heap_id' => "{$heap->label()} ist schon abgeschlossen ({$heap->status->label()})."]);
             }
         }
         if ($type !== LocationType::Container) {

@@ -278,7 +278,7 @@
                                     <select id="collection_heap_id" name="collection_heap_id">
                                         <option value="">– bitte wählen –</option>
                                         @foreach ($openHeaps as $heap)
-                                            <option value="{{ $heap->id }}" @selected((string) old('collection_heap_id') === (string) $heap->id)>{{ $heap->number }} · {{ $heap->kind->label() }} · {{ $heap->status->label() }}</option>
+                                            <option value="{{ $heap->id }}" @selected((string) old('collection_heap_id') === (string) $heap->id)>{{ $heap->code() }} · {{ $heap->kind->label() }} · {{ $heap->status->label() }}</option>
                                         @endforeach
                                     </select>
                                     <span class="hilfe">Ist die Charge einem Sammelhaufwerk zugeordnet, braucht sie keine eigene Analytik (Grube Linden).

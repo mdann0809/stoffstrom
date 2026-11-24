@@ -3,18 +3,18 @@
 @use('App\Enums\HeapKind')
 @use('App\Enums\HeapStatus')
 
-@section('titel', 'Sammelhaufwerk '.$heap->number)
+@section('titel', $heap->label())
 
 @section('inhalt')
     <nav class="pfad" aria-label="Pfad">
         <a href="{{ route('sammelhaufwerke.index') }}">Sammelhaufwerke</a><span>›</span>
-        <span style="color:var(--text); font-weight:600">{{ $heap->number }}</span>
+        <span style="color:var(--text); font-weight:600">{{ $heap->code() }}</span>
     </nav>
 
     <div class="seitenkopf" style="align-items:flex-start">
         <div>
             <div style="display:flex; flex-wrap:wrap; align-items:center; gap:12px">
-                <h1>Sammelhaufwerk {{ $heap->number }}</h1>
+                <h1>{{ $heap->label() }}</h1>
                 <x-status :status="$heap->status" />
             </div>
             <p class="untertitel">{{ $heap->kind->label() }} · Grube Linden</p>
@@ -137,7 +137,7 @@
                             </form>
 
                             <form method="POST" action="{{ route('sammelhaufwerke.ablehnen', $heap) }}" enctype="multipart/form-data" class="ablauf-feld ablauf-schlecht formular"
-                                  data-frage="Annahme für Haufwerk {{ $heap->number }} wirklich verweigern?" onsubmit="return confirm(this.dataset.frage)">
+                                  data-frage="Annahme für Haufwerk {{ $heap->code() }} wirklich verweigern?" onsubmit="return confirm(this.dataset.frage)">
                                 @csrf
                                 <div class="ablauf-titel">Analytik passt nicht</div>
                                 <p style="margin:0">Annahme wird verweigert, der Kunde holt das Material ab. Auf Wunsch bieten wir Verladung, Transport und Entsorgung bei einem anderen Anbieter an (Folge-Charge).</p>
@@ -237,7 +237,7 @@
             @can('verwalten')
                 @if ($assigned->isEmpty())
                     <form method="POST" action="{{ route('sammelhaufwerke.destroy', $heap) }}" style="margin-top:14px"
-                          data-frage="Sammelhaufwerk {{ $heap->number }} in den Papierkorb legen?" onsubmit="return confirm(this.dataset.frage)">
+                          data-frage="{{ $heap->label() }} in den Papierkorb legen?" onsubmit="return confirm(this.dataset.frage)">
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="knopf knopf-klein knopf-gefahr">Haufwerk löschen (Papierkorb)</button>

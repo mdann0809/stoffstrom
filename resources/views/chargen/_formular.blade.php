@@ -6,8 +6,7 @@
 
 <div class="feld">
     <label for="construction_site_id">Baustelle (und damit Kunde)</label>
-    <input type="search" class="filter" data-filter-for="construction_site_id" placeholder="Liste durchsuchen: Baustelle, Kunde oder #Nummer …" aria-label="Baustellen-Liste durchsuchen">
-    <select id="construction_site_id" name="construction_site_id" required size="1" @class(['ungueltig' => $errors->has('construction_site_id')])>
+    <select id="construction_site_id" name="construction_site_id" required data-suche="Baustelle suchen: Baustelle, Kunde oder #Nummer …" @class(['ungueltig' => $errors->has('construction_site_id')])>
         <option value="">– bitte wählen –</option>
         @foreach ($sites as $site)
             <option value="{{ $site->id }}" data-customer="{{ $site->customer_id }}"
@@ -42,8 +41,7 @@
 
 <div class="feld">
     <label for="waste_code_id">AVV-Abfallschlüssel</label>
-    <input type="search" class="filter" data-filter-for="waste_code_id" placeholder="Nummer oder Text suchen, z. B. 17 05 oder Boden …" aria-label="AVV-Liste durchsuchen">
-    <select id="waste_code_id" name="waste_code_id" @class(['ungueltig' => $errors->has('waste_code_id')])>
+    <select id="waste_code_id" name="waste_code_id" data-suche="AVV suchen: Nummer oder Text, z. B. 17 05 oder Boden …" @class(['ungueltig' => $errors->has('waste_code_id')])>
         <option value="">– noch offen –</option>
         @foreach ($wasteCodes as $code)
             <option value="{{ $code->id }}" @selected((string) old('waste_code_id', $charge->waste_code_id) === (string) $code->id)>

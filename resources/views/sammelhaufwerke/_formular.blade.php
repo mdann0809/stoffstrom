@@ -17,8 +17,7 @@
 
 <div class="feld" data-show-when="kind=single_charge">
     <label for="charge_id">Charge der Baustelle</label>
-    <input type="search" class="filter" data-filter-for="charge_id" placeholder="Liste durchsuchen: Charge-Nr., Kunde, Baustelle …" aria-label="Chargen-Liste durchsuchen">
-    <select id="charge_id" name="charge_id" @class(['ungueltig' => $errors->has('charge_id')])>
+    <select id="charge_id" name="charge_id" data-suche="Charge suchen: Nr., Material, Kunde, Baustelle …" @class(['ungueltig' => $errors->has('charge_id')])>
         <option value="">– bitte wählen –</option>
         @foreach ($charges as $charge)
             <option value="{{ $charge->id }}" @selected((string) old('charge_id', $heap->charge_id) === (string) $charge->id)>
@@ -28,6 +27,25 @@
     </select>
     <span class="hilfe">Die Charge bekommt automatisch den Lagerort „Sammelhaufwerk“ und braucht dann keine eigene Analytik.</span>
     @error('charge_id') <span class="fehler">{{ $message }}</span> @enderror
+</div>
+
+<div class="feld">
+    <label for="number">Nummer</label>
+    <div class="nummer-feld">
+        <span class="nummer-vorsatz" aria-hidden="true">{{ \App\Models\CollectionHeap::PREFIX }}</span>
+        <input id="number" name="number" type="text" maxlength="20" autocomplete="off"
+               value="{{ old('number', $heap->number) }}"
+               placeholder="{{ $heap->exists ? '' : \App\Models\CollectionHeap::nextNumber() }}"
+               aria-describedby="number_hilfe" @class(['ungueltig' => $errors->has('number')])>
+    </div>
+    <span class="hilfe" id="number_hilfe">
+        @if ($heap->exists)
+            Frei änderbar. <span class="ohne-umbruch">„S-HW-“</span> steht automatisch davor.
+        @else
+            Leer lassen = automatisch (<span class="ohne-umbruch">{{ \App\Models\CollectionHeap::PREFIX }}{{ \App\Models\CollectionHeap::nextNumber() }}</span>). Oder eigene Nummer eintippen, z. B. „Linden-Ost-3“. <span class="ohne-umbruch">„S-HW-“</span> steht automatisch davor.
+        @endif
+    </span>
+    @error('number') <span class="fehler">{{ $message }}</span> @enderror
 </div>
 
 <div class="feld-reihe">

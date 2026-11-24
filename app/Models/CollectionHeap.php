@@ -103,9 +103,26 @@ class CollectionHeap extends Model
 
     // ---------- Anzeige ----------
 
+    /** Vorsatz vor jeder Haufwerk-Nummer (Mike, 24.11.2026) */
+    public const PREFIX = 'S-HW-';
+
+    /** Gespeichert wird nur die Nummer (z. B. 2026-01), angezeigt immer mit Vorsatz: S-HW-2026-01 */
+    public function code(): string
+    {
+        return self::PREFIX.$this->number;
+    }
+
     public function label(): string
     {
-        return 'Sammelhaufwerk '.$this->number;
+        return 'Sammelhaufwerk '.$this->code();
+    }
+
+    /** Von Hand eingegebene Nummer bereinigen: Leerraum weg, ein mitgetipptes "S-HW-" weg */
+    public static function cleanNumber(?string $input): string
+    {
+        $number = trim((string) $input);
+
+        return trim((string) preg_replace('/^S-?HW-?\s*/i', '', $number));
     }
 
     public function quantityLabel(): string
@@ -154,11 +171,12 @@ class CollectionHeap extends Model
         return $prefix.str_pad((string) ($last + 1), 2, '0', STR_PAD_LEFT);
     }
 
-    public static function createWithNumber(array $attributes): self
+    /** Neues Haufwerk: Nummer von Hand ($number) oder automatisch (leer) */
+    public static function createWithNumber(array $attributes, ?string $number = null): self
     {
-        return DB::transaction(function () use ($attributes) {
+        return DB::transaction(function () use ($attributes, $number) {
             $heap = new static($attributes);
-            $heap->number = static::nextNumber();
+            $heap->number = $number ?: static::nextNumber();
             $heap->created_by = auth()->id();
             $heap->save();
 

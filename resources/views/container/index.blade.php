@@ -51,7 +51,7 @@
                                 @csrf
                                 <div class="feld">
                                     <label for="charge-{{ $container->id }}">Charge</label>
-                                    <select id="charge-{{ $container->id }}" name="charge_id" required>
+                                    <select id="charge-{{ $container->id }}" name="charge_id" required data-suche="Charge suchen: Nr., Material, Baustelle …">
                                         <option value="">– bitte wählen –</option>
                                         @foreach ($charges as $charge)
                                             <option value="{{ $charge->id }}">{{ $charge->number }} · {{ $charge->material }} — {{ $charge->constructionSite->nameWithNumber() }}</option>
