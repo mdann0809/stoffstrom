@@ -29,12 +29,12 @@ Legende: ✅ automatisch geprüft (Test läuft bei `php artisan test`) · 🖥 v
 | Ausnahme Sammelhaufwerk greift | ✅ (Stufe 2, `CollectionHeapTest`) |
 | Warnung bei Einstufung über dem Ziel | ✅ |
 | Gefährlicher AVV setzt Pflichtfelder | ✅ |
-| Letzter freigegebener Container setzt die Charge auf „Entsorgt“ + Benachrichtigung | ⏳ Stufe 3 (Container/Fahrer) |
+| Letzter freigegebener Container setzt die Charge auf „Entsorgt“ + Benachrichtigung | ✅ (Stufe 3, `ContainerTest`) |
 | Fahrer kommen nicht an Dokumente oder fremde Bereiche | ✅ |
 | Nur Tonnen bei Grube Linden | ✅ |
 | Zusätzlich: Ausführung (Regie/Leistung/Festpreis) Pflicht vor Freigabe | ✅ |
 
-Gesamt: **123 automatische Tests**, alle grün (`php artisan test`, Stand 24.11.2026).
+Gesamt: **135 automatische Tests**, alle grün (`php artisan test`, Stand 24.11.2026).
 
 ## Änderungen gegenüber dem ursprünglichen Auftrag (von Mike entschieden)
 
@@ -70,6 +70,21 @@ Abnahme laut Arbeitsanweisung Kap. 9: „Haufwerk 2026-xx komplett durchspielen�
 | Papierkorb, Änderungsprotokoll, Backup | ✅ |
 | Ein echtes Haufwerk komplett durchspielen | 👤 Mike |
 
+## Stufe 3: Container, Fahrer-Ansicht, Benachrichtigungen (Stand 24.11.2026)
+
+| Punkt | Stand |
+|---|---|
+| Containerstatus Frei · Beim Kunden · Belegt, Übersicht mit Filter und Suche | ✅ 🖥 (Handy-Größe) |
+| Detail: Belegung mit Fotos, Standort (+ GPS), Notiz, Verlauf mit Fahrername | ✅ 🖥 |
+| Neue Belegung: Foto, Charge (Beauftragt bis Läuft) oder „Charge unbekannt“ mit Foto-Hinweis, Standort | ✅ 🖥 |
+| „Charge unbekannt“ → Hinweis ans Büro, Zuordnen unter Verwaltung → Container, Hinweis auf der Startseite | ✅ |
+| „Entleert – freigeben“ → letzter Container → Charge „Entsorgt“ + Benachrichtigung (auch mit Warnung) | ✅ 🖥 |
+| Erste Belegung → „Läuft“ (bei Freigegeben/Angekündigt) | ✅ |
+| Lagerort „Container“ im Büro = Belegt beim Fahrer | ✅ |
+| Glocke mit Zähler + Liste für Vollzugriff, fällige Wiedervorlagen | ✅ |
+| Fahrer sehen nur Container + freigegebene Charge-Angaben, keine Dokumente | ✅ |
+| Am Handy mit echter Kamera und GPS testen | 👤 nach dem Livegang (GPS braucht HTTPS) |
+
 ## Noch offen
 
 1. **Adressen der Gruben** Rauscheröd, Schwiewag, Linden (Mike trägt sie unter Entsorgungsstellen ein).
@@ -78,4 +93,4 @@ Abnahme laut Arbeitsanweisung Kap. 9: „Haufwerk 2026-xx komplett durchspielen�
 4. **Weitere Büro-Nutzer** und die Konten für Andreas und Kurt Weindl legt Mike in der App an.
 5. **Teilen per WhatsApp am Handy** testen, sobald die App vom Handy erreichbar ist.
 6. Punkt 12 der Checkliste: eine Woche Parallelbetrieb mit OneNote.
-7. Danach: Stufe 3 (Container + Fahrer, Benachrichtigungen), Stufe 4 (Livegang bei all-inkl, KAS-Checkliste, Archiv-Export, Sicherheits-Check, `APP_DEBUG=false`).
+7. Danach: Stufe 4 (Livegang bei all-inkl, KAS-Checkliste, Archiv-Export, Sicherheits-Check, `APP_DEBUG=false`).

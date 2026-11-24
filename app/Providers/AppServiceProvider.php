@@ -22,6 +22,8 @@ class AppServiceProvider extends ServiceProvider
         // "verwalten" = ändern, anlegen, Benutzer verwalten (nur Vollzugriff)
         Gate::define('buero', fn (User $user) => $user->role !== Role::Driver);
         Gate::define('verwalten', fn (User $user) => $user->role === Role::Full);
+        // "container" = Container-Bereich der Fahrer bedienen (Fahrer und Vollzugriff)
+        Gate::define('container', fn (User $user) => in_array($user->role, [Role::Driver, Role::Full], true));
 
         // Seiten-Navigation in langen Listen im eigenen, schlichten Design
         Paginator::defaultView('pagination');

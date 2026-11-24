@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\ChargeStatus;
 use App\Models\Charge;
+use App\Models\ContainerOccupancy;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
@@ -28,6 +29,9 @@ class ChargeOverview
     public array $actionIds = [];
 
     public Carbon $announcedUntil;
+
+    /** Belegte Container ohne Charge ("Charge unbekannt" – Büro ordnet zu) */
+    public int $unassignedContainers = 0;
 
     public static function compute(): self
     {
@@ -60,6 +64,8 @@ class ChargeOverview
                 $overview->actionIds[] = $charge->id;
             }
         }
+
+        $overview->unassignedContainers = ContainerOccupancy::whereNull('ended_at')->whereNull('charge_id')->count();
 
         return $overview;
     }

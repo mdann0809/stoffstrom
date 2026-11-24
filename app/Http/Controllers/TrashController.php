@@ -7,6 +7,7 @@ use App\Models\Charge;
 use App\Models\ChargeLocation;
 use App\Models\CollectionHeap;
 use App\Models\ConstructionSite;
+use App\Models\ContainerOccupancy;
 use App\Models\Customer;
 use App\Models\Document;
 use Illuminate\Http\RedirectResponse;
@@ -125,6 +126,8 @@ class TrashController extends Controller
         // Verweise von Sammelhaufwerken lösen (Haufwerk bleibt bestehen)
         CollectionHeap::withTrashed()->where('charge_id', $charge->id)->update(['charge_id' => null]);
         CollectionHeap::withTrashed()->where('follow_up_charge_id', $charge->id)->update(['follow_up_charge_id' => null]);
+        // Container-Belegungen bleiben erhalten, nur ohne Charge
+        ContainerOccupancy::where('charge_id', $charge->id)->update(['charge_id' => null]);
         $charge->forceDelete(); // Lagerorte, Dokumente und Verlauf werden von der Datenbank mitgelöscht
     }
 

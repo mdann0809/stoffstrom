@@ -1,0 +1,295 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Enums\ChargeStatus;
+use App\Enums\ContainerStatus;
+use App\Enums\DocumentCategory;
+use App\Enums\LocationType;
+use App\Models\Charge;
+use App\Models\ConstructionSite;
+use App\Models\Container;
+use App\Models\Customer;
+use App\Models\DisposalSite;
+use App\Models\User;
+use App\Services\NotificationCenter;
+use Database\Seeders\MasterDataSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+/**
+ * Container und Fahrer-Ansicht (Kap. 6.4), automatisch "Entsorgt" und Benachrichtigungen (Kap. 5.8).
+ */
+class ContainerTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private User $admin;
+
+    private User $driver;
+
+    private ConstructionSite $site;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Storage::fake('local');
+        $this->seed(MasterDataSeeder::class);
+        $this->admin = User::factory()->create(['name' => 'Mike']);
+        $this->driver = User::factory()->driver()->create(['name' => 'Andreas Weindl']);
+
+        $customer = Customer::create(['number' => '100850', 'name' => 'Huber Tiefbau GmbH']);
+        $this->site = ConstructionSite::create(['customer_id' => $customer->id, 'number' => '15957', 'name' => 'Baugebiet Kirchfeld']);
+    }
+
+    private function charge(ChargeStatus $status = ChargeStatus::Released, array $attributes = []): Charge
+    {
+        $this->actingAs($this->admin);
+        $charge = Charge::createWithNumber($attributes + [
+            'construction_site_id' => $this->site->id,
+            'material' => 'Gemischte Bauabfälle',
+            'execution_type' => 'regie',
+        ]);
+        $charge->forceFill(['status' => $status])->save();
+
+        return $charge;
+    }
+
+    private function container(string $number = '07'): Container
+    {
+        return Container::create(['number' => $number, 'size_m3' => 20, 'is_active' => true]);
+    }
+
+    // ---------- Belegen ----------
+
+    public function test_fahrer_belegt_container_mit_charge_und_foto(): void
+    {
+        $charge = $this->charge();
+        $container = $this->container();
+
+        $this->actingAs($this->driver)->post("/fahrer/container/{$container->id}/belegen", [
+            'charge' => $charge->id,
+            'location' => 'Baugebiet Kirchfeld',
+            'photos' => [UploadedFile::fake()->image('inhalt.jpg')],
+        ])->assertSessionHasNoErrors()->assertRedirect("/fahrer/container/{$container->id}");
+
+        $container->refresh();
+        $this->assertSame(ContainerStatus::Occupied, $container->status);
+        $this->assertSame('Baugebiet Kirchfeld', $container->location);
+        $this->assertSame($charge->id, $container->currentOccupancy->charge_id);
+        $this->assertCount(1, $container->currentOccupancy->photos);
+        Storage::disk('local')->assertExists($container->photos->first()->path);
+
+        // Abgleich: Lagerort an der Charge, Verlauf mit Fahrername
+        $this->assertSame([$container->id], $charge->fresh()->containerIds());
+        $this->assertSame('Andreas Weindl', $container->events()->first()->user->name);
+
+        // Erste Belegung bei "Freigegeben" -> automatisch "Läuft" (Mike, 24.11.2026)
+        $this->assertSame(ChargeStatus::Running, $charge->fresh()->status);
+    }
+
+    public function test_beauftragte_charge_bleibt_beauftragt(): void
+    {
+        $charge = $this->charge(ChargeStatus::Ordered);
+        $container = $this->container();
+        $this->actingAs($this->driver)->post("/fahrer/container/{$container->id}/belegen", ['charge' => $charge->id])->assertSessionHasNoErrors();
+
+        $this->assertSame(ChargeStatus::Ordered, $charge->fresh()->status);
+    }
+
+    public function test_fahrer_waehlt_nur_beauftragt_bis_laeuft(): void
+    {
+        $offered = $this->charge(ChargeStatus::Offered);
+        $disposed = $this->charge(ChargeStatus::Disposed);
+        $running = $this->charge(ChargeStatus::Running);
+        $container = $this->container();
+
+        $page = $this->actingAs($this->driver)->get("/fahrer/container/{$container->id}/belegen")->assertOk();
+        $page->assertSee($running->number)->assertDontSee($offered->number)->assertDontSee($disposed->number);
+
+        $this->actingAs($this->driver)->post("/fahrer/container/{$container->id}/belegen", ['charge' => $offered->id])
+            ->assertSessionHasErrors('charge');
+        $this->assertSame(ContainerStatus::Free, $container->fresh()->status);
+    }
+
+    public function test_charge_unbekannt_buero_bekommt_hinweis_und_ordnet_zu(): void
+    {
+        $container = $this->container('09');
+        $this->actingAs($this->driver)->post("/fahrer/container/{$container->id}/belegen", ['charge' => 'unbekannt'])
+            ->assertSessionHasNoErrors();
+
+        $this->assertNull($container->fresh()->currentOccupancy->charge_id);
+        $this->assertSame(1, $this->admin->unreadNotifications()->count());
+        $this->assertStringContainsString('Container 09 belegt ohne Charge', $this->admin->notifications->first()->data['title']);
+        $this->assertSame(0, $this->driver->notifications()->count(), 'Fahrer bekommen keine Büro-Hinweise');
+
+        $this->actingAs($this->admin)->get('/')->assertSee('Container ohne Charge');
+        $this->actingAs($this->admin)->get('/container')->assertSee('Belegt ohne Charge – bitte zuordnen');
+
+        $charge = $this->charge(ChargeStatus::Announced);
+        $this->actingAs($this->admin)->post("/container/{$container->id}/zuordnen", ['charge_id' => $charge->id])->assertSessionHasNoErrors();
+
+        $this->assertSame($charge->id, $container->fresh()->currentOccupancy->charge_id);
+        $this->assertSame([$container->id], $charge->fresh()->containerIds());
+        $this->assertSame(ChargeStatus::Running, $charge->fresh()->status);
+        $this->actingAs($this->admin)->get('/')->assertDontSee('Container ohne Charge');
+    }
+
+    // ---------- Freigeben ----------
+
+    public function test_letzter_container_frei_setzt_entsorgt_und_benachrichtigt(): void
+    {
+        $charge = $this->charge(ChargeStatus::Running);
+        $a = $this->container('07');
+        $b = $this->container('12');
+        foreach ([$a, $b] as $container) {
+            $this->actingAs($this->driver)->post("/fahrer/container/{$container->id}/belegen", ['charge' => $charge->id]);
+        }
+
+        $this->actingAs($this->driver)->post("/fahrer/container/{$a->id}/freigeben")
+            ->assertSessionHas('status', fn ($m) => str_contains($m, 'Container 12 noch belegt'));
+        $this->assertSame(ContainerStatus::Free, $a->fresh()->status);
+        $this->assertSame(ChargeStatus::Running, $charge->fresh()->status);
+        $this->assertSame([$b->id], $charge->fresh()->containerIds());
+
+        $this->actingAs($this->driver)->post("/fahrer/container/{$b->id}/freigeben")
+            ->assertSessionHas('status', fn ($m) => str_contains($m, '„Entsorgt“'));
+        $this->assertSame(ChargeStatus::Disposed, $charge->fresh()->status);
+        $this->assertSame([], $charge->fresh()->containerIds());
+
+        $notice = $this->admin->notifications()->first();
+        $this->assertStringContainsString("Charge {$charge->number} automatisch", $notice->data['title']);
+        $this->assertSame('info', $notice->data['kind']);
+        $this->assertTrue($charge->events()->where('type', 'status')->where('title', 'like', 'Automatisch (letzter Container%')->exists());
+    }
+
+    public function test_entsorgt_auch_wenn_ve_fehlt_mit_warnung(): void
+    {
+        // Ziel Grube Linden: VE + Analytik fehlen (Mike: trotzdem "Entsorgt", Büro bekommt Warnung)
+        $charge = $this->charge(ChargeStatus::Running, ['disposal_site_id' => DisposalSite::where('name', 'Grube Linden')->value('id'), 'quantity_unit' => 't']);
+        $container = $this->container();
+        $this->actingAs($this->driver)->post("/fahrer/container/{$container->id}/belegen", ['charge' => $charge->id]);
+        $this->actingAs($this->driver)->post("/fahrer/container/{$container->id}/freigeben");
+
+        $this->assertSame(ChargeStatus::Disposed, $charge->fresh()->status);
+        $notice = $this->admin->notifications()->first();
+        $this->assertSame('warn', $notice->data['kind']);
+        $this->assertStringContainsString('VE', $notice->data['text']);
+    }
+
+    public function test_abgerechnete_charge_bleibt_abgerechnet(): void
+    {
+        $charge = $this->charge(ChargeStatus::Running);
+        $container = $this->container();
+        $this->actingAs($this->driver)->post("/fahrer/container/{$container->id}/belegen", ['charge' => $charge->id]);
+        $charge->forceFill(['status' => ChargeStatus::Invoiced])->save();
+
+        $this->actingAs($this->driver)->post("/fahrer/container/{$container->id}/freigeben");
+        $this->assertSame(ChargeStatus::Invoiced, $charge->fresh()->status);
+    }
+
+    // ---------- Beim Kunden, Standort, Notiz ----------
+
+    public function test_beim_kunden_und_zurueck(): void
+    {
+        $container = $this->container();
+        $this->actingAs($this->driver)->post("/fahrer/container/{$container->id}/beim-kunden", ['location' => 'Rottal-Süd']);
+        $this->assertSame(ContainerStatus::AtCustomer, $container->fresh()->status);
+        $this->assertSame('Rottal-Süd', $container->fresh()->location);
+
+        // vom Kunden aus direkt belegen
+        $this->actingAs($this->driver)->get("/fahrer/container/{$container->id}/belegen")->assertOk();
+
+        $this->actingAs($this->driver)->post("/fahrer/container/{$container->id}/zurueck", ['location' => 'Werk']);
+        $this->assertSame(ContainerStatus::Free, $container->fresh()->status);
+    }
+
+    public function test_standort_mit_gps_und_notiz(): void
+    {
+        $container = $this->container();
+        $this->actingAs($this->driver)->post("/fahrer/container/{$container->id}/daten", [
+            'location' => 'Werk Rauscheröd', 'latitude' => '48.6178', 'longitude' => '13.2271', 'notes' => 'Tür klemmt',
+        ])->assertSessionHasNoErrors();
+
+        $container->refresh();
+        $this->assertSame('Tür klemmt', $container->notes);
+        $this->assertSame($this->driver->id, $container->notes_updated_by);
+        $this->assertNotNull($container->mapUrl());
+        $this->actingAs($this->driver)->get("/fahrer/container/{$container->id}")->assertSee('Tür klemmt')->assertSee('Andreas Weindl');
+    }
+
+    // ---------- Abgleich Büro ----------
+
+    public function test_buero_lagerort_container_setzt_belegt_und_entfernen_gibt_frei(): void
+    {
+        $charge = $this->charge(ChargeStatus::Ordered);
+        $container = $this->container();
+
+        $this->actingAs($this->admin)->post("/chargen/{$charge->id}/lagerorte", ['type' => 'container', 'container_id' => $container->id]);
+        $this->assertSame(ContainerStatus::Occupied, $container->fresh()->status);
+        $this->assertSame($charge->id, $container->fresh()->currentOccupancy->charge_id);
+
+        $location = $charge->locations()->where('type', LocationType::Container->value)->firstOrFail();
+        $this->actingAs($this->admin)->delete("/chargen/{$charge->id}/lagerorte/{$location->id}");
+        $this->assertSame(ContainerStatus::Free, $container->fresh()->status);
+        $this->assertNull($container->fresh()->currentOccupancy);
+    }
+
+    // ---------- Rechte ----------
+
+    public function test_rechte(): void
+    {
+        $charge = $this->charge();
+        $container = $this->container();
+        $reader = User::factory()->readOnly()->create();
+
+        // Nur lesen: keine Fahrer-Aktionen
+        $this->actingAs($reader)->get('/fahrer')->assertForbidden();
+        $this->actingAs($reader)->post("/fahrer/container/{$container->id}/belegen", ['charge' => $charge->id])->assertForbidden();
+        $this->actingAs($reader)->get('/container')->assertOk();
+
+        // Fahrer: kein Büro, keine Charge-Seite, keine Zuordnung, keine Glocke
+        $this->actingAs($this->driver)->get("/chargen/{$charge->id}")->assertForbidden();
+        $this->actingAs($this->driver)->get('/container')->assertForbidden();
+        $this->actingAs($this->driver)->post("/container/{$container->id}/zuordnen", ['charge_id' => $charge->id])->assertForbidden();
+        $this->actingAs($this->driver)->get('/benachrichtigungen')->assertForbidden();
+
+        // Fahrer sieht von der Charge nur die freigegebenen Angaben, keinen Link zur Charge
+        $charge->update(['driver_notes' => 'Zufahrt hinten']);
+        $charge->documents()->create(['category' => DocumentCategory::Ve, 'original_name' => 'VE_geheim.pdf']);
+        $this->actingAs($this->driver)->post("/fahrer/container/{$container->id}/belegen", ['charge' => $charge->id]);
+        $this->actingAs($this->driver)->get("/fahrer/container/{$container->id}")
+            ->assertSee($charge->number)->assertSee('Gemischte Bauabfälle')->assertSee('Baugebiet Kirchfeld #15957')
+            ->assertDontSee('VE_geheim.pdf')->assertDontSee(route('chargen.show', $charge));
+    }
+
+    // ---------- Benachrichtigungen ----------
+
+    public function test_glocke_und_wiedervorlage(): void
+    {
+        $charge = $this->charge(ChargeStatus::Offered, ['follow_up_date' => today()]);
+        Cache::flush();
+
+        $this->assertSame(1, NotificationCenter::notifyDueFollowUps()); // erster Aufruf meldet
+        Cache::flush();
+        $this->assertSame(0, NotificationCenter::notifyDueFollowUps(), 'nur einmal je Datum');
+
+        $page = $this->actingAs($this->admin)->get('/')->assertOk();
+        $page->assertSee('glocke-zahl', false);
+
+        $notification = $this->admin->unreadNotifications()->firstOrFail();
+        $this->assertStringContainsString("Wiedervorlage fällig: {$charge->number}", $notification->data['title']);
+
+        $this->actingAs($this->admin)->get("/benachrichtigungen/{$notification->id}")->assertRedirect(route('chargen.show', $charge));
+        $this->assertSame(0, $this->admin->unreadNotifications()->count());
+
+        // Neue Wiedervorlage -> neue Benachrichtigung
+        $charge->update(['follow_up_date' => today()->addDay()]);
+        $this->travel(1)->days();
+        Cache::flush();
+        $this->assertSame(1, NotificationCenter::notifyDueFollowUps());
+    }
+}

@@ -13,6 +13,8 @@ use App\Http\Controllers\ContainerController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DisposalSiteController;
 use App\Http\Controllers\DocumentController;
+use App\Http\Controllers\DriverContainerController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OperatorController;
 use App\Http\Controllers\TrashController;
 use App\Http\Controllers\UserController;
@@ -39,8 +41,20 @@ Route::middleware('auth')->group(function () {
         return app(ChargeController::class)->index($request);
     })->name('start');
 
-    // Fahrer-Bereich (Container folgen in Stufe 3)
-    Route::get('/fahrer', fn () => view('fahrer.index'))->name('fahrer');
+    // Fahrer-Bereich: Container (Stufe 3) – Fahrer und Vollzugriff
+    Route::middleware('can:container')->prefix('fahrer')->group(function () {
+        Route::get('/', [DriverContainerController::class, 'index'])->name('fahrer');
+        Route::get('/container/{container}', [DriverContainerController::class, 'show'])->name('fahrer.container');
+        Route::get('/container/{container}/belegen', [DriverContainerController::class, 'create'])->name('fahrer.belegen');
+        Route::post('/container/{container}/belegen', [DriverContainerController::class, 'store'])->name('fahrer.belegen.store');
+        Route::post('/container/{container}/freigeben', [DriverContainerController::class, 'release'])->name('fahrer.freigeben');
+        Route::post('/container/{container}/beim-kunden', [DriverContainerController::class, 'atCustomer'])->name('fahrer.beimkunden');
+        Route::post('/container/{container}/zurueck', [DriverContainerController::class, 'returnEmpty'])->name('fahrer.zurueck');
+        Route::post('/container/{container}/daten', [DriverContainerController::class, 'updateData'])->name('fahrer.daten');
+        Route::post('/container/{container}/fotos', [DriverContainerController::class, 'storePhotos'])->name('fahrer.fotos');
+    });
+    // Container-Fotos: Fahrer und Büro
+    Route::get('/container-fotos/{photo}', [DriverContainerController::class, 'showPhoto'])->name('container.foto');
 
     // Stammdaten: Namen der Platzhalter in den Adressen
     $parameters = [
@@ -67,6 +81,12 @@ Route::middleware('auth')->group(function () {
         Route::resource('einstufungen', ClassificationController::class)->only(['create', 'store', 'edit', 'update'])->parameters($parameters);
 
         Route::resource('container', ContainerController::class)->only(['create', 'store', 'edit', 'update'])->parameters($parameters);
+        Route::post('/container/{container}/zuordnen', [ContainerController::class, 'assign'])->name('container.zuordnen');
+
+        // Benachrichtigungen (Glocke)
+        Route::get('/benachrichtigungen', [NotificationController::class, 'index'])->name('benachrichtigungen');
+        Route::get('/benachrichtigungen/{id}', [NotificationController::class, 'open'])->name('benachrichtigungen.open');
+        Route::post('/benachrichtigungen/gelesen', [NotificationController::class, 'readAll'])->name('benachrichtigungen.gelesen');
 
         // Chargen: anlegen, bearbeiten, Status, Lagerorte
         Route::resource('chargen', ChargeController::class)->only(['create', 'store', 'edit', 'update'])->parameters($parameters);

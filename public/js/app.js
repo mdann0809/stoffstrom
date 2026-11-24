@@ -96,4 +96,46 @@ document.addEventListener('DOMContentLoaded', function () {
         fields.forEach(function (field) { field.addEventListener('change', update); });
         update();
     });
+
+    // 4. Container: aktuellen GPS-Standort übernehmen (geht nur über HTTPS, also erst live)
+    document.querySelectorAll('[data-gps-form]').forEach(function (form) {
+        var button = form.querySelector('[data-gps-button]');
+        var info = form.querySelector('[data-gps-info]');
+        var location = form.querySelector('[name="location"]');
+        if (!button) return;
+        button.addEventListener('click', function () {
+            if (!navigator.geolocation || !window.isSecureContext) {
+                info.textContent = 'GPS geht hier nicht (nur über eine sichere https-Verbindung). Bitte Standort eintippen.';
+                return;
+            }
+            info.textContent = 'Standort wird ermittelt …';
+            navigator.geolocation.getCurrentPosition(function (pos) {
+                var lat = pos.coords.latitude.toFixed(6);
+                var lng = pos.coords.longitude.toFixed(6);
+                form.querySelector('[data-gps-lat]').value = lat;
+                form.querySelector('[data-gps-lng]').value = lng;
+                if (!location.value.trim()) location.value = 'GPS ' + lat.replace('.', ',') + ' / ' + lng.replace('.', ',');
+                info.textContent = 'GPS übernommen (genau auf ca. ' + Math.round(pos.coords.accuracy) + ' m). Jetzt „speichern“ tippen.';
+            }, function () {
+                info.textContent = 'Standort konnte nicht ermittelt werden. Bitte Standort eintippen.';
+            }, { enableHighAccuracy: true, timeout: 15000 });
+        });
+    });
+
+    // 5. Foto aufnehmen -> sofort hochladen
+    document.querySelectorAll('[data-auto-submit-input]').forEach(function (input) {
+        input.addEventListener('change', function () {
+            if (input.files.length) input.form.submit();
+        });
+    });
+
+    // 6. Gewählte Fotos anzeigen (Neue Belegung)
+    document.querySelectorAll('[data-foto-liste]').forEach(function (input) {
+        var list = document.querySelector(input.dataset.fotoListe);
+        input.addEventListener('change', function () {
+            list.textContent = input.files.length
+                ? input.files.length + (input.files.length === 1 ? ' Foto gewählt' : ' Fotos gewählt') + ' ✓'
+                : '';
+        });
+    });
 });

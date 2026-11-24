@@ -104,7 +104,7 @@ class AuthTest extends TestCase
             ->assertRedirect('/fahrer');
 
         $this->get('/')->assertRedirect('/fahrer');
-        $this->get('/fahrer')->assertOk()->assertSee('Container-Bereich folgt');
+        $this->get('/fahrer')->assertOk()->assertSee('Container')->assertSee('Beim Kunden');
     }
 
     public function test_fahrer_kommt_nicht_in_die_benutzerverwaltung(): void

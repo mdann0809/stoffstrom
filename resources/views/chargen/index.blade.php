@@ -36,6 +36,13 @@
         </a>
     </div>
 
+    @if ($overview->unassignedContainers > 0)
+        <div class="meldung meldung-hinweis" role="status">
+            <span style="flex:1 1 300px"><strong>Container ohne Charge:</strong> {{ $overview->unassignedContainers === 1 ? '1 Container ist' : $overview->unassignedContainers.' Container sind' }} belegt, aber keiner Charge zugeordnet.</span>
+            <a href="{{ route('container.index') }}" style="font-weight:600">Zuordnen</a>
+        </div>
+    @endif
+
     @if (count($overview->followUpIds) > 0 && $filter !== 'nachfassen')
         <div class="meldung meldung-hinweis" role="status">
             <span style="flex:1 1 300px"><strong>Wiedervorlage fällig:</strong> {{ count($overview->followUpIds) === 1 ? '1 Charge wartet' : count($overview->followUpIds).' Chargen warten' }} auf Nachfassen.</span>

@@ -7,6 +7,7 @@ use App\Models\Charge;
 use App\Models\ChargeLocation;
 use App\Models\CollectionHeap;
 use App\Services\ChargeRules;
+use App\Services\ContainerService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -56,6 +57,11 @@ class ChargeLocationController extends Controller
         $location->load('container', 'heap');
         $charge->logEvent('location', null, 'Lagerort hinzugefügt: '.$location->label());
 
+        // Abgleich: Lagerort "Container" = Container belegt mit dieser Charge (Mike, 24.11.2026)
+        if ($type === LocationType::Container) {
+            ContainerService::onChargeLocationAdded($charge, $location->container);
+        }
+
         // Warnung, wenn der Container an einer anderen offenen Charge hängt (blockiert nicht)
         $charge->load('locations');
         $conflicts = ChargeRules::containerConflicts($charge);
@@ -72,8 +78,12 @@ class ChargeLocationController extends Controller
         abort_unless($location->charge_id === $charge->id, 404);
 
         $label = $location->label();
+        $container = $location->type === LocationType::Container ? $location->container : null;
         $location->delete();
         $charge->logEvent('location', null, 'Lagerort entfernt: '.$label);
+        if ($container) {
+            ContainerService::onChargeLocationRemoved($charge, $container);
+        }
 
         return back()->with('status', 'Lagerort wurde entfernt.');
     }

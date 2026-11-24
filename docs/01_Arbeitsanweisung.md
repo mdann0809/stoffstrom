@@ -240,6 +240,12 @@ Kartenübersicht mit Nummer, Art, Status, Menge (Füllstandsbalken bei Art a) so
   - „Charge unbekannt“ kommt **häufig** vor. Dann weist die App deutlich darauf hin, ein Foto zu machen. Die Belegung erscheint beim Büro als offene Aufgabe zum Zuordnen.
 - **„Entleert – Container freigeben“** (großer Button, mit Bestätigung): Container wird „Frei“, Belegung endet. **War es der letzte belegte Container der Charge, wechselt sie automatisch auf „Entsorgt“** und alle Vollzugriff-Nutzer bekommen einen Hinweis in der App.
 - Alle Aktionen werden mit Fahrername und Zeit protokolliert.
+- **Entscheidungen von Mike (24.11.2026):**
+  - Fahrer wählen bei „Neue Belegung“ Chargen von **„Beauftragt“ bis „Läuft“**.
+  - Erste Belegung einer Charge im Status Freigegeben/Angekündigt → automatisch **„Läuft“**.
+  - Letzter Container frei → **immer „Entsorgt“**, auch wenn für die Freigabe noch etwas fehlt (z. B. VE); das Büro bekommt dann eine Warnung. Ab „Entsorgt“ (abgerechnet, abgeschlossen) und bei „Nicht beauftragt“ ändert sich nichts.
+  - **Lagerort „Container“ an der Charge = „Belegt“ beim Fahrer** (Abgleich in beide Richtungen). Beim Freigeben verschwindet der Lagerort, im Verlauf der Charge bleibt es vermerkt.
+- Zusätzlich: „Leer beim Kunden abgestellt“ (Frei → Beim Kunden) und „Leer zurückgeholt“ (Beim Kunden → Frei). GPS geht nur über HTTPS, also erst nach dem Livegang.
 - Große Bedienelemente (mind. 44 px), gut lesbar bei Sonne, wenig Tipparbeit.
 
 ### 6.5 Steckbrief für Fahrer (Bild, JPG)

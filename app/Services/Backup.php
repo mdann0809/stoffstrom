@@ -22,7 +22,8 @@ class Backup
     public const TABLES = [
         'users', 'classifications', 'waste_codes', 'operators', 'disposal_sites',
         'customers', 'contacts', 'construction_sites', 'containers',
-        'charges', 'collection_heaps', 'collection_heap_documents', 'charge_locations', 'documents', 'charge_events', 'audit_logs',
+        'charges', 'collection_heaps', 'collection_heap_documents', 'charge_locations', 'documents', 'charge_events',
+        'container_occupancies', 'container_photos', 'container_events', 'notifications', 'audit_logs',
     ];
 
     public static function folder(): string

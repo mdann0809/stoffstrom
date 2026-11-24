@@ -404,6 +404,77 @@ details.aufklapp > summary::-webkit-details-marker { display: none; }
     overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
 }
 
+/* ---------- Glocke (Benachrichtigungen) ---------- */
+.glocke {
+    position: relative; margin-left: auto; width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--rand);
+    display: flex; align-items: center; justify-content: center; color: var(--dunkelblau); flex-shrink: 0;
+}
+.glocke:hover { background: var(--hellblau); color: var(--dunkelblau); }
+.glocke + .benutzer-box { margin-left: 0; }
+.glocke-zahl {
+    position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; border-radius: 10px;
+    background: #b42318; color: #fff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+}
+.benachrichtigungen li { padding: 0; }
+.benachrichtigungen a { display: flex; flex-direction: column; gap: 3px; padding: 12px 10px; color: var(--text); text-decoration: none; border-left: 4px solid transparent; width: 100%; }
+.benachrichtigungen a:hover { background: var(--hintergrund); }
+.benachrichtigungen li.ungelesen a { border-left-color: var(--blau); background: #f5fafd; }
+.benachrichtigungen li.warn strong { color: var(--fehler-text); }
+
+/* ---------- Fahrer-Ansicht (Handy) ---------- */
+.inhalt-handy { max-width: 560px; gap: 14px; }
+.handy-kopf { background: var(--dunkelblau); color: #fff; border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column; gap: 4px; }
+.handy-kopf h1 { color: #fff; font-size: 22px; }
+.handy-kopf-zeile { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.handy-kopf-pill { padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,0.18); font-size: 12px; font-weight: 600; }
+.handy-kopf-info { font-size: 13px; opacity: 0.92; }
+.handy-kopf-mit-zurueck { flex-direction: row; align-items: center; gap: 12px; }
+.handy-zurueck { width: 44px; height: 44px; flex-shrink: 0; border-radius: 10px; background: rgba(255,255,255,0.16); color: #fff; display: flex; align-items: center; justify-content: center; }
+.handy-zurueck:hover { background: rgba(255,255,255,0.28); color: #fff; }
+.filter-knoepfe { display: flex; flex-wrap: wrap; gap: 6px; }
+.filter-knoepfe a {
+    min-height: 44px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--rand-feld); background: #fff; color: var(--text-mittel);
+    font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; text-decoration: none;
+}
+.filter-knoepfe a.aktiv { background: var(--dunkelblau); border-color: var(--dunkelblau); color: #fff; }
+.handy-suche { display: flex; gap: 8px; }
+.handy-suche input { flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; border: 1px solid var(--rand-feld); border-radius: 8px; font: inherit; font-size: 15px; }
+.container-liste { display: flex; flex-direction: column; gap: 10px; }
+.container-zeile { display: flex; gap: 14px; align-items: center; padding: 12px 14px; background: #fff; border: 1px solid var(--rand); border-radius: 12px; color: var(--text); text-decoration: none; }
+.container-zeile:hover { border-color: var(--blau); color: var(--text); }
+.container-nummer {
+    width: 58px; height: 58px; flex-shrink: 0; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 20px; line-height: 1.1;
+}
+.container-nummer span { font-size: 10px; font-weight: 600; }
+.container-text { flex: 1; min-width: 0; }
+.container-titel { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 3px; }
+.handy-karte { padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+.handy-label { font-size: 13px; color: var(--text-leise); font-weight: 600; }
+.handy-gross { font-size: 17px; font-weight: 700; }
+.handy-karte input[type=text], .handy-karte textarea { font-size: 16px; }
+.foto-reihe { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.foto-reihe img { display: block; width: 96px; height: 72px; object-fit: cover; border-radius: 8px; border: 1px solid var(--rand); background: var(--hintergrund); }
+.knopf-handy { min-height: 52px; justify-content: center; font-size: 15px; }
+.knopf-gross { min-height: 58px; font-size: 16px; }
+.foto-knopf { gap: 8px; cursor: pointer; }
+.handy-aktion { display: flex; flex-direction: column; gap: 8px; }
+.knopf-freigeben {
+    min-height: 66px; border-radius: 12px; border: none; background: #0b6b53; color: #fff; font: inherit; font-size: 18px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer; width: 100%;
+}
+.knopf-freigeben:hover { background: #084f3d; }
+.charge-wahl { display: flex; flex-direction: column; gap: 8px; }
+.charge-option { position: relative; }
+.charge-option input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.charge-option > span {
+    min-height: 56px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--rand-feld); background: #fff;
+    display: flex; flex-direction: column; justify-content: center; gap: 2px; cursor: pointer;
+}
+.charge-option small { font-size: 13px; color: var(--text-leise); }
+.charge-option input:checked + span { border: 2px solid var(--blau); background: var(--hellblau); padding: 7px 11px; }
+.charge-option input:focus-visible + span { outline: 3px solid #7cc1e4; outline-offset: 2px; }
+
 /* ---------- Fuß ---------- */
 .fuss {
     max-width: 1360px; margin: 0 auto; padding: 0 32px 32px;
@@ -420,7 +491,7 @@ details.aufklapp > summary::-webkit-details-marker { display: none; }
     .kopf-innen { padding-top: 10px; padding-bottom: 6px; }
     .menue { order: 3; flex: 1 0 100%; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 -16px; padding: 0 12px; }
     .menue a { white-space: nowrap; padding: 10px 12px; }
-    .benutzer-box { order: 2; }
+    .benutzer-box, .glocke { order: 2; }
     h1 { font-size: 24px; }
     .benutzer-text { display: none; }
 }

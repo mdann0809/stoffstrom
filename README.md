@@ -114,6 +114,14 @@ Menü **Sammelhaufwerke**: Haufwerke in Grube Linden, Nummer `JJJJ-NN` automatis
 - Ablauf auf der Haufwerk-Seite: **Abschließen → Zur Beprobung** → **Beprobung erfolgt** (Labor, Datum) → **Analytik hochladen & freigeben** (Prüfbericht + Ergebnis-Einstufung) **oder Annahme verweigern** → **Folge-Charge Fremdentsorgung anlegen**.
 - Eine Charge ordnest du unter „Lagerorte → Sammelhaufwerk“ zu. Dann braucht sie keine eigene Analytik und kann sofort freigegeben werden.
 
+## Container und Fahrer (Stufe 3)
+
+- **Fahrer** sehen nach der Anmeldung nur die Containerliste (fürs Handy gemacht): Filter Alle/Belegt/Frei/Beim Kunden, Suche.
+- Am Container: **Neue Belegung** (Foto, Charge von „Beauftragt“ bis „Läuft“ oder „Charge unbekannt“, Standort), **Entleert – Container freigeben**, „Leer beim Kunden abgestellt“, „Leer zurückgeholt“, Standort mit GPS (nur über HTTPS), Notiz, Fotos, Verlauf.
+- Regeln: erste Belegung → Charge „Läuft“ (bei Freigegeben/Angekündigt); letzter Container frei → Charge „Entsorgt“ + Benachrichtigung. Lagerort „Container“ an der Charge und „Belegt“ beim Fahrer werden abgeglichen.
+- **Büro:** Verwaltung → Container zeigt alle Container mit Belegung; oben stehen Belegungen „Charge unbekannt“ zum Zuordnen. Vollzugriff-Nutzer können die Fahrer-Ansicht auch selbst öffnen.
+- **Glocke** oben rechts (Vollzugriff): Charge automatisch entsorgt, Container ohne Charge, fällige Wiedervorlagen. Wiedervorlagen werden ohne Zeitplan-Dienst beim Seitenaufruf geprüft (höchstens stündlich). E-Mail kann später in `app/Notifications/OfficeNotice.php` ergänzt werden.
+
 ## Steckbrief, Papierkorb, Änderungsprotokoll
 
 - **Steckbrief:** auf der Charge „Steckbrief (Bild für Fahrer)“. Es entsteht ein **JPG im Hochformat 9:16 (900 × 1600 Pixel)** mit großer Schrift, zum Verschicken per WhatsApp: am Handy über „Teilen“, am PC über „Bild herunterladen“. Keine Preise, keine internen Notizen, keine Fuhren-Tabelle. Das Bild zeichnet der Browser (`public/js/steckbrief.js`). Firmendaten in der Fußzeile: `config/stoffstrom.php`.

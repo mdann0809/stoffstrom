@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureUserIsActive;
+use App\Http\Middleware\NotifyDueFollowUps;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -13,7 +14,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         // Deaktivierte Benutzer sofort abmelden
-        $middleware->web(append: [EnsureUserIsActive::class]);
+        $middleware->web(append: [EnsureUserIsActive::class, NotifyDueFollowUps::class]);
 
         // Nicht angemeldet -> Login-Seite; angemeldet auf Login-Seite -> Startseite
         $middleware->redirectGuestsTo(fn () => route('login'));

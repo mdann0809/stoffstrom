@@ -26,9 +26,17 @@
                         <a href="{{ route('verwaltung') }}" @class(['aktiv' => request()->routeIs('verwaltung', 'einstufungen.*', 'avv.*', 'benutzer.*', 'container.*')])>Verwaltung</a>
                     @endcan
                     @if (auth()->user()->isDriver())
-                        <a href="{{ route('fahrer') }}" @class(['aktiv' => request()->routeIs('fahrer')])>Container</a>
+                        <a href="{{ route('fahrer') }}" @class(['aktiv' => request()->routeIs('fahrer', 'fahrer.*')])>Container</a>
                     @endif
                 </nav>
+
+                @can('verwalten')
+                    @php($unread = auth()->user()->unreadNotifications()->count())
+                    <a href="{{ route('benachrichtigungen') }}" class="glocke" aria-label="Benachrichtigungen{{ $unread ? ', '.$unread.' neu' : '' }}">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"></path><path d="M10 20a2 2 0 0 0 4 0"></path></svg>
+                        @if ($unread) <span class="glocke-zahl">{{ $unread > 99 ? '99+' : $unread }}</span> @endif
+                    </a>
+                @endcan
 
                 <div class="benutzer-box">
                     <div class="benutzer-kreis" aria-hidden="true">{{ auth()->user()->initial() }}</div>

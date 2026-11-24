@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\ChargeStatus;
+use App\Enums\ContainerStatus;
 use App\Enums\DocumentCategory;
 use App\Enums\HeapKind;
 use App\Enums\HeapStatus;
@@ -165,10 +166,21 @@ class DemoData
         $created['0137']->forceFill(['follow_up_date' => $today])->save();
         $created['0119']->forceFill(['not_ordered_reason' => 'zu teuer'])->save();
 
+        // Container-Belegungen (nur an Demo-Containern, echte Container bleiben unberührt)
         foreach (['07', '12', '23'] as $number) {
             $created['0135']->locations()->create(['type' => LocationType::Container, 'container_id' => $containers[$number]->id]);
+            if ($containers[$number]->is_demo) {
+                $containers[$number]->occupancies()->create(['charge_id' => $created['0135']->id, 'location' => 'Werk Rauscheröd, Brecheranlage', 'started_at' => $today->copy()->subDays(11)]);
+                $containers[$number]->forceFill(['status' => ContainerStatus::Occupied, 'location' => 'Werk Rauscheröd, Brecheranlage'])->save();
+                $containers[$number]->events()->create(['type' => 'occupied', 'text' => 'belegt mit DEMO-0135 (Demo)', 'charge_id' => $created['0135']->id, 'occurred_at' => $today->copy()->subDays(11)]);
+            }
         }
-        $created['0117']->locations()->create(['type' => LocationType::Container, 'container_id' => $containers['09']->id]);
+        if ($containers['09']->is_demo) {
+            // Belegung ohne Charge: Büro muss zuordnen
+            $containers['09']->occupancies()->create(['charge_id' => null, 'location' => 'Bauhof Ortenburg', 'started_at' => $today->copy()->subDays(1)]);
+            $containers['09']->forceFill(['status' => ContainerStatus::Occupied, 'location' => 'Bauhof Ortenburg'])->save();
+            $containers['09']->events()->create(['type' => 'occupied', 'text' => 'belegt – Charge unbekannt (Demo)', 'occurred_at' => $today->copy()->subDays(1)]);
+        }
         $c141->locations()->create(['type' => LocationType::Site, 'description' => 'Kirchfeld']);
 
         // ---------- Sammelhaufwerke (Entwurf 5_Sammelhaufwerke.html), Nummern DEMO-NN ----------
