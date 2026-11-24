@@ -7,7 +7,6 @@
 @section('inhalt')
     <div class="seitenkopf">
         <div>
-            <nav class="pfad" aria-label="Pfad"><a href="{{ route('verwaltung') }}">Verwaltung</a><span>›</span><span>Container</span></nav>
             <h1>Container</h1>
             <p class="untertitel">Status, Belegung und Standort. Belegen und Freigeben machen die Fahrer am Handy.</p>
         </div>

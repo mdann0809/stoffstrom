@@ -23,7 +23,8 @@
                         <a href="{{ route('baustellen.index') }}" @class(['aktiv' => request()->routeIs('baustellen.*')])>Baustellen</a>
                         <a href="{{ route('entsorgungsstellen.index') }}" @class(['aktiv' => request()->routeIs('entsorgungsstellen.*', 'betreiber.*')])>Entsorgungsstellen</a>
                         <a href="{{ route('sammelhaufwerke.index') }}" @class(['aktiv' => request()->routeIs('sammelhaufwerke.*')])>Sammelhaufwerke</a>
-                        <a href="{{ route('verwaltung') }}" @class(['aktiv' => request()->routeIs('verwaltung', 'einstufungen.*', 'avv.*', 'benutzer.*', 'container.*')])>Verwaltung</a>
+                        <a href="{{ route('container.index') }}" @class(['aktiv' => request()->routeIs('container.*', 'fahrer', 'fahrer.*')])>Container</a>
+                        <a href="{{ route('verwaltung') }}" @class(['aktiv' => request()->routeIs('verwaltung', 'einstufungen.*', 'avv.*', 'benutzer.*', 'papierkorb')])>Verwaltung</a>
                     @endcan
                     @if (auth()->user()->isDriver())
                         <a href="{{ route('fahrer') }}" @class(['aktiv' => request()->routeIs('fahrer', 'fahrer.*')])>Container</a>

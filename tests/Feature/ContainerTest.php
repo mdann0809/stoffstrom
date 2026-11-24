@@ -250,6 +250,8 @@ class ContainerTest extends TestCase
         $this->actingAs($reader)->get('/fahrer')->assertForbidden();
         $this->actingAs($reader)->post("/fahrer/container/{$container->id}/belegen", ['charge' => $charge->id])->assertForbidden();
         $this->actingAs($reader)->get('/container')->assertOk();
+        // Eigener Menüpunkt "Container" im Hauptmenü (Mike, 24.11.2026)
+        $this->actingAs($reader)->get('/')->assertSee('<a href="'.route('container.index').'"', false);
 
         // Fahrer: kein Büro, keine Charge-Seite, keine Zuordnung, keine Glocke
         $this->actingAs($this->driver)->get("/chargen/{$charge->id}")->assertForbidden();

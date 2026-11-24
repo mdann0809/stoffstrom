@@ -119,7 +119,7 @@ Menü **Sammelhaufwerke**: Haufwerke in Grube Linden, Nummer `JJJJ-NN` automatis
 - **Fahrer** sehen nach der Anmeldung nur die Containerliste (fürs Handy gemacht): Filter Alle/Belegt/Frei/Beim Kunden, Suche.
 - Am Container: **Neue Belegung** (Foto, Charge von „Beauftragt“ bis „Läuft“ oder „Charge unbekannt“, Standort), **Entleert – Container freigeben**, „Leer beim Kunden abgestellt“, „Leer zurückgeholt“, Standort mit GPS (nur über HTTPS), Notiz, Fotos, Verlauf.
 - Regeln: erste Belegung → Charge „Läuft“ (bei Freigegeben/Angekündigt); letzter Container frei → Charge „Entsorgt“ + Benachrichtigung. Lagerort „Container“ an der Charge und „Belegt“ beim Fahrer werden abgeglichen.
-- **Büro:** Verwaltung → Container zeigt alle Container mit Belegung; oben stehen Belegungen „Charge unbekannt“ zum Zuordnen. Vollzugriff-Nutzer können die Fahrer-Ansicht auch selbst öffnen.
+- **Büro:** Menüpunkt **Container** zeigt alle Container mit Belegung; oben stehen Belegungen „Charge unbekannt“ zum Zuordnen. Vollzugriff-Nutzer können die Fahrer-Ansicht auch selbst öffnen.
 - **Glocke** oben rechts (Vollzugriff): Charge automatisch entsorgt, Container ohne Charge, fällige Wiedervorlagen. Wiedervorlagen werden ohne Zeitplan-Dienst beim Seitenaufruf geprüft (höchstens stündlich). E-Mail kann später in `app/Notifications/OfficeNotice.php` ergänzt werden.
 
 ## Steckbrief, Papierkorb, Änderungsprotokoll

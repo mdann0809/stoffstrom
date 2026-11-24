@@ -77,7 +77,7 @@ Abnahme laut Arbeitsanweisung Kap. 9: „Haufwerk 2026-xx komplett durchspielen�
 | Containerstatus Frei · Beim Kunden · Belegt, Übersicht mit Filter und Suche | ✅ 🖥 (Handy-Größe) |
 | Detail: Belegung mit Fotos, Standort (+ GPS), Notiz, Verlauf mit Fahrername | ✅ 🖥 |
 | Neue Belegung: Foto, Charge (Beauftragt bis Läuft) oder „Charge unbekannt“ mit Foto-Hinweis, Standort | ✅ 🖥 |
-| „Charge unbekannt“ → Hinweis ans Büro, Zuordnen unter Verwaltung → Container, Hinweis auf der Startseite | ✅ |
+| „Charge unbekannt“ → Hinweis ans Büro, Zuordnen im Menüpunkt Container, Hinweis auf der Startseite | ✅ |
 | „Entleert – freigeben“ → letzter Container → Charge „Entsorgt“ + Benachrichtigung (auch mit Warnung) | ✅ 🖥 |
 | Erste Belegung → „Läuft“ (bei Freigegeben/Angekündigt) | ✅ |
 | Lagerort „Container“ im Büro = Belegt beim Fahrer | ✅ |
