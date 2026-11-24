@@ -8,8 +8,8 @@
     {{-- PWA: auf dem Handy "Zum Startbildschirm hinzufügen" --}}
     <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
     <meta name="theme-color" content="#00496d">
-    <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('images/icon-192.png') }}">
-    <link rel="apple-touch-icon" href="{{ asset('images/apple-touch-icon.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/apple-touch-icon.png') }}?v=2">
+    <link rel="icon" type="image/png" href="{{ asset('images/favicon-64.png') }}?v=2">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Stoffstrom">
     <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ filemtime(public_path('css/app.css')) }}">
@@ -24,7 +24,15 @@
             <div class="kopf-appname">Stoffstrom</div>
 
             @auth
-                <nav class="menue" aria-label="Hauptmenü">
+                @can('buero')
+                    {{-- Am Handy/iPad: Menü auf- und zuklappen (geht ohne JavaScript) --}}
+                    <input type="checkbox" id="menue-schalter" class="menue-schalter sr-only" aria-controls="hauptmenue">
+                    <label for="menue-schalter" class="menue-knopf knopf knopf-klein">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+                        <span class="auf">Menü</span><span class="zu">Schließen</span>
+                    </label>
+                @endcan
+                <nav class="menue" id="hauptmenue" aria-label="Hauptmenü">
                     @can('buero')
                         <a href="{{ route('start') }}" @class(['aktiv' => request()->routeIs('start', 'chargen.*')])>Chargen</a>
                         <a href="{{ route('kunden.index') }}" @class(['aktiv' => request()->routeIs('kunden.*', 'ansprechpartner.*')])>Kunden</a>

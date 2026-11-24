@@ -129,6 +129,20 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
+    // 8. Tabellen: Beschriftung je Zelle aus der Kopfzeile, damit sie am Handy als Karten lesbar sind
+    document.querySelectorAll('table.tabelle:not(.tabelle-chargen)').forEach(function (table) {
+        var heads = Array.prototype.map.call(table.querySelectorAll('thead th'), function (th) {
+            return th.querySelector('.sr-only') ? '' : th.textContent.trim();
+        });
+        if (!heads.length) return;
+        table.classList.add('tabelle-karten');
+        table.querySelectorAll('tbody tr').forEach(function (tr) {
+            Array.prototype.forEach.call(tr.children, function (td, i) {
+                if (!td.hasAttribute('data-label')) td.setAttribute('data-label', heads[i] || '');
+            });
+        });
+    });
+
     // 7. PWA: Service-Worker anmelden (geht nur über HTTPS oder localhost)
     if ('serviceWorker' in navigator && window.isSecureContext) {
         navigator.serviceWorker.register('/sw.js').catch(function () {});
