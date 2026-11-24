@@ -84,10 +84,16 @@ document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('[data-show-when]').forEach(function (box) {
         var parts = box.dataset.showWhen.split('=');
         var form = box.closest('form');
-        var field = form ? form.querySelector('[name="' + parts[0] + '"]') : null;
-        if (!field) return;
-        var update = function () { box.hidden = field.value !== parts[1]; };
-        field.addEventListener('change', update);
+        var fields = form ? form.querySelectorAll('[name="' + parts[0] + '"]') : [];
+        if (!fields.length) return;
+        // Auswahlliste oder Auswahlknöpfe (radio): der aktuell gewählte Wert zählt
+        var current = function () {
+            if (fields[0].type !== 'radio') return fields[0].value;
+            var checked = form.querySelector('[name="' + parts[0] + '"]:checked');
+            return checked ? checked.value : '';
+        };
+        var update = function () { box.hidden = current() !== parts[1]; };
+        fields.forEach(function (field) { field.addEventListener('change', update); });
         update();
     });
 });

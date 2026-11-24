@@ -25,7 +25,13 @@
             DocumentCategory::Ve => $target?->requires_ve ? 'Pflicht für '.$target->name : null,
             default => null,
         };
-        $needed[] = [$cat, $required, $required ? null : $charge->documentSkipReason($cat)];
+        $skip = $charge->documentSkipReason($cat);
+        // Analytik über ein Sammelhaufwerk (Kap. 5.2): keine eigene Analytik nötig
+        if ($cat === DocumentCategory::Analysis && $charge->isAssignedToCollectionHeap()) {
+            $required = null;
+            $skip = 'kommt über '.collect($charge->heaps())->map->label()->join(', ');
+        }
+        $needed[] = [$cat, $required, $required ? null : $skip];
     }
 @endphp
 
@@ -215,7 +221,17 @@
                         <ul class="unterpunkte" style="margin-bottom:12px">
                             @foreach ($charge->locations as $location)
                                 <li>
-                                    <span>{{ $location->label() }}</span>
+                                    @if ($location->type === LocationType::Heap && $location->heap)
+                                        <span>
+                                            <a href="{{ route('sammelhaufwerke.show', $location->heap) }}">{{ $location->label() }}</a>
+                                            <x-status :status="$location->heap->status" />
+                                            @if ($location->heap->resultClassification)
+                                                <span class="klein-grau">· Ergebnis {{ $location->heap->resultClassification->name }}</span>
+                                            @endif
+                                        </span>
+                                    @else
+                                        <span>{{ $location->label() }}</span>
+                                    @endif
                                     @can('verwalten')
                                         <form method="POST" action="{{ route('chargen.lagerorte.destroy', [$charge, $location]) }}">
                                             @csrf
@@ -229,7 +245,7 @@
                     @endif
 
                     @can('verwalten')
-                        <details class="aufklapp" @if ($errors->has('type') || $errors->has('container_id')) open @endif>
+                        <details class="aufklapp" @if ($errors->has('type') || $errors->has('container_id') || $errors->has('collection_heap_id')) open @endif>
                             <summary class="knopf knopf-klein">+ Lagerort hinzufügen</summary>
                             <form method="POST" action="{{ route('chargen.lagerorte.store', $charge) }}" class="formular aufklapp-inhalt">
                                 @csrf
@@ -253,6 +269,18 @@
                                         <span class="hilfe">Noch keine Container angelegt: <a href="{{ route('container.create') }}">Container anlegen</a></span>
                                     @endif
                                     @error('container_id') <span class="fehler">{{ $message }}</span> @enderror
+                                </div>
+                                <div class="feld" data-show-when="type=heap">
+                                    <label for="collection_heap_id">Sammelhaufwerk</label>
+                                    <select id="collection_heap_id" name="collection_heap_id">
+                                        <option value="">– bitte wählen –</option>
+                                        @foreach ($openHeaps as $heap)
+                                            <option value="{{ $heap->id }}" @selected((string) old('collection_heap_id') === (string) $heap->id)>{{ $heap->number }} · {{ $heap->kind->label() }} · {{ $heap->status->label() }}</option>
+                                        @endforeach
+                                    </select>
+                                    <span class="hilfe">Ist die Charge einem Sammelhaufwerk zugeordnet, braucht sie keine eigene Analytik (Grube Linden).
+                                        @can('verwalten') <a href="{{ route('sammelhaufwerke.create') }}">Neues Sammelhaufwerk anlegen</a> @endcan</span>
+                                    @error('collection_heap_id') <span class="fehler">{{ $message }}</span> @enderror
                                 </div>
                                 <x-feld name="description" id="loc_description" label="Beschreibung (optional)" hilfe="z. B. „Kirchfeld, Ostseite“ oder „Halle 2“" />
                                 <div><button type="submit" class="knopf knopf-primaer">Hinzufügen</button></div>

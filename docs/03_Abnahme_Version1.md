@@ -26,7 +26,7 @@ Legende: ✅ automatisch geprüft (Test läuft bei `php artisan test`) · 🖥 v
 | Regel | Stand |
 |---|---|
 | Freigabe ohne VE/Analytik wird blockiert | ✅ |
-| Ausnahme Sammelhaufwerk greift | ⏳ Stufe 2 (Sammelhaufwerke gibt es noch nicht; Stelle im Code vorbereitet: `Charge::isAssignedToCollectionHeap()`) |
+| Ausnahme Sammelhaufwerk greift | ✅ (Stufe 2, `CollectionHeapTest`) |
 | Warnung bei Einstufung über dem Ziel | ✅ |
 | Gefährlicher AVV setzt Pflichtfelder | ✅ |
 | Letzter freigegebener Container setzt die Charge auf „Entsorgt“ + Benachrichtigung | ⏳ Stufe 3 (Container/Fahrer) |
@@ -34,7 +34,7 @@ Legende: ✅ automatisch geprüft (Test läuft bei `php artisan test`) · 🖥 v
 | Nur Tonnen bei Grube Linden | ✅ |
 | Zusätzlich: Ausführung (Regie/Leistung/Festpreis) Pflicht vor Freigabe | ✅ |
 
-Gesamt: **111 automatische Tests**, alle grün (`php artisan test`, Stand 24.11.2026).
+Gesamt: **124 automatische Tests**, alle grün (`php artisan test`, Stand 24.11.2026).
 
 ## Änderungen gegenüber dem ursprünglichen Auftrag (von Mike entschieden)
 
@@ -54,6 +54,22 @@ Gesamt: **111 automatische Tests**, alle grün (`php artisan test`, Stand 24.11.
 - **Humuslager Kieswerk** als eigenes Ziel ohne VE (Humus zum Wiederverkauf).
 - **Überdeckungsmaterial** nur Z0 oder Z1.1.
 
+## Stufe 2: Sammelhaufwerke (Stand 24.11.2026)
+
+Abnahme laut Arbeitsanweisung Kap. 9: „Haufwerk 2026-xx komplett durchspielen“.
+
+| Punkt | Stand |
+|---|---|
+| Nummer JJJJ-NN automatisch, fortlaufend pro Jahr | ✅ |
+| Zwei Arten: Kleinanlieferungen (Füllstand bis ca. 1.000 t) / Einzelcharge einer Baustelle | ✅ 🖥 |
+| Ablauf In Befüllung → Zur Beprobung → Beprobung erfolgt → Freigegeben zur Verfüllung / Annahme verweigert | ✅ 🖥 |
+| „Analytik hochladen & freigeben“ verlangt Prüfbericht + Ergebnis (Einstufung) | ✅ |
+| Charge mit Lagerort Sammelhaufwerk braucht keine eigene Analytik, sofort freigebbar | ✅ 🖥 |
+| Folge-Charge Fremdentsorgung (Art b: Kunde/Baustelle/Material übernommen; Art a: Kunde intern), Ziel offen, Status „Anfrage Entsorger“ | ✅ |
+| Nur lesen sieht alles, ändert nichts; Fahrer haben keinen Zugriff | ✅ |
+| Papierkorb, Änderungsprotokoll, Backup | ✅ |
+| Ein echtes Haufwerk komplett durchspielen | 👤 Mike |
+
 ## Noch offen
 
 1. **Adressen der Gruben** Rauscheröd, Schwiewag, Linden (Mike trägt sie unter Entsorgungsstellen ein).
@@ -62,4 +78,4 @@ Gesamt: **111 automatische Tests**, alle grün (`php artisan test`, Stand 24.11.
 4. **Weitere Büro-Nutzer** und die Konten für Andreas und Kurt Weindl legt Mike in der App an.
 5. **Teilen per WhatsApp am Handy** testen, sobald die App vom Handy erreichbar ist.
 6. Punkt 12 der Checkliste: eine Woche Parallelbetrieb mit OneNote.
-7. Danach: Stufe 2 (Sammelhaufwerke), Stufe 3 (Container + Fahrer, Benachrichtigungen), Stufe 4 (Livegang bei all-inkl, KAS-Checkliste, Archiv-Export, Sicherheits-Check, `APP_DEBUG=false`).
+7. Danach: Stufe 3 (Container + Fahrer, Benachrichtigungen), Stufe 4 (Livegang bei all-inkl, KAS-Checkliste, Archiv-Export, Sicherheits-Check, `APP_DEBUG=false`).

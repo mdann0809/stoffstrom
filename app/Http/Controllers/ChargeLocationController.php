@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\LocationType;
 use App\Models\Charge;
 use App\Models\ChargeLocation;
-use App\Models\Container;
+use App\Models\CollectionHeap;
 use App\Services\ChargeRules;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -22,6 +22,7 @@ class ChargeLocationController extends Controller
         $data = $request->validate([
             'type' => ['required', Rule::enum(LocationType::class)],
             'container_id' => ['nullable', 'exists:containers,id'],
+            'collection_heap_id' => ['nullable', Rule::exists('collection_heaps', 'id')->whereNull('deleted_at')],
             'description' => ['nullable', 'string', 'max:255'],
         ]);
 
@@ -29,15 +30,30 @@ class ChargeLocationController extends Controller
         if ($type === LocationType::Container && empty($data['container_id'])) {
             throw ValidationException::withMessages(['container_id' => 'Bitte einen Container auswählen.']);
         }
+        if ($type === LocationType::Heap) {
+            $heap = CollectionHeap::find($data['collection_heap_id'] ?? null);
+            if (! $heap) {
+                throw ValidationException::withMessages(['collection_heap_id' => 'Bitte ein Sammelhaufwerk auswählen.']);
+            }
+            if ($heap->status->isFinal()) {
+                throw ValidationException::withMessages(['collection_heap_id' => "Sammelhaufwerk {$heap->number} ist schon abgeschlossen ({$heap->status->label()})."]);
+            }
+        }
         if ($type !== LocationType::Container) {
             $data['container_id'] = null;
+        }
+        if ($type !== LocationType::Heap) {
+            $data['collection_heap_id'] = null;
         }
         if ($type === LocationType::Container && $charge->locations()->where('container_id', $data['container_id'])->exists()) {
             return back()->with('status', 'Dieser Container ist schon als Lagerort eingetragen.');
         }
+        if ($type === LocationType::Heap && $charge->locations()->where('collection_heap_id', $data['collection_heap_id'])->exists()) {
+            return back()->with('status', 'Dieses Sammelhaufwerk ist schon als Lagerort eingetragen.');
+        }
 
         $location = $charge->locations()->create($data);
-        $location->load('container');
+        $location->load('container', 'heap');
         $charge->logEvent('location', null, 'Lagerort hinzugefügt: '.$location->label());
 
         // Warnung, wenn der Container an einer anderen offenen Charge hängt (blockiert nicht)

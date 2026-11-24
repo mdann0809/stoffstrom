@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\AuditLog;
 use App\Models\Charge;
+use App\Models\ChargeLocation;
+use App\Models\CollectionHeap;
 use App\Models\ConstructionSite;
 use App\Models\Customer;
 use App\Models\Document;
@@ -23,6 +25,7 @@ class TrashController extends Controller
             'charges' => Charge::onlyTrashed()->with(['constructionSite' => fn ($q) => $q->withTrashed()])->orderByDesc('deleted_at')->get(),
             'sites' => ConstructionSite::onlyTrashed()->with(['customer' => fn ($q) => $q->withTrashed()])->orderByDesc('deleted_at')->get(),
             'customers' => Customer::onlyTrashed()->orderByDesc('deleted_at')->get(),
+            'heaps' => CollectionHeap::onlyTrashed()->orderByDesc('deleted_at')->get(),
         ]);
     }
 
@@ -96,6 +99,8 @@ class TrashController extends Controller
 
         if ($model instanceof Charge) {
             self::forceDeleteCharge($model);
+        } elseif ($model instanceof CollectionHeap) {
+            self::forceDeleteHeap($model);
         } else {
             AuditLog::where('auditable_type', $model::class)->where('auditable_id', $model->id)->delete();
             if ($model instanceof Customer) {
@@ -117,7 +122,24 @@ class TrashController extends Controller
         }
         Storage::disk('local')->deleteDirectory('dokumente/'.$charge->id);
         AuditLog::where('auditable_type', Charge::class)->where('auditable_id', $charge->id)->delete();
+        // Verweise von Sammelhaufwerken lösen (Haufwerk bleibt bestehen)
+        CollectionHeap::withTrashed()->where('charge_id', $charge->id)->update(['charge_id' => null]);
+        CollectionHeap::withTrashed()->where('follow_up_charge_id', $charge->id)->update(['follow_up_charge_id' => null]);
         $charge->forceDelete(); // Lagerorte, Dokumente und Verlauf werden von der Datenbank mitgelöscht
+    }
+
+    /** Sammelhaufwerk samt Prüfberichten und Protokoll endgültig entfernen */
+    public static function forceDeleteHeap(CollectionHeap $heap): void
+    {
+        foreach ($heap->documents()->withTrashed()->get() as $document) {
+            if ($document->path) {
+                Storage::disk('local')->delete($document->path);
+            }
+        }
+        Storage::disk('local')->deleteDirectory('dokumente/haufwerke/'.$heap->id);
+        AuditLog::where('auditable_type', CollectionHeap::class)->where('auditable_id', $heap->id)->delete();
+        ChargeLocation::where('collection_heap_id', $heap->id)->delete();
+        $heap->forceDelete();
     }
 
     private function find(string $type, int $id)
@@ -126,6 +148,7 @@ class TrashController extends Controller
             'charge' => Charge::class,
             'baustelle' => ConstructionSite::class,
             'kunde' => Customer::class,
+            'sammelhaufwerk' => CollectionHeap::class,
             default => abort(404),
         };
 

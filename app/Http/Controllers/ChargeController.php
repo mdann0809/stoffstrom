@@ -4,9 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Enums\ChargeStatus;
 use App\Enums\ExecutionType;
+use App\Enums\HeapStatus;
 use App\Models\Charge;
 use App\Models\ChargeEvent;
 use App\Models\Classification;
+use App\Models\CollectionHeap;
 use App\Models\ConstructionSite;
 use App\Models\Contact;
 use App\Models\Container;
@@ -37,7 +39,7 @@ class ChargeController extends Controller
         }
 
         $query = Charge::query()
-            ->with(['constructionSite.customer', 'wasteCode', 'classification', 'disposalSite.maxClassification', 'documents:id,charge_id,category', 'locations.container'])
+            ->with(['constructionSite.customer', 'wasteCode', 'classification', 'disposalSite.maxClassification', 'documents:id,charge_id,category', 'locations.container', 'locations.heap'])
             ->search($request->query('q'));
 
         // Kacheln filtern nach den berechneten Chargen, sonst nach Status
@@ -81,7 +83,7 @@ class ChargeController extends Controller
     {
         $charge->load([
             'constructionSite.customer', 'contact', 'wasteCode', 'classification',
-            'disposalSite.operator', 'disposalSite.maxClassification', 'locations.container',
+            'disposalSite.operator', 'disposalSite.maxClassification', 'locations.container', 'locations.heap',
             'documents', 'events.user',
         ]);
 
@@ -92,6 +94,7 @@ class ChargeController extends Controller
             'classificationTooHigh' => ChargeRules::classificationTooHigh($charge),
             'containerConflicts' => ChargeRules::containerConflicts($charge),
             'containers' => Container::where('is_active', true)->ordered()->get(),
+            'openHeaps' => CollectionHeap::whereIn('status', [HeapStatus::Filling->value, HeapStatus::ToSample->value, HeapStatus::Sampled->value])->orderBy('number')->get(),
         ]);
     }
 

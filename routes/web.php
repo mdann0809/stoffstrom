@@ -6,6 +6,7 @@ use App\Http\Controllers\ChargeController;
 use App\Http\Controllers\ChargeEventController;
 use App\Http\Controllers\ChargeLocationController;
 use App\Http\Controllers\ClassificationController;
+use App\Http\Controllers\CollectionHeapController;
 use App\Http\Controllers\ConstructionSiteController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\ContainerController;
@@ -50,6 +51,7 @@ Route::middleware('auth')->group(function () {
         'einstufungen' => 'classification',
         'chargen' => 'charge',
         'container' => 'container',
+        'sammelhaufwerke' => 'heap',
     ];
 
     // ÄNDERN: nur Vollzugriff (muss vor den Ansicht-Routen stehen, wegen ".../create")
@@ -86,6 +88,16 @@ Route::middleware('auth')->group(function () {
         Route::delete('/dokumente/{document}', [DocumentController::class, 'destroy'])->name('dokumente.destroy');
         Route::post('/chargen/{charge}/verlauf', [ChargeEventController::class, 'store'])->name('verlauf.store');
 
+        // Sammelhaufwerke Grube Linden (Stufe 2)
+        Route::resource('sammelhaufwerke', CollectionHeapController::class)->only(['create', 'store', 'edit', 'update'])->parameters($parameters);
+        Route::post('/sammelhaufwerke/{heap}/status', [CollectionHeapController::class, 'updateStatus'])->name('sammelhaufwerke.status');
+        Route::post('/sammelhaufwerke/{heap}/freigeben', [CollectionHeapController::class, 'release'])->name('sammelhaufwerke.freigeben');
+        Route::post('/sammelhaufwerke/{heap}/ablehnen', [CollectionHeapController::class, 'reject'])->name('sammelhaufwerke.ablehnen');
+        Route::post('/sammelhaufwerke/{heap}/folge-charge', [CollectionHeapController::class, 'followUpCharge'])->name('sammelhaufwerke.folgecharge');
+        Route::post('/sammelhaufwerke/{heap}/dokumente', [CollectionHeapController::class, 'storeDocument'])->name('sammelhaufwerke.dokumente.store');
+        Route::delete('/haufwerk-dokumente/{document}', [CollectionHeapController::class, 'destroyDocument'])->name('sammelhaufwerke.dokumente.destroy');
+        Route::delete('/sammelhaufwerke/{heap}', [CollectionHeapController::class, 'destroy'])->name('sammelhaufwerke.destroy');
+
         // Ansprechpartner eines Kunden
         Route::post('/kunden/{customer}/ansprechpartner', [ContactController::class, 'store'])->name('ansprechpartner.store');
         Route::get('/ansprechpartner/{contact}/edit', [ContactController::class, 'edit'])->name('ansprechpartner.edit');
@@ -105,6 +117,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/chargen/{charge}/steckbrief', [ChargeController::class, 'factSheet'])->name('chargen.steckbrief');
         Route::get('/protokoll/{type}/{id}', [AuditLogController::class, 'show'])->whereNumber('id')->name('protokoll');
         Route::resource('container', ContainerController::class)->only(['index'])->parameters($parameters);
+        Route::resource('sammelhaufwerke', CollectionHeapController::class)->only(['index', 'show'])->parameters($parameters);
+        Route::get('/haufwerk-dokumente/{document}', [CollectionHeapController::class, 'showDocument'])->name('sammelhaufwerke.dokumente.show');
         Route::get('/avv', [WasteCodeController::class, 'index'])->name('avv.index');
         Route::view('/verwaltung', 'verwaltung.index')->name('verwaltung');
     });

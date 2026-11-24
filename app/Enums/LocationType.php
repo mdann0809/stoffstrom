@@ -3,14 +3,15 @@
 namespace App\Enums;
 
 /**
- * Art eines Lagerorts (Kap. 5.5). In Version 1 ohne Sammelhaufwerk (kommt in Stufe 2).
+ * Art eines Lagerorts (Kap. 5.5). "Sammelhaufwerk" seit Stufe 2:
+ * Eine Charge mit Lagerort Sammelhaufwerk braucht keine eigene Analytik (Kap. 5.2).
  */
 enum LocationType: string
 {
     case Site = 'site';
     case Area = 'area';
     case Container = 'container';
-    // case Heap = 'heap';  // Sammelhaufwerk, Stufe 2
+    case Heap = 'heap';
 
     public function label(): string
     {
@@ -18,6 +19,7 @@ enum LocationType: string
             self::Site => 'Baustelle extern',
             self::Area => 'Fläche / Sonstiges',
             self::Container => 'Container',
+            self::Heap => 'Sammelhaufwerk (Grube Linden)',
         };
     }
 

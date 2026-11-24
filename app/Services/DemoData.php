@@ -4,12 +4,15 @@ namespace App\Services;
 
 use App\Enums\ChargeStatus;
 use App\Enums\DocumentCategory;
+use App\Enums\HeapKind;
+use App\Enums\HeapStatus;
 use App\Enums\LocationType;
 use App\Http\Controllers\TrashController;
 use App\Models\AuditLog;
 use App\Models\Charge;
 use App\Models\ChargeLocation;
 use App\Models\Classification;
+use App\Models\CollectionHeap;
 use App\Models\ConstructionSite;
 use App\Models\Container;
 use App\Models\Customer;
@@ -103,7 +106,7 @@ class DemoData
 
         // ---------- Chargen ----------
         $charges = [
-            ['0144', $rottal, 'Bodenaushub, unbeprobt', '17 05 04', 380, 't', false, $grube('Grube Linden'), null, ChargeStatus::Running, $weekDate(-1), [DocumentCategory::Ve, DocumentCategory::Analysis]],
+            ['0144', $rottal, 'Bodenaushub, unbeprobt', '17 05 04', 380, 't', false, $grube('Grube Linden'), null, ChargeStatus::Running, $weekDate(-1), [DocumentCategory::Ve]],
             ['0142', $kirchfeld, 'Humus / Überdeckmaterial', '17 05 04', 1000, 'm3', true, $grube('Grube Rauscheröd'), 'Z0', ChargeStatus::Announced, $weekDate(1), [DocumentCategory::Ve]],
             ['0141', $kirchfeld, 'Bodenaushub Z1.1', '17 05 04', 900, 't', true, $grube('Grube Linden'), 'Z1.1', ChargeStatus::Ordered, null, [DocumentCategory::Analysis, DocumentCategory::Characterization, DocumentCategory::Order, DocumentCategory::Offer]],
             ['0139', $kanal, 'Boden, belastet (PAK)', '17 05 03', 45, 't', true, $deponie->id, null, ChargeStatus::Released, $weekDate(2), []],
@@ -168,6 +171,27 @@ class DemoData
         $created['0117']->locations()->create(['type' => LocationType::Container, 'container_id' => $containers['09']->id]);
         $c141->locations()->create(['type' => LocationType::Site, 'description' => 'Kirchfeld']);
 
+        // ---------- Sammelhaufwerke (Entwurf 5_Sammelhaufwerke.html), Nummern DEMO-NN ----------
+        self::demo(new CollectionHeap, [
+            'number' => 'DEMO-04', 'kind' => HeapKind::SmallDeliveries, 'status' => HeapStatus::Filling,
+            'area' => 'Fläche Nord', 'quantity' => 640, 'quantity_as_of' => $today->copy()->subDays(5), 'started_on' => $today->copy()->subDays(83),
+        ]);
+        $h03 = self::demo(new CollectionHeap, [
+            'number' => 'DEMO-03', 'kind' => HeapKind::SingleCharge, 'status' => HeapStatus::Sampled,
+            'area' => 'Fläche Süd', 'quantity' => 380, 'started_on' => $today->copy()->subDays(20), 'closed_on' => $today->copy()->subDays(8),
+            'sampling_by' => 'Labor Muster (erfunden)', 'sampling_date' => $today->copy()->subDays(6), 'charge_id' => $created['0144']->id,
+        ]);
+        $created['0144']->locations()->create(['type' => LocationType::Heap, 'collection_heap_id' => $h03->id]);
+        $h02 = self::demo(new CollectionHeap, [
+            'number' => 'DEMO-02', 'kind' => HeapKind::SmallDeliveries, 'status' => HeapStatus::Released,
+            'area' => 'Fläche West', 'quantity' => 960, 'started_on' => $today->copy()->subDays(160), 'closed_on' => $today->copy()->subDays(41),
+            'sampling_by' => 'Labor Muster (erfunden)', 'sampling_date' => $today->copy()->subDays(38),
+            'result_classification_id' => $einstufung('Z1.1'), 'result_notes' => 'Z1.1 eingehalten (Demo).',
+        ]);
+        $path = 'dokumente/haufwerke/'.$h02->id.'/'.Str::uuid().'.pdf';
+        Storage::disk('local')->put($path, self::pdf('Demodokument: Pruefbericht Sammelhaufwerk DEMO-02'));
+        $h02->documents()->create(['original_name' => 'Demo_Pruefbericht.pdf', 'path' => $path, 'mime_type' => 'application/pdf', 'size' => Storage::disk('local')->size($path)]);
+
         return count($created);
     }
 
@@ -178,6 +202,10 @@ class DemoData
 
         try {
             return DB::transaction(function () {
+                foreach (CollectionHeap::withTrashed()->where('is_demo', true)->get() as $heap) {
+                    TrashController::forceDeleteHeap($heap);
+                }
+
                 $charges = Charge::withTrashed()->where('is_demo', true)->get();
                 foreach ($charges as $charge) {
                     TrashController::forceDeleteCharge($charge);

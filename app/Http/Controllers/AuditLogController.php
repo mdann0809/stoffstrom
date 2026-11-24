@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Charge;
+use App\Models\CollectionHeap;
 use App\Models\ConstructionSite;
 use App\Models\Container;
 use App\Models\Customer;
@@ -23,6 +24,7 @@ class AuditLogController extends Controller
         'baustelle' => [ConstructionSite::class, 'Baustelle', 'name', 'baustellen.show'],
         'entsorgungsstelle' => [DisposalSite::class, 'Entsorgungsstelle', 'name', 'entsorgungsstellen.index'],
         'betreiber' => [Operator::class, 'Betreiber', 'name', 'betreiber.index'],
+        'sammelhaufwerk' => [CollectionHeap::class, 'Sammelhaufwerk', 'number', 'sammelhaufwerke.show'],
     ];
 
     public function show(string $type, int $id): View

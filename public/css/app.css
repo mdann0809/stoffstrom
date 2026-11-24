@@ -362,6 +362,31 @@ details.aufklapp > summary::-webkit-details-marker { display: none; }
 /* Statusleiste: entfallene Schritte (Z0 grüne Wiese) */
 .statusleiste li.entfaellt { background: transparent; border: 1px dashed var(--rand-feld); text-decoration: line-through; }
 
+/* Sammelhaufwerke (Stufe 2) */
+.info-leiste { display: flex; gap: 14px; align-items: flex-start; padding: 14px 18px; border-radius: 12px; background: var(--hellblau); color: var(--dunkelblau); font-size: 14px; line-height: 1.5; }
+.info-leiste svg { flex-shrink: 0; margin-top: 1px; }
+.haufwerk-kacheln { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+.haufwerk-karte { display: flex; flex-direction: column; gap: 10px; color: var(--text); text-decoration: none; }
+.haufwerk-karte:hover { border-color: var(--blau); color: var(--text); }
+.haufwerk-kopf { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.haufwerk-nummer { font-size: 22px; font-weight: 700; color: var(--dunkelblau); }
+.klein-mittel { font-size: 14px; color: var(--text-mittel); }
+.haufwerk-menge { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }
+.fuellstand { height: 10px; border-radius: 999px; background: #e8edf1; margin-top: 6px; overflow: hidden; }
+.fuellstand > div { height: 100%; background: var(--blau); }
+.haufwerk-ergebnis { font-size: 13px; font-weight: 600; color: #0b5e4a; }
+.haufwerk-ergebnis.warn { color: var(--fehler-text); }
+.statusleiste li.abgelehnt { background: var(--fehler-text); color: #fff; font-weight: 600; }
+.ablauf-wahl { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+.ablauf-feld { border: 1px solid var(--rand); border-radius: 10px; padding: 16px 18px; gap: 12px; line-height: 1.5; font-size: 14px; }
+.ablauf-schlecht { border-color: var(--fehler-rand); background: #fffafa; }
+.ablauf-titel { font-weight: 700; color: #0b5e4a; }
+.ablauf-schlecht .ablauf-titel { color: var(--fehler-text); }
+.knopf-ok { background: #0b6b53; border-color: #0b6b53; color: #fff; }
+.knopf-ok:hover { background: #084f3d; border-color: #084f3d; color: #fff; }
+.knopf-gefahr-voll { background: var(--fehler-text); border-color: var(--fehler-text); color: #fff; }
+.knopf-gefahr-voll:hover { background: #6b1515; border-color: #6b1515; color: #fff; }
+
 /* Verlauf: WhatsApp-Screenshots */
 .verlauf .art-whatsapp { color: #0b6b35; }
 .wa-bilder { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }

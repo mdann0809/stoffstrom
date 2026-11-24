@@ -197,6 +197,11 @@ Betreiber dieser Gruben: Sand- und Kieswerk Rauscheröd Ulrich Alex GmbH. Fremde
 - **Einzelne Kleinanlieferungen werden in dieser App NICHT erfasst.** Sie laufen über die WaWi, die VE wird an der Waage verlangt. Keine VE-Prüfung am Sammelhaufwerk.
 - **Status:** `In Befüllung → Zur Beprobung → Beprobung erfolgt → Freigegeben zur Verfüllung` **oder** `Annahme verweigert`. Den Abschluss („Zur Beprobung“) setzt Mike von Hand.
 - **Annahme verweigert:** Der Kunde muss das Material abholen und anderweitig entsorgen. Button **„Folge-Charge Fremdentsorgung anlegen“**: neue Charge mit übernommenem Kunden, Baustelle und Material, Ziel offen, Status „Anfrage Entsorger“. So kann das Kieswerk Verladung, Transport und Entsorgung anbieten.
+- **Entscheidungen von Mike (24.11.2026):**
+  - Zuordnung einer Charge zu einem Sammelhaufwerk über den **Lagerort „Sammelhaufwerk“** – bei **beiden Arten** möglich. Bei Art b wird die verknüpfte Charge automatisch zugeordnet.
+  - Die Zuordnung reicht: Die Charge darf **sofort freigegeben** werden, die Analytik des Haufwerks kommt später. Ein Haufwerk mit „Annahme verweigert“ zählt nicht mehr als Ausnahme. Die VE bleibt Pflicht.
+  - **Ergebnis** der Beprobung = Einstufung aus der Liste + Bemerkung. Liegt es über der Annahmegrenze der Grube Linden, erscheint eine Warnung.
+  - **Annahme verweigert bei Art a** (Kleinanlieferungen): Folge-Charge mit dem Kunden „Kieswerk Rauscheröd (intern)“.
 
 ### 5.8 Benachrichtigungen
 - **Hinweis in der App** (Glocke mit Zähler + Liste) an **alle Vollzugriff-Nutzer**, z. B. wenn

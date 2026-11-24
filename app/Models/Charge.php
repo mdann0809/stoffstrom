@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\ChargeStatus;
 use App\Enums\DocumentCategory;
 use App\Enums\ExecutionType;
+use App\Enums\HeapStatus;
 use App\Enums\LocationType;
 use App\Models\Concerns\Auditable;
 use App\Support\WawiNumber;
@@ -174,11 +175,21 @@ class Charge extends Model
 
     /**
      * Ist die Charge einem Sammelhaufwerk zugeordnet? (Ausnahme bei der Analytik-Pflicht, Kap. 5.2)
-     * Sammelhaufwerke kommen in Stufe 2 – bis dahin immer "nein".
+     * Die Zuordnung reicht – die Charge darf sofort freigegeben werden, die Analytik des
+     * Haufwerks kommt später (Mike, 24.11.2026). Ein Haufwerk mit "Annahme verweigert"
+     * oder im Papierkorb zählt nicht.
      */
     public function isAssignedToCollectionHeap(): bool
     {
-        return false;
+        return $this->locations
+            ->where('type', LocationType::Heap)
+            ->contains(fn (ChargeLocation $l) => $l->heap && ! $l->heap->trashed() && $l->heap->status !== HeapStatus::Rejected);
+    }
+
+    /** Sammelhaufwerke dieser Charge */
+    public function heaps(): array
+    {
+        return $this->locations->where('type', LocationType::Heap)->map->heap->filter()->values()->all();
     }
 
     /** Container, die an dieser Charge hängen */

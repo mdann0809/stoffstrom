@@ -85,7 +85,8 @@ Die Startseite zeigt die Chargen mit Suche und Statusfilter. Die Regeln (Arbeits
 | Regel | Was passiert |
 |---|---|
 | VE nötig (alle drei Gruben) | „Freigegeben“ und später gesperrt, bis an **dieser** Charge eine VE hängt |
-| Analytik nötig (Grube Linden) | gesperrt, bis an der Charge Deklaration/Analytik hängt (Ausnahme Sammelhaufwerk, ab Stufe 2) |
+| Analytik nötig (Grube Linden) | gesperrt, bis an der Charge Deklaration/Analytik hängt. Ausnahme: Lagerort „Sammelhaufwerk“ (dann sofort freigebbar) |
+| Z0 / Z1.1 | wir sind Entsorger: Anfrage/Angebot Entsorger entfallen, nur eigene Gruben als Ziel |
 | Gefährlicher AVV-Schlüssel (*) | gesperrt, bis Entsorgungsnachweis-Nr. und Ziel eingetragen sind |
 | Ausführung (Regie / Leistung / Festpreis) | gesperrt, bis sie festgelegt ist; roter Hinweis ab „Beauftragt“ |
 | Einstufung über dem Ziel | rote Warnung, blockiert aber nicht |
@@ -105,10 +106,18 @@ Charge-Nummern werden automatisch vergeben: `CH-JJJJ-NNNN`, fortlaufend pro Jahr
 
 **Wichtig für lokale Uploads:** In Laravel Herd ist PHP anfangs auf 2 MB pro Datei begrenzt. Auf diesem PC wurde das am 23.11.2026 in `C:\Users\<Name>\.config\herd\bin\php85\php.ini` geändert: `upload_max_filesize = 20M`, `post_max_size = 100M` (Sicherung daneben: `php.ini.vor-stoffstrom.bak`). Danach Herd neu starten.
 
+## Sammelhaufwerke (Stufe 2)
+
+Menü **Sammelhaufwerke**: Haufwerke in Grube Linden, Nummer `JJJJ-NN` automatisch.
+- **Art a – Kleinanlieferungen:** gesammelt bis ca. 500–1.000 t (Füllstandsbalken). Einzelne Kleinanlieferungen werden nicht erfasst (WaWi, VE an der Waage).
+- **Art b – Einzelcharge einer Baustelle:** mit der Charge verknüpft; die Charge bekommt automatisch den Lagerort „Sammelhaufwerk“.
+- Ablauf auf der Haufwerk-Seite: **Abschließen → Zur Beprobung** → **Beprobung erfolgt** (Labor, Datum) → **Analytik hochladen & freigeben** (Prüfbericht + Ergebnis-Einstufung) **oder Annahme verweigern** → **Folge-Charge Fremdentsorgung anlegen**.
+- Eine Charge ordnest du unter „Lagerorte → Sammelhaufwerk“ zu. Dann braucht sie keine eigene Analytik und kann sofort freigegeben werden.
+
 ## Steckbrief, Papierkorb, Änderungsprotokoll
 
 - **Steckbrief:** auf der Charge „Steckbrief (Bild für Fahrer)“. Es entsteht ein **JPG im Hochformat 9:16 (900 × 1600 Pixel)** mit großer Schrift, zum Verschicken per WhatsApp: am Handy über „Teilen“, am PC über „Bild herunterladen“. Keine Preise, keine internen Notizen, keine Fuhren-Tabelle. Das Bild zeichnet der Browser (`public/js/steckbrief.js`). Firmendaten in der Fußzeile: `config/stoffstrom.php`.
-- **Papierkorb:** Chargen, Baustellen und Kunden werden beim Löschen nur in den Papierkorb gelegt (Verwaltung → Papierkorb). Dort wiederherstellen oder endgültig löschen (mit Rückfrage, nicht rückgängig zu machen). Eine Baustelle mit Chargen bzw. ein Kunde mit Baustellen lässt sich nicht löschen.
+- **Papierkorb:** Chargen, Baustellen, Kunden und Sammelhaufwerke werden beim Löschen nur in den Papierkorb gelegt (Verwaltung → Papierkorb). Dort wiederherstellen oder endgültig löschen (mit Rückfrage, nicht rückgängig zu machen). Eine Baustelle mit Chargen bzw. ein Kunde mit Baustellen lässt sich nicht löschen.
 - **Änderungsprotokoll:** Jede Änderung an Chargen, Kunden, Baustellen, Containern, Entsorgungsstellen und Betreibern wird mit Benutzer, Zeit, altem und neuem Wert gespeichert. Ansehen: Link „Vollständiges Änderungsprotokoll“ bzw. „Protokoll“.
 
 ## Backup (Ebene 1)
