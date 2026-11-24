@@ -10,10 +10,12 @@ use App\Http\Controllers\CollectionHeapController;
 use App\Http\Controllers\ConstructionSiteController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\ContainerController;
+use App\Http\Controllers\CronController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DisposalSiteController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\DriverContainerController;
+use App\Http\Controllers\ExportController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OperatorController;
 use App\Http\Controllers\TrashController;
@@ -27,6 +29,12 @@ Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'create'])->name('login');
     Route::post('/login', [LoginController::class, 'store'])->name('login.store');
 });
+
+// --- Nächtliche Aufgaben (all-inkl-Cronjob ruft diese Adresse auf, geschützt durch geheimen Schlüssel) ---
+Route::get('/cron/{token}', [CronController::class, 'nightly'])
+    ->middleware('throttle:10,60')
+    ->where('token', '[A-Za-z0-9]+')
+    ->name('cron');
 
 // --- Alles Weitere nur nach Anmeldung ---
 Route::middleware('auth')->group(function () {
@@ -84,6 +92,12 @@ Route::middleware('auth')->group(function () {
 
         Route::resource('container', ContainerController::class)->only(['create', 'store', 'edit', 'update'])->parameters($parameters);
         Route::post('/container/{container}/zuordnen', [ContainerController::class, 'assign'])->name('container.zuordnen');
+
+        // Export & Backup (Kap. 8)
+        Route::get('/export', [ExportController::class, 'index'])->name('export');
+        Route::post('/export/archiv', [ExportController::class, 'archive'])->name('export.archiv');
+        Route::post('/export/backup', [ExportController::class, 'backup'])->name('export.backup');
+        Route::get('/export/backup/{name}', [ExportController::class, 'download'])->name('export.download');
 
         // Benachrichtigungen (Glocke)
         Route::get('/benachrichtigungen', [NotificationController::class, 'index'])->name('benachrichtigungen');

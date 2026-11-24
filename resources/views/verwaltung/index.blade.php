@@ -24,11 +24,15 @@
         @can('verwalten')
             <a class="kachel" href="{{ route('papierkorb') }}">
                 <strong>Papierkorb</strong>
-                <span class="klein-grau">Gelöschte Chargen, Baustellen und Kunden wiederherstellen</span>
+                <span class="klein-grau">Gelöschtes wiederherstellen oder endgültig löschen</span>
             </a>
             <a class="kachel" href="{{ route('benutzer.index') }}">
                 <strong>Benutzer</strong>
                 <span class="klein-grau">Zugänge, Rollen, Passwörter</span>
+            </a>
+            <a class="kachel" href="{{ route('export') }}">
+                <strong>Export &amp; Backup</strong>
+                <span class="klein-grau">Archiv-ZIP für OneDrive, Backups herunterladen</span>
             </a>
         @endcan
     </div>

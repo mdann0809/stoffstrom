@@ -17,4 +17,8 @@ return [
         'ordner' => storage_path('app/backups'),
         'aufbewahren_tage' => 30,
     ],
+
+    // Nächtliche Aufgaben (Backup, Wiedervorlagen): all-inkl-Cronjobs rufen eine Adresse auf.
+    // Der geheime Schlüssel steht nur in der .env auf dem Server (CRON_TOKEN), leer = abgeschaltet.
+    'cron_token' => env('CRON_TOKEN'),
 ];

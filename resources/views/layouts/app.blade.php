@@ -4,6 +4,13 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('titel', 'Start') · Stoffstrom</title>
+    {{-- PWA: auf dem Handy "Zum Startbildschirm hinzufügen" --}}
+    <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
+    <meta name="theme-color" content="#00496d">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('images/icon-192.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/apple-touch-icon.png') }}">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Stoffstrom">
     <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ filemtime(public_path('css/app.css')) }}">
     <script src="{{ asset('js/app.js') }}?v={{ filemtime(public_path('js/app.js')) }}" defer></script>
 </head>
@@ -24,7 +31,7 @@
                         <a href="{{ route('entsorgungsstellen.index') }}" @class(['aktiv' => request()->routeIs('entsorgungsstellen.*', 'betreiber.*')])>Entsorgungsstellen</a>
                         <a href="{{ route('sammelhaufwerke.index') }}" @class(['aktiv' => request()->routeIs('sammelhaufwerke.*')])>Sammelhaufwerke</a>
                         <a href="{{ route('container.index') }}" @class(['aktiv' => request()->routeIs('container.*', 'fahrer', 'fahrer.*')])>Container</a>
-                        <a href="{{ route('verwaltung') }}" @class(['aktiv' => request()->routeIs('verwaltung', 'einstufungen.*', 'avv.*', 'benutzer.*', 'papierkorb')])>Verwaltung</a>
+                        <a href="{{ route('verwaltung') }}" @class(['aktiv' => request()->routeIs('verwaltung', 'einstufungen.*', 'avv.*', 'benutzer.*', 'papierkorb', 'export', 'export.*')])>Verwaltung</a>
                     @endcan
                     @if (auth()->user()->isDriver())
                         <a href="{{ route('fahrer') }}" @class(['aktiv' => request()->routeIs('fahrer', 'fahrer.*')])>Container</a>

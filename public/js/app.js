@@ -129,6 +129,11 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
+    // 7. PWA: Service-Worker anmelden (geht nur über HTTPS oder localhost)
+    if ('serviceWorker' in navigator && window.isSecureContext) {
+        navigator.serviceWorker.register('/sw.js').catch(function () {});
+    }
+
     // 6. Gewählte Fotos anzeigen (Neue Belegung)
     document.querySelectorAll('[data-foto-liste]').forEach(function (input) {
         var list = document.querySelector(input.dataset.fotoListe);
