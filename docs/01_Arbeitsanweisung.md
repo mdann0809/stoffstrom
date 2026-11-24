@@ -140,7 +140,8 @@ Benutzer, Änderungsprotokoll, Benachrichtigungen
 Das ist der zeitliche Ablauf einer Charge (Mike, 24.11.2026): Anfall auf der Baustelle, Probenahme, Deklaration mit Bewertung und Einstufung, Anfrage beim jeweiligen Entsorger, Angebot des Entsorgers an uns, unser Angebot an den Kunden, Auftrag, Abfuhr und Entsorgung, Abrechnung, Abschluss.
 
 - **Z0 „grüne Wiese“:** Probenahme und Deklaration entfallen (siehe 4.2). Die beiden Schritte erscheinen als „entfällt“ und lassen sich nicht setzen.
-- **Deklaration kommt vom Kunden:** Oft schickt der Kunde die Deklaration mit den Analysen schon mit der Anfrage. Dann startet die Charge beim Anlegen direkt bei „Anfrage Entsorger“.
+- **Z0 und Z1.1 – wir sind der Entsorger:** „Anfrage Entsorger“ und „Angebot Entsorger“ entfallen. Als Ziel ist nur eine eigene Grube bzw. ein eigenes Lager erlaubt (5.3). Für Material, das zu uns in die Grube gefahren wird, erstellen wir ein **Angebot an den Kunden**; es wird an der Charge abgelegt (Mike, 24.11.2026).
+- **Deklaration kommt vom Kunden:** Oft schickt der Kunde die Deklaration mit den Analysen schon mit der Anfrage. Dann startet die Charge beim Anlegen direkt bei „Anfrage Entsorger“ – bzw. bei Z0/Z1.1 bei „Angebot an Kunde“.
 - **Abgerechnet:** Rechnung ist raus. Die Charge bleibt offen, bis die Unterlagen vollständig sind (**Abgeschlossen**).
 
 Dazu gibt es **„Nicht beauftragt“**. Das ist das Archiv für Angebote ohne Auftrag (häufig bei Erdreich). Optional mit Grund, jederzeit reaktivierbar.
@@ -158,14 +159,22 @@ Eine Charge kann erst auf **„Freigegeben“** (und alle späteren Status) gese
 
 Fehlt etwas, zeigt die Charge oben einen deutlichen roten Hinweis mit Direkt-Button (z. B. „VE hochladen“).
 
+Ergänzungen von Mike (24.11.2026):
+- **Grundlegende Charakterisierung** wird nur bei **DK 0, DK I, DK II, DK III** gebraucht. Sie erscheint nur dann in der Checkliste, ohne Sperre der Freigabe.
+- **Humus zum Wiederverkauf** braucht **keine VE**: Ziel „Humuslager Kieswerk“ (eigenes Lager, VE nicht erforderlich).
+- **Überdeckungsmaterial** gibt es nur als **Z0 oder Z1.1**; sonst gelten die normalen Regeln. (Erkannt am Wort „Überdeck…“ im Material.)
+
 ### 5.3 Eigene Entsorgungsstellen (Vorbelegung)
 | Entsorgungsstelle | Typ | max. Einstufung | VE erforderlich | Analytik erforderlich | Mengeneinheit |
 |---|---|---|---|---|---|
 | Grube Rauscheröd | Verfüllung | Z0 | ja | nein | t oder m³ |
 | Grube Schwiewag | Verfüllung | Z0 | ja | nein | t oder m³ |
 | Grube Linden | Verfüllung | Z1.1 | ja | **ja** (Ausnahme Sammelhaufwerk) | **nur t** |
+| Humuslager Kieswerk | Lager (Wiederverkauf) | – | **nein** | nein | t oder m³ |
 
-Betreiber dieser drei Gruben: Sand- und Kieswerk Rauscheröd Ulrich Alex GmbH. Fremde Betreiber und Entsorgungsstellen (Deponien, Aufbereitungsanlagen, Sortieranlagen) legt das Büro selbst an. **Adressen der Gruben bei Mike erfragen.**
+Alle vier sind als **„eigene“** markiert (Feld „Eigene Grube / eigenes Lager“). Bei Z0 und Z1.1 ist nur ein eigenes Ziel wählbar.
+
+Betreiber dieser Gruben: Sand- und Kieswerk Rauscheröd Ulrich Alex GmbH. Fremde Betreiber und Entsorgungsstellen (Deponien, Aufbereitungsanlagen, Sortieranlagen) legt das Büro selbst an. **Adressen der Gruben bei Mike erfragen.**
 
 ### 5.4 Einstufung und Warnung
 - Die Einstufungen stehen in einer **pflegbaren Liste mit Rangfolge** (Startwerte z. B. Z0 < Z1.1 < Z1.2 < Z2). **Die endgültige Liste mit Mike abstimmen.**

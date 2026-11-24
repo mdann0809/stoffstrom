@@ -17,10 +17,11 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  *                      (Ausnahme: Charge ist einem Sammelhaufwerk zugeordnet)
  * - max_classification: höhere Einstufung der Charge -> Warnung (Kap. 5.4)
  * - unit_tonnes / unit_cubic_meters: erlaubte Mengeneinheiten
+ * - is_own: eigene Grube / eigenes Lager – bei Z0 und Z1.1 sind immer wir der Entsorger (Mike, 24.11.2026)
  */
 #[Fillable([
     'operator_id', 'name', 'type', 'street', 'zip', 'city', 'max_classification_id',
-    'requires_ve', 'requires_analysis', 'unit_tonnes', 'unit_cubic_meters', 'notes',
+    'is_own', 'requires_ve', 'requires_analysis', 'unit_tonnes', 'unit_cubic_meters', 'notes',
 ])]
 class DisposalSite extends Model
 {
@@ -30,7 +31,7 @@ class DisposalSite extends Model
     {
         return [
             'operator_id' => 'Betreiber', 'name' => 'Name', 'type' => 'Typ', 'street' => 'Straße', 'zip' => 'PLZ',
-            'city' => 'Ort', 'max_classification_id' => 'Annahme bis', 'requires_ve' => 'VE erforderlich',
+            'city' => 'Ort', 'max_classification_id' => 'Annahme bis', 'is_own' => 'Eigene Grube / eigenes Lager', 'requires_ve' => 'VE erforderlich',
             'requires_analysis' => 'Analytik erforderlich', 'unit_tonnes' => 'Einheit t', 'unit_cubic_meters' => 'Einheit m³',
             'notes' => 'Notizen',
         ];
@@ -47,6 +48,7 @@ class DisposalSite extends Model
     protected function casts(): array
     {
         return [
+            'is_own' => 'boolean',
             'requires_ve' => 'boolean',
             'requires_analysis' => 'boolean',
             'unit_tonnes' => 'boolean',

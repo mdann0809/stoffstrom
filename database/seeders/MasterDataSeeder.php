@@ -49,6 +49,7 @@ class MasterDataSeeder extends Seeder
                     'type' => $row['typ'],
                     'street' => null, // Adresse trägt Mike später nach
                     'max_classification_id' => Classification::where('name', $row['max_einstufung'])->value('id'),
+                    'is_own' => ($row['eigen'] ?? '') === 'ja',
                     'requires_ve' => $row['ve_erforderlich'] === 'ja',
                     'requires_analysis' => $row['analytik_erforderlich'] === 'ja',
                     'unit_tonnes' => in_array('t', $units, true),

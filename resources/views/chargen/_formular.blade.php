@@ -129,11 +129,11 @@
         <option value="">– noch offen –</option>
         @foreach ($disposalSites as $site)
             <option value="{{ $site->id }}" @selected((string) old('disposal_site_id', $charge->disposal_site_id) === (string) $site->id)>
-                {{ $site->name }}{{ $site->maxClassification ? ' · bis '.$site->maxClassification->name : '' }} · {{ $site->unitsLabel() }}{{ $site->requires_ve ? ' · VE' : '' }}{{ $site->requires_analysis ? ' · Analytik' : '' }}
+                {{ $site->name }}{{ $site->is_own ? ' (eigene)' : '' }}{{ $site->maxClassification ? ' · bis '.$site->maxClassification->name : '' }} · {{ $site->unitsLabel() }}{{ $site->requires_ve ? ' · VE' : '' }}{{ $site->requires_analysis ? ' · Analytik' : '' }}
             </option>
         @endforeach
     </select>
-    <span class="hilfe">Ziel fehlt? <a href="{{ route('entsorgungsstellen.create') }}">Neue Entsorgungsstelle anlegen</a></span>
+    <span class="hilfe">Bei Z0 und Z1.1 sind wir selbst der Entsorger – dann nur eine eigene Grube bzw. ein eigenes Lager wählen. Humus zum Wiederverkauf: „Humuslager Kieswerk“ (keine VE). Ziel fehlt? <a href="{{ route('entsorgungsstellen.create') }}">Neue Entsorgungsstelle anlegen</a></span>
     @error('disposal_site_id') <span class="fehler">{{ $message }}</span> @enderror
 </div>
 

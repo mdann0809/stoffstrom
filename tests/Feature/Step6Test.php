@@ -284,7 +284,7 @@ class Step6Test extends TestCase
         $this->assertSame(0, DisposalSite::withTrashed()->where('is_demo', true)->count());
         $this->assertSame(0, Document::withTrashed()->count());
         $this->assertTrue(Charge::whereKey($real->id)->exists(), 'Echte Daten bleiben');
-        $this->assertSame(3, DisposalSite::count());
+        $this->assertSame(4, DisposalSite::count());
     }
 
     public function test_demodaten_auf_live_gesperrt(): void

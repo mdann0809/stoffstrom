@@ -66,6 +66,7 @@ class DisposalSiteController extends Controller
             'zip' => ['nullable', 'string', 'max:10'],
             'city' => ['nullable', 'string', 'max:255'],
             'max_classification_id' => ['nullable', 'exists:classifications,id'],
+            'is_own' => ['boolean'],
             'requires_ve' => ['boolean'],
             'requires_analysis' => ['boolean'],
             'unit_tonnes' => ['boolean'],

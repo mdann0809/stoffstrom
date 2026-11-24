@@ -340,11 +340,96 @@ class ChargeTest extends TestCase
         $this->setStatus($charge, ChargeStatus::Declaration)->assertSessionHasErrors('status');
         $this->assertSame(ChargeStatus::Arising, $charge->fresh()->status);
 
-        $this->setStatus($charge, ChargeStatus::Request)->assertSessionHasNoErrors();
-        $this->assertSame(ChargeStatus::Request, $charge->fresh()->status);
+        $this->setStatus($charge, ChargeStatus::Offered)->assertSessionHasNoErrors();
+        $this->assertSame(ChargeStatus::Offered, $charge->fresh()->status);
 
         $this->actingAs($this->admin)->get("/chargen/{$charge->id}")
             ->assertSee('Probenahme (entfällt)')->assertSee('entfällt – Z0 „grüne Wiese“', false);
+    }
+
+    // ---------- Eigene Grube, Charakterisierung, Überdeckung (Mike, 24.11.2026) ----------
+
+    public function test_z0_und_z11_wir_sind_entsorger_entsorger_schritte_entfallen(): void
+    {
+        foreach (['Z0', 'Z1.1'] as $class) {
+            $charge = $this->charge(['classification_id' => $this->einstufung($class)->id]);
+            $this->setStatus($charge, ChargeStatus::Request)->assertSessionHasErrors('status');
+            $this->setStatus($charge, ChargeStatus::DisposerOffer)->assertSessionHasErrors('status');
+            // Angebot an den Kunden gibt es weiterhin
+            $this->setStatus($charge, ChargeStatus::Offered)->assertSessionHasNoErrors();
+        }
+
+        // Bei DK-Material gibt es Anfrage und Angebot des Entsorgers
+        $dk = $this->charge(['classification_id' => $this->einstufung('DK I')->id]);
+        $this->setStatus($dk, ChargeStatus::Request)->assertSessionHasNoErrors();
+        $this->setStatus($dk, ChargeStatus::DisposerOffer)->assertSessionHasNoErrors();
+
+        $z0 = $this->charge(['classification_id' => $this->einstufung('Z0')->id]);
+        $this->actingAs($this->admin)->get("/chargen/{$z0->id}")
+            ->assertSee('Anfrage Entsorger (entfällt)')->assertSee('entfällt – wir sind Entsorger (Z0)', false);
+    }
+
+    public function test_z0_mit_deklaration_vom_kunden_startet_beim_angebot_an_kunde(): void
+    {
+        $this->actingAs($this->admin)->post('/chargen', [
+            'construction_site_id' => $this->site->id,
+            'material' => 'Bodenaushub',
+            'classification_id' => $this->einstufung('Z0')->id,
+            'start_status' => 'request',
+        ])->assertSessionHasNoErrors();
+
+        $this->assertSame(ChargeStatus::Offered, Charge::firstOrFail()->status);
+    }
+
+    public function test_z0_und_z11_nur_eigene_grube_als_ziel(): void
+    {
+        $fremd = DisposalSite::create(['name' => 'Fremde Deponie', 'requires_ve' => false, 'unit_tonnes' => true, 'unit_cubic_meters' => true]);
+        $data = ['construction_site_id' => $this->site->id, 'material' => 'Bodenaushub', 'quantity' => 10, 'quantity_unit' => 't'];
+
+        foreach (['Z0', 'Z1.1'] as $class) {
+            $this->actingAs($this->admin)->post('/chargen', $data + ['classification_id' => $this->einstufung($class)->id, 'disposal_site_id' => $fremd->id])
+                ->assertSessionHasErrors('disposal_site_id');
+        }
+        $this->actingAs($this->admin)->post('/chargen', $data + ['classification_id' => $this->einstufung('Z1.1')->id, 'disposal_site_id' => $this->grube('Grube Linden')->id])
+            ->assertSessionHasNoErrors();
+        $this->actingAs($this->admin)->post('/chargen', $data + ['classification_id' => $this->einstufung('DK I')->id, 'disposal_site_id' => $fremd->id])
+            ->assertSessionHasNoErrors();
+    }
+
+    public function test_humus_ins_humuslager_ohne_ve_freigebbar(): void
+    {
+        $charge = $this->charge([
+            'material' => 'Humus',
+            'classification_id' => $this->einstufung('Z0')->id,
+            'disposal_site_id' => $this->grube('Humuslager Kieswerk')->id,
+        ]);
+
+        $this->assertSame([], ChargeRules::releaseProblems($charge));
+        $this->setStatus($charge, ChargeStatus::Released)->assertSessionHasNoErrors();
+    }
+
+    public function test_charakterisierung_nur_bei_dk(): void
+    {
+        $z = $this->charge(['classification_id' => $this->einstufung('Z1.1')->id]);
+        $dk = $this->charge(['classification_id' => $this->einstufung('DK 0')->id]);
+
+        $this->assertFalse($z->needsCharacterization());
+        $this->assertTrue($dk->needsCharacterization());
+        $this->actingAs($this->admin)->get("/chargen/{$z->id}")->assertDontSee('<span style="width:230px; color:var(--text-leise)">Grundlegende Charakterisierung</span>', false);
+        $this->actingAs($this->admin)->get("/chargen/{$dk->id}")->assertSee('<span style="width:230px; color:var(--text-leise)">Grundlegende Charakterisierung</span>', false);
+
+        // Nur Anzeige, keine Sperre
+        $this->assertNotContains('characterization', array_column(ChargeRules::releaseProblems($dk), 'key'));
+    }
+
+    public function test_ueberdeckungsmaterial_nur_z0_oder_z11(): void
+    {
+        $data = ['construction_site_id' => $this->site->id, 'material' => 'Überdeckungsmaterial'];
+
+        $this->actingAs($this->admin)->post('/chargen', $data + ['classification_id' => $this->einstufung('Z1.2')->id])
+            ->assertSessionHasErrors('classification_id');
+        $this->actingAs($this->admin)->post('/chargen', $data + ['classification_id' => $this->einstufung('Z1.1')->id])
+            ->assertSessionHasNoErrors();
     }
 
     public function test_gruene_wiese_bei_linden_analytik_bleibt_pflicht(): void

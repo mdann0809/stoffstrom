@@ -101,9 +101,10 @@ class ChargeRules
     /** Warum geht dieser Status (noch) nicht? null = geht. */
     public static function statusBlockReason(Charge $charge, ChargeStatus $status): ?string
     {
-        // Z0 "grüne Wiese": Probenahme und Deklaration entfallen (Mike, 24.11.2026)
-        if ($charge->greenfield && $status->skippedForGreenfield()) {
-            return "„{$status->label()}“ entfällt bei Z0 grüne Wiese.";
+        // Entfallene Schritte (Mike, 24.11.2026): Z0 "grüne Wiese" -> keine Probenahme/Deklaration,
+        // Z0/Z1.1 -> wir sind Entsorger, keine Anfrage/kein Angebot beim Entsorger
+        if (($skip = $charge->stepSkipReason($status)) !== null) {
+            return "„{$status->label()}“ entfällt: {$skip}.";
         }
 
         if ($status->needsRelease() && ($problems = self::releaseProblems($charge)) !== []) {

@@ -55,7 +55,8 @@
                 <span class="hilfe">Liegt die Einstufung einer Charge darüber, zeigt die App eine Warnung.</span>
             </div>
 
-            <x-haken name="requires_ve" label="VE erforderlich (Verantwortliche Erklärung an jeder Charge)" :checked="$site->requires_ve" />
+            <x-haken name="is_own" label="Eigene Grube / eigenes Lager (wir sind selbst der Entsorger – Pflicht-Ziel bei Z0 und Z1.1)" :checked="$site->is_own" />
+            <x-haken name="requires_ve"label="VE erforderlich (Verantwortliche Erklärung an jeder Charge)" :checked="$site->requires_ve" />
             <x-haken name="requires_analysis" label="Analytik erforderlich (Deklaration/Analytik an jeder Charge, außer bei Sammelhaufwerk)" :checked="$site->requires_analysis" />
 
             <div class="feld">

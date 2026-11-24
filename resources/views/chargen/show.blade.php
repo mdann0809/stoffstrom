@@ -9,10 +9,15 @@
     $target = $charge->disposalSite;
     $currentStep = $charge->status->step();
     // Checkliste der Unterlagen in der Reihenfolge des Vorgangs (ohne Foto/Sonstiges):
-    // [Kategorie, Pflicht-Hinweis oder null, entfällt bei grüner Wiese?]
+    // [Kategorie, Pflicht-Hinweis oder null, Grund "entfällt" oder null]
     $needed = [];
     foreach (DocumentCategory::cases() as $cat) {
         if (in_array($cat, [DocumentCategory::Photo, DocumentCategory::Other], true)) {
+            continue;
+        }
+        // Grundlegende Charakterisierung nur bei DK 0 bis DK III (Mike, 24.11.2026) – außer sie hängt schon dran
+        if ($cat === DocumentCategory::Characterization && ! $charge->needsCharacterization()
+            && $charge->documents->where('category', $cat)->isEmpty()) {
             continue;
         }
         $required = match ($cat) {
@@ -20,7 +25,7 @@
             DocumentCategory::Ve => $target?->requires_ve ? 'Pflicht für '.$target->name : null,
             default => null,
         };
-        $needed[] = [$cat, $required, $charge->greenfield && $cat->skippedForGreenfield() && ! $required];
+        $needed[] = [$cat, $required, $required ? null : $charge->documentSkipReason($cat)];
     }
 @endphp
 
@@ -63,9 +68,9 @@
     <ol class="statusleiste" aria-label="Statusverlauf">
         @foreach (ChargeStatus::flow() as $step)
             @if ($charge->status === ChargeStatus::NotOrdered)
-                <li @class(['entfaellt' => $charge->greenfield && $step->skippedForGreenfield()])>{{ $step->label() }}</li>
-            @elseif ($charge->greenfield && $step->skippedForGreenfield() && $step !== $charge->status)
-                <li class="entfaellt" title="entfällt bei Z0 grüne Wiese">{{ $step->label() }} (entfällt)</li>
+                <li @class(['entfaellt' => $charge->stepSkipReason($step) !== null])>{{ $step->label() }}</li>
+            @elseif (($skip = $charge->stepSkipReason($step)) !== null && $step !== $charge->status)
+                <li class="entfaellt" title="entfällt: {{ $skip }}">{{ $step->label() }} (entfällt)</li>
             @elseif ($step->step() < $currentStep)
                 <li class="erledigt">✓ {{ $step->label() }}</li>
             @elseif ($step === $charge->status)
@@ -281,7 +286,7 @@
                                     @endforeach
                                 </span>
                             @elseif ($skipped)
-                                <span class="klein-grau">entfällt – Z0 „grüne Wiese“</span>
+                                <span class="klein-grau">entfällt – {{ $skipped }}</span>
                             @elseif ($requiredText)
                                 <span style="color:var(--fehler-text); font-weight:600">fehlt – {{ $requiredText }}</span>
                             @else
@@ -362,13 +367,13 @@
                                 <label for="status">Neuer Status</label>
                                 <select id="status" name="status">
                                     @foreach (ChargeStatus::cases() as $option)
-                                        @continue($charge->greenfield && $option->skippedForGreenfield() && $option !== $charge->status)
+                                        @continue($charge->stepSkipReason($option) !== null && $option !== $charge->status)
                                         <option value="{{ $option->value }}" @selected($option === $charge->status)>
                                             {{ $option->label() }}{{ $option->needsRelease() && $releaseBlocked ? ' (gesperrt: Angaben fehlen)' : '' }}
                                         </option>
                                     @endforeach
                                 </select>
-                                <span class="hilfe">„Freigegeben“ und alle späteren Status gehen erst, wenn VE/Analytik (je nach Ziel) da sind und die Ausführung festgelegt ist. @if ($charge->greenfield) Probenahme und Deklaration entfallen (Z0 „grüne Wiese“).@endif</span>
+                                <span class="hilfe">„Freigegeben“ und alle späteren Status gehen erst, wenn VE/Analytik (je nach Ziel) da sind und die Ausführung festgelegt ist. @if ($charge->greenfield) Probenahme und Deklaration entfallen (Z0 „grüne Wiese“). @endif @if ($charge->isOwnDisposal()) Anfrage und Angebot beim Entsorger entfallen – bei {{ $charge->classification->name }} sind wir selbst der Entsorger. @endif</span>
                             </div>
                             <div class="feld" data-show-when="status=not_ordered">
                                 <label for="not_ordered_reason">Grund (optional)</label>

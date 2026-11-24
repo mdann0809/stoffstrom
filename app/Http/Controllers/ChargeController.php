@@ -255,9 +255,26 @@ class ChargeController extends Controller
             }
         }
 
+        $classification = isset($data['classification_id']) ? Classification::find($data['classification_id']) : null;
+        $target = isset($data['disposal_site_id']) ? DisposalSite::find($data['disposal_site_id']) : null;
+
+        // Bei Z0 und Z1.1 sind immer wir der Entsorger: nur eigene Gruben/Lager als Ziel (Mike, 24.11.2026)
+        if (in_array($classification?->name, Charge::OWN_DISPOSAL_CLASSIFICATIONS, true) && $target && ! $target->is_own) {
+            throw ValidationException::withMessages([
+                'disposal_site_id' => "Bei {$classification->name} sind wir selbst der Entsorger. Bitte eine eigene Grube bzw. ein eigenes Lager als Ziel wählen.",
+            ]);
+        }
+
+        // Überdeckungsmaterial gibt es nur als Z0 oder Z1.1 (Mike, 24.11.2026)
+        if ($classification && str_contains(mb_strtolower($data['material']), 'überdeck')
+            && ! in_array($classification->name, Charge::COVER_MATERIAL_CLASSIFICATIONS, true)) {
+            throw ValidationException::withMessages([
+                'classification_id' => 'Überdeckungsmaterial gibt es nur als Z0 oder Z1.1. Bitte die Einstufung prüfen.',
+            ]);
+        }
+
         // "Grüne Wiese" gibt es nur für Boden Z0 (Mike, 24.11.2026)
         if (! empty($data['greenfield'])) {
-            $classification = isset($data['classification_id']) ? Classification::find($data['classification_id']) : null;
             if ($classification?->name !== 'Z0') {
                 throw ValidationException::withMessages([
                     'greenfield' => '„Grüne Wiese“ gilt nur für Boden Z0. Bitte als Einstufung Z0 wählen oder den Haken entfernen.',

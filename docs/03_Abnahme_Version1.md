@@ -34,7 +34,7 @@ Legende: ✅ automatisch geprüft (Test läuft bei `php artisan test`) · 🖥 v
 | Nur Tonnen bei Grube Linden | ✅ |
 | Zusätzlich: Ausführung (Regie/Leistung/Festpreis) Pflicht vor Freigabe | ✅ |
 
-Gesamt: **103 automatische Tests**, alle grün (`php artisan test`, Stand 24.11.2026).
+Gesamt: **110 automatische Tests**, alle grün (`php artisan test`, Stand 24.11.2026).
 
 ## Änderungen gegenüber dem ursprünglichen Auftrag (von Mike entschieden)
 
@@ -48,6 +48,10 @@ Gesamt: **103 automatische Tests**, alle grün (`php artisan test`, Stand 24.11.
 - **Z0 „grüne Wiese“**: Probenahme und Deklaration entfallen; Analytik-Pflicht von Grube Linden bleibt.
 - **Deklaration vom Kunden**: Charge kann direkt bei „Anfrage Entsorger“ starten.
 - **WhatsApp** als Eintrag im Verlauf (Screenshot).
+- **Z0 / Z1.1 = wir sind Entsorger**: Anfrage/Angebot Entsorger entfallen, nur eigene Gruben als Ziel; das Angebot an den Kunden bleibt.
+- **Grundlegende Charakterisierung** nur bei DK 0 – DK III (nur Anzeige).
+- **Humuslager Kieswerk** als eigenes Ziel ohne VE (Humus zum Wiederverkauf).
+- **Überdeckungsmaterial** nur Z0 oder Z1.1.
 
 ## Noch offen
 

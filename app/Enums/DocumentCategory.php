@@ -45,12 +45,6 @@ enum DocumentCategory: string
         return array_search($this, self::cases(), true);
     }
 
-    /** Entfällt bei Z0 "grüne Wiese" (keine Probenahme, keine Deklaration) */
-    public function skippedForGreenfield(): bool
-    {
-        return $this === self::SamplingReport || $this === self::Analysis;
-    }
-
     public static function options(): array
     {
         $options = [];

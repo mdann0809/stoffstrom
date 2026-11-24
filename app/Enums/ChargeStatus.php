@@ -8,7 +8,7 @@ namespace App\Enums;
  * → Beauftragt → Freigegeben → Angekündigt → Läuft → Entsorgt → Abgerechnet → Abgeschlossen
  * Dazu "Nicht beauftragt" (Archiv für Angebote ohne Auftrag, jederzeit reaktivierbar).
  *
- * Bei Z0 "grüne Wiese" entfallen Probenahme und Deklaration (siehe Charge::$greenfield).
+ * Welche Schritte entfallen, steht in Charge::stepSkipReason() (grüne Wiese, Z0/Z1.1 = wir sind Entsorger).
  */
 enum ChargeStatus: string
 {
@@ -84,12 +84,6 @@ enum ChargeStatus: string
         $index = array_search($this, self::flow(), true);
 
         return $index === false ? null : $index;
-    }
-
-    /** Schritte, die bei Z0 "grüne Wiese" entfallen */
-    public function skippedForGreenfield(): bool
-    {
-        return $this === self::Sampling || $this === self::Declaration;
     }
 
     /**

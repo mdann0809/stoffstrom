@@ -68,6 +68,16 @@ class Charge extends Model
         ];
     }
 
+    /**
+     * Bei diesen Einstufungen sind immer wir der Entsorger (eigene Grube):
+     * "Anfrage Entsorger" und "Angebot Entsorger" entfallen (Mike, 24.11.2026).
+     * Das Angebot an den Kunden bleibt.
+     */
+    public const OWN_DISPOSAL_CLASSIFICATIONS = ['Z0', 'Z1.1'];
+
+    /** Überdeckungsmaterial gibt es nur in diesen Einstufungen (Mike, 24.11.2026) */
+    public const COVER_MATERIAL_CLASSIFICATIONS = ['Z0', 'Z1.1'];
+
     /** Erlaubte Mengeneinheiten: gespeicherter Wert => Anzeige */
     public const UNITS = ['t' => 't', 'm3' => 'm³'];
 
@@ -258,6 +268,43 @@ class Charge extends Model
         });
     }
 
+    // ---------- Ablauf: was entfällt? ----------
+
+    /** Z0 oder Z1.1: wir sind selbst der Entsorger */
+    public function isOwnDisposal(): bool
+    {
+        return in_array($this->classification?->name, self::OWN_DISPOSAL_CLASSIFICATIONS, true);
+    }
+
+    /** Grundlegende Charakterisierung wird nur bei DK 0 bis DK III gebraucht (Mike, 24.11.2026) */
+    public function needsCharacterization(): bool
+    {
+        return str_starts_with((string) $this->classification?->name, 'DK');
+    }
+
+    /** Warum entfällt dieser Schritt? null = entfällt nicht */
+    public function stepSkipReason(ChargeStatus $status): ?string
+    {
+        if ($this->greenfield && in_array($status, [ChargeStatus::Sampling, ChargeStatus::Declaration], true)) {
+            return 'Z0 „grüne Wiese“';
+        }
+        if ($this->isOwnDisposal() && in_array($status, [ChargeStatus::Request, ChargeStatus::DisposerOffer], true)) {
+            return 'wir sind Entsorger ('.$this->classification->name.')';
+        }
+
+        return null;
+    }
+
+    /** Warum entfällt dieses Dokument? null = entfällt nicht */
+    public function documentSkipReason(DocumentCategory $category): ?string
+    {
+        return match ($category) {
+            DocumentCategory::SamplingReport, DocumentCategory::Analysis => $this->stepSkipReason(ChargeStatus::Sampling),
+            DocumentCategory::Request, DocumentCategory::DisposerOffer => $this->stepSkipReason(ChargeStatus::Request),
+            default => null,
+        };
+    }
+
     /** Statusfilter: offen, angebot, lauf, archiv, alle */
     public function scopeStatusFilter(Builder $query, string $filter): Builder
     {
@@ -298,7 +345,10 @@ class Charge extends Model
         return DB::transaction(function () use ($attributes, $start) {
             $charge = new static($attributes);
             $charge->number = static::nextNumber();
-            $charge->status = $start;
+            // Entfällt der Startschritt (z. B. "Anfrage Entsorger" bei Z0), zum nächsten Schritt springen
+            $flow = ChargeStatus::flow();
+            for ($i = $start->step(); $i !== null && $i < count($flow) - 1 && $charge->stepSkipReason($flow[$i]) !== null; $i++);
+            $charge->status = $flow[$i] ?? $start;
             $charge->created_by = auth()->id();
             $charge->save();
 

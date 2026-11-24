@@ -34,6 +34,7 @@
                         <tr>
                             <td style="padding-left:20px">
                                 <strong>{{ $site->name }}</strong>
+                                @if ($site->is_own) <span class="pill pill-blau">eigene</span> @endif
                                 <div class="klein-grau">{{ $site->type }}{{ $site->type && $site->addressLine() ? ' · ' : '' }}{{ $site->addressLine() }}</div>
                                 @unless ($site->addressLine())
                                     <div class="klein-grau" style="color:#7a4a00">Adresse fehlt noch</div>

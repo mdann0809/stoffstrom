@@ -62,6 +62,18 @@ class MasterDataTest extends TestCase
             $this->assertNull($site->street, 'Adresse bleibt leer bis Mike sie nachträgt');
             $this->assertSame('Sand- und Kieswerk Rauscheröd Ulrich Alex GmbH', $site->operator->name);
         }
+
+        // Alle drei Gruben sind eigene (bei Z0/Z1.1 sind wir Entsorger)
+        $this->assertSame(3, DisposalSite::where('name', 'like', 'Grube %')->where('is_own', true)->count());
+    }
+
+    public function test_humuslager_ohne_ve(): void
+    {
+        $humus = DisposalSite::where('name', 'Humuslager Kieswerk')->firstOrFail();
+        $this->assertTrue($humus->is_own);
+        $this->assertFalse($humus->requires_ve, 'Humus zum Wiederverkauf: keine VE');
+        $this->assertFalse($humus->requires_analysis);
+        $this->assertNull($humus->maxClassification);
     }
 
     public function test_vorbelegung_ueberschreibt_keine_aenderungen(): void
@@ -71,7 +83,7 @@ class MasterDataTest extends TestCase
         $this->seed(MasterDataSeeder::class);
 
         $this->assertSame('Testweg 1', DisposalSite::where('name', 'Grube Linden')->value('street'));
-        $this->assertSame(3, DisposalSite::count());
+        $this->assertSame(4, DisposalSite::count());
         $this->assertSame(1, Customer::where('is_internal', true)->count());
     }
 
