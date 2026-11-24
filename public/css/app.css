@@ -564,6 +564,12 @@ details.aufklapp > summary::-webkit-details-marker { display: none; }
     .glocke { width: 40px; height: 40px; }
 }
 
+/* iPhone/iPad (Touch): Kopfzeile 20 px tiefer, damit Logo und Knöpfe nicht im
+   Weichzeichner-Streifen liegen, den Safari ab iOS 26 am oberen Rand zeigt */
+@media (hover: none) and (pointer: coarse) {
+    .kopf { padding-top: 20px; }
+}
+
 /* ---------- Tabellen als Karten (Handy und iPad hochkant) ----------
    Die Beschriftung (data-label) setzt app.js aus der Kopfzeile der Tabelle. */
 @media (max-width: 820px) {
