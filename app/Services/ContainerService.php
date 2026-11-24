@@ -5,7 +5,9 @@ namespace App\Services;
 use App\Enums\ChargeStatus;
 use App\Enums\ContainerStatus;
 use App\Enums\LocationType;
+use App\Exceptions\ContainerOccupiedException;
 use App\Models\Charge;
+use App\Models\ChargeLocation;
 use App\Models\Container;
 use App\Models\ContainerOccupancy;
 use Illuminate\Http\UploadedFile;
@@ -46,6 +48,15 @@ class ContainerService
     public static function occupy(Container $container, ?Charge $charge, ?string $location = null, array $photos = []): ContainerOccupancy
     {
         return DB::transaction(function () use ($container, $charge, $location, $photos) {
+            // Nur der erste Klick zählt: "frei/beim Kunden -> belegt" in einem einzigen Datenbank-Schritt.
+            // Hat ein anderer den Container inzwischen belegt, ändert sich keine Zeile.
+            $claimed = Container::whereKey($container->id)
+                ->where('status', '!=', ContainerStatus::Occupied->value)
+                ->update(['status' => ContainerStatus::Occupied->value, 'updated_at' => now()]);
+            if ($claimed === 0) {
+                throw new ContainerOccupiedException("{$container->label()} ist inzwischen schon belegt. Bitte die Seite neu laden.");
+            }
+
             $occupancy = $container->occupancies()->create([
                 'charge_id' => $charge?->id,
                 'location' => $location,
@@ -98,6 +109,16 @@ class ContainerService
     public static function release(Container $container): array
     {
         return DB::transaction(function () use ($container) {
+            // Doppelt gedrückt? Nur freigeben, wenn er in diesem Moment noch belegt ist.
+            $claimed = Container::whereKey($container->id)
+                ->where('status', ContainerStatus::Occupied->value)
+                ->update(['status' => ContainerStatus::Free->value, 'updated_at' => now()]);
+            if ($claimed === 0) {
+                $container->refresh();
+
+                return ['charge' => null, 'remaining' => [], 'disposed' => false];
+            }
+
             $occupancy = $container->currentOccupancy;
             $charge = $occupancy?->charge;
 
@@ -192,6 +213,28 @@ class ContainerService
     }
 
     // ---------- Hilfen ----------
+
+    /**
+     * Ist der Container mit einer ANDEREN Charge belegt? Gibt deren Nummer zurück, sonst null.
+     * "Charge unbekannt" zählt nicht – die Zuordnung ist ja gerade erwünscht.
+     */
+    public static function occupyingChargeNumber(Container $container, Charge $charge): ?string
+    {
+        $occupancy = $container->currentOccupancy()->first();
+        if ($occupancy && $occupancy->charge_id !== null && $occupancy->charge_id !== $charge->id) {
+            return Charge::withTrashed()->find($occupancy->charge_id)?->number ?? 'einer anderen Charge';
+        }
+
+        // Ältere Einträge ohne Belegung: Lagerort an einer anderen offenen Charge
+        $occupying = array_map(fn (ChargeStatus $s) => $s->value, array_filter(ChargeStatus::cases(), fn ($s) => $s->occupiesContainers()));
+        $other = ChargeLocation::where('container_id', $container->id)
+            ->where('type', LocationType::Container->value)
+            ->where('charge_id', '!=', $charge->id)
+            ->whereHas('charge', fn ($q) => $q->whereIn('status', $occupying))
+            ->with('charge')->first();
+
+        return $other?->charge->number;
+    }
 
     /** Container-Nummern, die noch mit dieser Charge belegt sind */
     public static function openContainerNumbers(Charge $charge): array

@@ -3,13 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Enums\LocationType;
+use App\Exceptions\ContainerOccupiedException;
 use App\Models\Charge;
 use App\Models\ChargeLocation;
 use App\Models\CollectionHeap;
-use App\Services\ChargeRules;
+use App\Models\Container;
 use App\Services\ContainerService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -53,24 +55,34 @@ class ChargeLocationController extends Controller
             return back()->with('status', 'Dieses Sammelhaufwerk ist schon als Lagerort eingetragen.');
         }
 
-        $location = $charge->locations()->create($data);
-        $location->load('container', 'heap');
-        $charge->logEvent('location', null, 'Lagerort hinzugefügt: '.$location->label());
-
-        // Abgleich: Lagerort "Container" = Container belegt mit dieser Charge (Mike, 24.11.2026)
+        // Ein Container kann nicht doppelt belegt werden (Mike, 24.11.2026 – vorher nur Warnung)
         if ($type === LocationType::Container) {
-            ContainerService::onChargeLocationAdded($charge, $location->container);
+            $container = Container::findOrFail($data['container_id']);
+            if (($other = ContainerService::occupyingChargeNumber($container, $charge)) !== null) {
+                throw ValidationException::withMessages([
+                    'container_id' => "{$container->label()} ist schon mit {$other} belegt. Er muss erst entleert und freigegeben werden.",
+                ]);
+            }
         }
 
-        // Warnung, wenn der Container an einer anderen offenen Charge hängt (blockiert nicht)
-        $charge->load('locations');
-        $conflicts = ChargeRules::containerConflicts($charge);
-        $message = 'Lagerort wurde hinzugefügt.';
-        if ($type === LocationType::Container && isset($conflicts[$location->container->number])) {
-            $message .= ' Achtung: Container '.$location->container->number.' hängt auch an '.implode(', ', $conflicts[$location->container->number]).'.';
+        try {
+            $location = DB::transaction(function () use ($charge, $data, $type) {
+                $location = $charge->locations()->create($data);
+                $location->load('container', 'heap');
+                $charge->logEvent('location', null, 'Lagerort hinzugefügt: '.$location->label());
+
+                // Abgleich: Lagerort "Container" = Container belegt mit dieser Charge (Mike, 24.11.2026)
+                if ($type === LocationType::Container) {
+                    ContainerService::onChargeLocationAdded($charge, $location->container);
+                }
+
+                return $location;
+            });
+        } catch (ContainerOccupiedException $e) {
+            throw ValidationException::withMessages(['container_id' => $e->getMessage()]);
         }
 
-        return back()->with('status', $message);
+        return back()->with('status', 'Lagerort wurde hinzugefügt: '.$location->label().'.');
     }
 
     public function destroy(Charge $charge, ChargeLocation $location): RedirectResponse

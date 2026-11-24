@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\ContainerStatus;
+use App\Exceptions\ContainerOccupiedException;
 use App\Models\Charge;
 use App\Models\Container;
 use App\Models\ContainerPhoto;
@@ -89,7 +90,10 @@ class DriverContainerController extends Controller
 
     public function store(Request $request, Container $container): RedirectResponse
     {
-        abort_if($container->status === ContainerStatus::Occupied, 400, 'Der Container ist schon belegt.');
+        if ($container->status === ContainerStatus::Occupied) {
+            return redirect()->route('fahrer.container', $container)
+                ->withErrors(['charge' => "Container {$container->number} ist schon belegt. Erst „Entleert – freigeben“."]);
+        }
 
         $selectable = ContainerService::selectableCharges()->pluck('id')->map(fn ($id) => (string) $id)->all();
         $data = $request->validate([
@@ -103,7 +107,12 @@ class DriverContainerController extends Controller
         ]);
 
         $charge = $data['charge'] === 'unbekannt' ? null : Charge::findOrFail($data['charge']);
-        ContainerService::occupy($container, $charge, $data['location'] ?? null, $request->file('photos', []));
+        try {
+            ContainerService::occupy($container, $charge, $data['location'] ?? null, $request->file('photos', []));
+        } catch (ContainerOccupiedException $e) {
+            // Jemand anderes war schneller
+            return redirect()->route('fahrer.container', $container)->withErrors(['charge' => $e->getMessage()]);
+        }
 
         return redirect()->route('fahrer.container', $container)->with('status', $charge
             ? "Container {$container->number} ist jetzt belegt mit {$charge->number}."
@@ -113,7 +122,9 @@ class DriverContainerController extends Controller
     /** "Entleert – Container freigeben" */
     public function release(Container $container): RedirectResponse
     {
-        abort_unless($container->status === ContainerStatus::Occupied, 400, 'Der Container ist nicht belegt.');
+        if ($container->status !== ContainerStatus::Occupied) {
+            return redirect()->route('fahrer.container', $container)->with('status', "Container {$container->number} ist schon frei.");
+        }
         $result = ContainerService::release($container);
 
         $message = "Container {$container->number} ist wieder frei.";

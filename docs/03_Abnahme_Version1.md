@@ -34,7 +34,7 @@ Legende: ✅ automatisch geprüft (Test läuft bei `php artisan test`) · 🖥 v
 | Nur Tonnen bei Grube Linden | ✅ |
 | Zusätzlich: Ausführung (Regie/Leistung/Festpreis) Pflicht vor Freigabe | ✅ |
 
-Gesamt: **135 automatische Tests**, alle grün (`php artisan test`, Stand 24.11.2026).
+Gesamt: **139 automatische Tests**, alle grün (`php artisan test`, Stand 24.11.2026).
 
 ## Änderungen gegenüber dem ursprünglichen Auftrag (von Mike entschieden)
 
@@ -81,6 +81,7 @@ Abnahme laut Arbeitsanweisung Kap. 9: „Haufwerk 2026-xx komplett durchspielen�
 | „Entleert – freigeben“ → letzter Container → Charge „Entsorgt“ + Benachrichtigung (auch mit Warnung) | ✅ 🖥 |
 | Erste Belegung → „Läuft“ (bei Freigegeben/Angekündigt) | ✅ |
 | Lagerort „Container“ im Büro = Belegt beim Fahrer | ✅ |
+| Keine Doppelbelegung: belegter Container für andere Charge gesperrt, bei gleichzeitigen Klicks zählt nur der erste | ✅ |
 | Glocke mit Zähler + Liste für Vollzugriff, fällige Wiedervorlagen | ✅ |
 | Fahrer sehen nur Container + freigegebene Charge-Angaben, keine Dokumente | ✅ |
 | Am Handy mit echter Kamera und GPS testen | 👤 nach dem Livegang (GPS braucht HTTPS) |

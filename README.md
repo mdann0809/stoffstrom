@@ -91,7 +91,7 @@ Die Startseite zeigt die Chargen mit Suche und Statusfilter. Die Regeln (Arbeits
 | Ausführung (Regie / Leistung / Festpreis) | gesperrt, bis sie festgelegt ist; roter Hinweis ab „Beauftragt“ |
 | Einstufung über dem Ziel | rote Warnung, blockiert aber nicht |
 | Grube Linden | Menge nur in Tonnen |
-| Container an anderer offener Charge | gelbe Warnung |
+| Container mit anderer Charge belegt | gesperrt (keine Doppelbelegung), erst nach „Entleert – freigeben“ wieder wählbar |
 
 Charge-Nummern werden automatisch vergeben: `CH-JJJJ-NNNN`, fortlaufend pro Jahr.
 

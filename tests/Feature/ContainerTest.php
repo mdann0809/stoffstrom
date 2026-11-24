@@ -6,12 +6,14 @@ use App\Enums\ChargeStatus;
 use App\Enums\ContainerStatus;
 use App\Enums\DocumentCategory;
 use App\Enums\LocationType;
+use App\Exceptions\ContainerOccupiedException;
 use App\Models\Charge;
 use App\Models\ConstructionSite;
 use App\Models\Container;
 use App\Models\Customer;
 use App\Models\DisposalSite;
 use App\Models\User;
+use App\Services\ContainerService;
 use App\Services\NotificationCenter;
 use Database\Seeders\MasterDataSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -236,6 +238,77 @@ class ContainerTest extends TestCase
         $this->actingAs($this->admin)->delete("/chargen/{$charge->id}/lagerorte/{$location->id}");
         $this->assertSame(ContainerStatus::Free, $container->fresh()->status);
         $this->assertNull($container->fresh()->currentOccupancy);
+    }
+
+    // ---------- Keine Doppelbelegung (Mike, 24.11.2026) ----------
+
+    public function test_buero_kann_belegten_container_nicht_zweiter_charge_geben(): void
+    {
+        $first = $this->charge(ChargeStatus::Running);
+        $second = $this->charge(ChargeStatus::Ordered);
+        $container = $this->container();
+        $this->actingAs($this->driver)->post("/fahrer/container/{$container->id}/belegen", ['charge' => $first->id]);
+
+        $this->actingAs($this->admin)->get("/chargen/{$second->id}")->assertSee('belegt mit '.$first->number);
+        $this->actingAs($this->admin)->post("/chargen/{$second->id}/lagerorte", ['type' => 'container', 'container_id' => $container->id])
+            ->assertSessionHasErrors(['container_id' => "Container 07 (20 m³) ist schon mit {$first->number} belegt. Er muss erst entleert und freigegeben werden."]);
+        $this->assertSame([], $second->fresh()->containerIds());
+        $this->assertSame($first->id, $container->fresh()->currentOccupancy->charge_id);
+
+        // Nach dem Freigeben geht es
+        $this->actingAs($this->driver)->post("/fahrer/container/{$container->id}/freigeben");
+        $this->actingAs($this->admin)->post("/chargen/{$second->id}/lagerorte", ['type' => 'container', 'container_id' => $container->id])
+            ->assertSessionHasNoErrors();
+        $this->assertSame($second->id, $container->fresh()->currentOccupancy->charge_id);
+    }
+
+    public function test_buero_darf_container_charge_unbekannt_zuordnen(): void
+    {
+        $container = $this->container();
+        $this->actingAs($this->driver)->post("/fahrer/container/{$container->id}/belegen", ['charge' => 'unbekannt']);
+        $charge = $this->charge(ChargeStatus::Ordered);
+
+        $this->actingAs($this->admin)->post("/chargen/{$charge->id}/lagerorte", ['type' => 'container', 'container_id' => $container->id])
+            ->assertSessionHasNoErrors();
+        $this->assertSame($charge->id, $container->fresh()->currentOccupancy->charge_id);
+        $this->assertSame(1, $container->occupancies()->count(), 'keine zweite Belegung');
+    }
+
+    public function test_gleichzeitiges_belegen_nur_der_erste_zaehlt(): void
+    {
+        $charge = $this->charge(ChargeStatus::Running);
+        $container = $this->container();
+
+        // Fahrer 2 hat die Seite noch mit "frei" offen ...
+        $stale = Container::find($container->id);
+        // ... Fahrer 1 belegt zuerst
+        $this->actingAs($this->driver);
+        ContainerService::occupy($container, $charge);
+
+        $this->expectException(ContainerOccupiedException::class);
+        try {
+            ContainerService::occupy($stale, null);
+        } finally {
+            $this->assertSame(1, $container->occupancies()->count());
+            $this->assertSame($charge->id, $container->fresh()->currentOccupancy->charge_id);
+        }
+    }
+
+    public function test_belegen_eines_belegten_containers_wird_abgelehnt(): void
+    {
+        $charge = $this->charge(ChargeStatus::Running);
+        $container = $this->container();
+        $this->actingAs($this->driver)->post("/fahrer/container/{$container->id}/belegen", ['charge' => $charge->id]);
+
+        $this->actingAs($this->driver)->post("/fahrer/container/{$container->id}/belegen", ['charge' => 'unbekannt'])
+            ->assertRedirect("/fahrer/container/{$container->id}")->assertSessionHasErrors('charge');
+        $this->assertSame(1, $container->occupancies()->count());
+
+        // Doppelt "freigeben" gedrückt: zweites Mal freundlich, ohne doppelten Verlauf
+        $this->actingAs($this->driver)->post("/fahrer/container/{$container->id}/freigeben");
+        $this->actingAs($this->driver)->post("/fahrer/container/{$container->id}/freigeben")
+            ->assertSessionHas('status', 'Container 07 ist schon frei.');
+        $this->assertSame(1, $container->events()->where('type', 'released')->count());
     }
 
     // ---------- Rechte ----------

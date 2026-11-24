@@ -183,7 +183,7 @@ Betreiber dieser Gruben: Sand- und Kieswerk Rauscheröd Ulrich Alex GmbH. Fremde
 
 ### 5.5 Lagerorte
 - Eine Charge kann an **mehreren Lagerorten** liegen, insbesondere **verteilt auf mehrere Container**.
-- Hängt ein Container bereits an einer anderen offenen Charge, warnt die App.
+- ~~Hängt ein Container bereits an einer anderen offenen Charge, warnt die App.~~ **Geändert am 24.11.2026 (Mike): Ein Container kann nicht doppelt belegt werden.** Ist er mit einer anderen Charge belegt, sperrt die App den Lagerort (Meldung mit der Charge-Nr.). Erst nach „Entleert – freigeben“ ist er wieder frei. Bei gleichzeitigen Klicks zählt nur der erste. Jede Containernummer gibt es nur einmal.
 
 ### 5.6 AVV-Abfallschlüssel
 - Die **vollständige Liste aus der amtlichen Anlage der Abfallverzeichnis-Verordnung (AVV)** übernehmen, also Schlüssel + Bezeichnung. **Nicht aus dem Gedächtnis erzeugen.** Quelle prüfen und im Code dokumentieren.

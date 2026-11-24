@@ -262,7 +262,10 @@
                                     <select id="container_id" name="container_id">
                                         <option value="">– bitte wählen –</option>
                                         @foreach ($containers as $container)
-                                            <option value="{{ $container->id }}">{{ $container->label() }}</option>
+                                            @php($belegtMit = $container->currentOccupancy?->charge_id && $container->currentOccupancy->charge_id !== $charge->id ? ($container->currentOccupancy->charge?->number ?? 'anderer Charge') : null)
+                                            <option value="{{ $container->id }}" @disabled($belegtMit)>
+                                                {{ $container->label() }} · {{ $belegtMit ? 'belegt mit '.$belegtMit : ($container->currentOccupancy ? 'belegt, Charge unbekannt' : $container->status->label()) }}
+                                            </option>
                                         @endforeach
                                     </select>
                                     @if ($containers->isEmpty())

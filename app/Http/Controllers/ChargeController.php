@@ -93,7 +93,7 @@ class ChargeController extends Controller
             'releaseBlocked' => ChargeRules::releaseProblems($charge) !== [],
             'classificationTooHigh' => ChargeRules::classificationTooHigh($charge),
             'containerConflicts' => ChargeRules::containerConflicts($charge),
-            'containers' => Container::where('is_active', true)->ordered()->get(),
+            'containers' => Container::with('currentOccupancy.charge')->where('is_active', true)->ordered()->get(),
             'openHeaps' => CollectionHeap::whereIn('status', [HeapStatus::Filling->value, HeapStatus::ToSample->value, HeapStatus::Sampled->value])->orderBy('number')->get(),
         ]);
     }

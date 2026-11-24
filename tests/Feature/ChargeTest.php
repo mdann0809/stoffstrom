@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\ChargeStatus;
 use App\Enums\DocumentCategory;
 use App\Enums\ExecutionType;
+use App\Enums\LocationType;
 use App\Models\AuditLog;
 use App\Models\Charge;
 use App\Models\Classification;
@@ -489,20 +490,24 @@ class ChargeTest extends TestCase
 
     // ---------- 5.5 Lagerorte ----------
 
-    public function test_container_an_anderer_offener_charge_wird_gewarnt(): void
+    public function test_container_an_anderer_offener_charge_wird_gesperrt(): void
     {
+        // Seit 24.11.2026 Sperre statt Warnung (Mike): ein Container kann nicht doppelt belegt werden
         $container = Container::create(['number' => '07', 'size_m3' => 20]);
         $first = $this->charge();
         $second = $this->charge();
 
         $this->actingAs($this->admin)->post("/chargen/{$first->id}/lagerorte", ['type' => 'container', 'container_id' => $container->id]);
         $this->actingAs($this->admin)->post("/chargen/{$second->id}/lagerorte", ['type' => 'container', 'container_id' => $container->id])
-            ->assertSessionHas('status', fn ($m) => str_contains($m, 'Achtung: Container 07 hängt auch an '.$first->number));
+            ->assertSessionHasErrors('container_id');
+        $this->assertSame([], $second->fresh()->containerIds());
 
+        // Alte Einträge (vor dem Abgleich) zeigen weiterhin die Warnung
+        $second->locations()->create(['type' => LocationType::Container, 'container_id' => $container->id]);
         $this->assertSame(['07' => [$first->number]], ChargeRules::containerConflicts($second->fresh()));
         $this->actingAs($this->admin)->get("/chargen/{$second->id}")->assertSee('Container 07 hängt auch an einer anderen offenen Charge');
 
-        // Ist die erste Charge entsorgt, ist der Container wieder frei
+        // Ist die erste Charge entsorgt, gibt es keinen Konflikt mehr
         $first->forceFill(['status' => ChargeStatus::Disposed])->save();
         $this->assertSame([], ChargeRules::containerConflicts($second->fresh()));
     }
