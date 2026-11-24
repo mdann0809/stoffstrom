@@ -78,6 +78,9 @@ class Charge extends Model
     /** Überdeckungsmaterial gibt es nur in diesen Einstufungen (Mike, 24.11.2026) */
     public const COVER_MATERIAL_CLASSIFICATIONS = ['Z0', 'Z1.1'];
 
+    /** Standard-Nachfragezeitraum: Wiedervorlage neuer Chargen in 14 Tagen (Mike, 24.11.2026) */
+    public const FOLLOW_UP_DAYS = 14;
+
     /** Erlaubte Mengeneinheiten: gespeicherter Wert => Anzeige */
     public const UNITS = ['t' => 't', 'm3' => 'm³'];
 
@@ -285,7 +288,7 @@ class Charge extends Model
     /** Warum entfällt dieser Schritt? null = entfällt nicht */
     public function stepSkipReason(ChargeStatus $status): ?string
     {
-        if ($this->greenfield && in_array($status, [ChargeStatus::Sampling, ChargeStatus::Declaration], true)) {
+        if ($this->greenfield && in_array($status, [ChargeStatus::Sampling, ChargeStatus::Sampled, ChargeStatus::Declaration], true)) {
             return 'Z0 „grüne Wiese“';
         }
         if ($this->isOwnDisposal() && in_array($status, [ChargeStatus::Request, ChargeStatus::DisposerOffer], true)) {
@@ -299,7 +302,7 @@ class Charge extends Model
     public function documentSkipReason(DocumentCategory $category): ?string
     {
         return match ($category) {
-            DocumentCategory::SamplingReport, DocumentCategory::Analysis => $this->stepSkipReason(ChargeStatus::Sampling),
+            DocumentCategory::Analysis => $this->stepSkipReason(ChargeStatus::Declaration),
             DocumentCategory::Request, DocumentCategory::DisposerOffer => $this->stepSkipReason(ChargeStatus::Request),
             default => null,
         };

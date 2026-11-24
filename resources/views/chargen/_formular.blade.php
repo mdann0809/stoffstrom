@@ -166,7 +166,7 @@
         <x-haken name="scheduled_is_week" label="Nur die Kalenderwoche zählt (Anzeige als „KW …“)" :checked="$charge->scheduled_is_week" />
     </div>
     <x-feld name="follow_up_date" label="Wiedervorlage" type="date" :value="$charge->follow_up_date?->format('Y-m-d')"
-            hilfe="z. B. zum Nachfassen bei „Angebot an Kunde“" />
+            hilfe="Standard: in 14 Tagen nachfragen. Datum bei Bedarf ändern." />
 </div>
 
 <x-feld name="driver_notes" label="Hinweise für Fahrer" type="textarea" :value="$charge->driver_notes"

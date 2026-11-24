@@ -5,10 +5,10 @@ namespace App\Enums;
 /**
  * Dokument-Kategorien (Kap. 4.3) – in der zeitlichen Reihenfolge des Vorgangs (Mike, 24.11.2026).
  * Die Reihenfolge der Fälle hier bestimmt die Reihenfolge in Checkliste, Liste und Auswahl.
+ * Das Probenahmeprotokoll ist immer Teil der Deklaration – kein eigenes Dokument (Mike, 24.11.2026).
  */
 enum DocumentCategory: string
 {
-    case SamplingReport = 'sampling_report';
     case Analysis = 'analysis';
     case Characterization = 'characterization';
     case Request = 'request';
@@ -24,7 +24,6 @@ enum DocumentCategory: string
     public function label(): string
     {
         return match ($this) {
-            self::SamplingReport => 'Probenahmeprotokoll',
             self::Analysis => 'Deklaration / Analytik',
             self::Characterization => 'Grundlegende Charakterisierung',
             self::Request => 'Anfrage (an Entsorger)',

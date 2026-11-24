@@ -4,7 +4,7 @@ namespace App\Enums;
 
 /**
  * Status einer Charge – in der zeitlichen Reihenfolge des Vorgangs (Mike, 24.11.2026):
- * Anfall → Probenahme → Deklaration → Anfrage Entsorger → Angebot Entsorger → Angebot an Kunde
+ * Anfall → Probenahme → Probenahme erfolgt (Labor erstellt die Werte, bis zu 3 Wochen) → Deklaration → Anfrage Entsorger → Angebot Entsorger → Angebot an Kunde
  * → Beauftragt → Freigegeben → Angekündigt → Läuft → Entsorgt → Abgerechnet → Abgeschlossen
  * Dazu "Nicht beauftragt" (Archiv für Angebote ohne Auftrag, jederzeit reaktivierbar).
  *
@@ -14,6 +14,7 @@ enum ChargeStatus: string
 {
     case Arising = 'arising';
     case Sampling = 'sampling';
+    case Sampled = 'sampled';
     case Declaration = 'declaration';
     case Request = 'request';
     case DisposerOffer = 'disposer_offer';
@@ -32,6 +33,7 @@ enum ChargeStatus: string
         return match ($this) {
             self::Arising => 'Anfall',
             self::Sampling => 'Probenahme',
+            self::Sampled => 'Probenahme erfolgt',
             self::Declaration => 'Deklaration',
             self::Request => 'Anfrage Entsorger',
             self::DisposerOffer => 'Angebot Entsorger',
@@ -53,6 +55,7 @@ enum ChargeStatus: string
         return match ($this) {
             self::Arising => ['#f3f0ea', '#5a4a32'],
             self::Sampling => ['#fdf3e1', '#6b4a10'],
+            self::Sampled => ['#fbe9c8', '#5e3d00'],
             self::Declaration => ['#fbece2', '#7a3b12'],
             self::Request => ['#eef1f4', '#3d4b58'],
             self::DisposerOffer => ['#f4effc', '#5b3a94'],
@@ -72,7 +75,7 @@ enum ChargeStatus: string
     public static function flow(): array
     {
         return [
-            self::Arising, self::Sampling, self::Declaration,
+            self::Arising, self::Sampling, self::Sampled, self::Declaration,
             self::Request, self::DisposerOffer, self::Offered, self::Ordered, self::Released,
             self::Announced, self::Running, self::Disposed, self::Invoiced, self::Completed,
         ];
@@ -115,7 +118,7 @@ enum ChargeStatus: string
     {
         return [
             'offen' => ['Offen', array_values(array_filter(self::cases(), fn ($s) => ! $s->isArchived()))],
-            'vorbereitung' => ['Anfall / Probenahme / Deklaration', [self::Arising, self::Sampling, self::Declaration]],
+            'vorbereitung' => ['Anfall / Probenahme / Deklaration', [self::Arising, self::Sampling, self::Sampled, self::Declaration]],
             'angebot' => ['Anfrage / Angebot', [self::Request, self::DisposerOffer, self::Offered]],
             'lauf' => ['Freigegeben / laufend', [self::Released, self::Announced, self::Running]],
             'abrechnung' => ['Entsorgt / abgerechnet', [self::Disposed, self::Invoiced]],

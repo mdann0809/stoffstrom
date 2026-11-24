@@ -56,7 +56,12 @@ class ChargeController extends Controller
 
     public function create(Request $request): View
     {
-        $charge = new Charge(['construction_site_id' => $request->integer('baustelle') ?: null, 'quantity_unit' => 't']);
+        $charge = new Charge([
+            'construction_site_id' => $request->integer('baustelle') ?: null,
+            'quantity_unit' => 't',
+            // Standard-Nachfragezeitraum 14 Tage (Mike, 24.11.2026) – im Formular änderbar
+            'follow_up_date' => today()->addDays(Charge::FOLLOW_UP_DAYS),
+        ]);
 
         return view('chargen.create', $this->formData($charge));
     }

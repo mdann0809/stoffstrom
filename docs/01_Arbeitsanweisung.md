@@ -116,13 +116,13 @@ Benutzer, Änderungsprotokoll, Benachrichtigungen
 | Lagerorte | Mehrfachauswahl, siehe 5.5 |
 | Status | siehe 5.1 |
 | Termin | geplante KW oder Datum der Abfuhr |
-| Wiedervorlage | Datum, v. a. bei Status „Angebot an Kunde“ |
+| Wiedervorlage | Datum; Standard-Nachfragezeitraum **14 Tage** – neue Chargen bekommen die Wiedervorlage in 14 Tagen vorgeschlagen (Mike, 24.11.2026) |
 | Grund Nicht-Beauftragung | optional (z. B. zu teuer, anderer Entsorger) |
 | Hinweise für Fahrer | Freitext, erscheint auf dem Steckbrief |
 
 ### 4.3 Dokumente
 - Upload per Drag & Drop und am Handy direkt per Kamera.
-- Kategorien in der zeitlichen Reihenfolge des Vorgangs (Mike, 24.11.2026): **Probenahmeprotokoll · Deklaration/Analytik · Grundlegende Charakterisierung · Anfrage (an Entsorger) · Angebot Entsorger · Angebot an Kunde · Auftrag/Unterlagen · VE (Verantwortliche Erklärung) · Entsorgungsnachweis · Rechnung · Foto · Sonstiges**. In dieser Reihenfolge erscheinen sie in der Checkliste, in der Dateiliste und in der Auswahl beim Hochladen.
+- Kategorien in der zeitlichen Reihenfolge des Vorgangs (Mike, 24.11.2026): **Deklaration/Analytik (enthält immer das Probenahmeprotokoll, kein eigenes Dokument) · Grundlegende Charakterisierung · Anfrage (an Entsorger) · Angebot Entsorger · Angebot an Kunde · Auftrag/Unterlagen · VE (Verantwortliche Erklärung) · Entsorgungsnachweis · Rechnung · Foto · Sonstiges**. In dieser Reihenfolge erscheinen sie in der Checkliste, in der Dateiliste und in der Auswahl beim Hochladen.
 - Erlaubt: PDF, Bilder (JPG/PNG/HEIC), E-Mails (`.msg`, `.eml`), Office-Dateien. Größenlimit festlegen und mit Mike abstimmen.
 - Dateien liegen **außerhalb des öffentlichen Web-Verzeichnisses** und werden nur nach Login-Prüfung ausgeliefert.
 
@@ -135,11 +135,12 @@ Benutzer, Änderungsprotokoll, Benachrichtigungen
 ## 5. Fachregeln (wichtig, bitte mit automatischen Tests absichern)
 
 ### 5.1 Status einer Charge
-`Anfall → Probenahme → Deklaration → Anfrage Entsorger → Angebot Entsorger → Angebot an Kunde → Beauftragt → Freigegeben → Angekündigt → Läuft → Entsorgt → Abgerechnet → Abgeschlossen`
+`Anfall → Probenahme → Probenahme erfolgt → Deklaration → Anfrage Entsorger → Angebot Entsorger → Angebot an Kunde → Beauftragt → Freigegeben → Angekündigt → Läuft → Entsorgt → Abgerechnet → Abgeschlossen`
 
 Das ist der zeitliche Ablauf einer Charge (Mike, 24.11.2026): Anfall auf der Baustelle, Probenahme, Deklaration mit Bewertung und Einstufung, Anfrage beim jeweiligen Entsorger, Angebot des Entsorgers an uns, unser Angebot an den Kunden, Auftrag, Abfuhr und Entsorgung, Abrechnung, Abschluss.
 
-- **Z0 „grüne Wiese“:** Probenahme und Deklaration entfallen (siehe 4.2). Die beiden Schritte erscheinen als „entfällt“ und lassen sich nicht setzen.
+- **Probenahme erfolgt:** Die Probe ist genommen, das Labor erstellt die Werte (kann bis zu drei Wochen dauern).
+- **Z0 „grüne Wiese“:** Probenahme, Probenahme erfolgt und Deklaration entfallen (siehe 4.2). Die beiden Schritte erscheinen als „entfällt“ und lassen sich nicht setzen.
 - **Z0 und Z1.1 – wir sind der Entsorger:** „Anfrage Entsorger“ und „Angebot Entsorger“ entfallen. Als Ziel ist nur eine eigene Grube bzw. ein eigenes Lager erlaubt (5.3). Für Material, das zu uns in die Grube gefahren wird, erstellen wir ein **Angebot an den Kunden**; es wird an der Charge abgelegt (Mike, 24.11.2026).
 - **Deklaration kommt vom Kunden:** Oft schickt der Kunde die Deklaration mit den Analysen schon mit der Anfrage. Dann startet die Charge beim Anlegen direkt bei „Anfrage Entsorger“ – bzw. bei Z0/Z1.1 bei „Angebot an Kunde“.
 - **Abgerechnet:** Rechnung ist raus. Die Charge bleibt offen, bis die Unterlagen vollständig sind (**Abgeschlossen**).

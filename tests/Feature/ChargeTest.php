@@ -291,16 +291,28 @@ class ChargeTest extends TestCase
     public function test_ablauf_in_zeitlicher_reihenfolge(): void
     {
         $this->assertSame([
-            'Anfall', 'Probenahme', 'Deklaration', 'Anfrage Entsorger', 'Angebot Entsorger', 'Angebot an Kunde',
+            'Anfall', 'Probenahme', 'Probenahme erfolgt', 'Deklaration', 'Anfrage Entsorger', 'Angebot Entsorger', 'Angebot an Kunde',
             'Beauftragt', 'Freigegeben', 'Angekündigt', 'Läuft', 'Entsorgt', 'Abgerechnet', 'Abgeschlossen',
         ], array_map(fn (ChargeStatus $s) => $s->label(), ChargeStatus::flow()));
 
         // Dokumente in derselben Reihenfolge
         $this->assertSame([
-            'Probenahmeprotokoll', 'Deklaration / Analytik', 'Grundlegende Charakterisierung', 'Anfrage (an Entsorger)',
+            'Deklaration / Analytik', 'Grundlegende Charakterisierung', 'Anfrage (an Entsorger)',
             'Angebot Entsorger', 'Angebot an Kunde', 'Auftrag / Unterlagen', 'VE (Verantwortliche Erklärung)',
             'Entsorgungsnachweis', 'Rechnung', 'Foto', 'Sonstiges',
         ], array_values(DocumentCategory::options()));
+    }
+
+    public function test_probenahme_erfolgt_und_wiedervorlage_standard_14_tage(): void
+    {
+        $charge = $this->charge();
+        $this->setStatus($charge, ChargeStatus::Sampled)->assertSessionHasNoErrors();
+        $this->assertSame('Probenahme erfolgt', $charge->fresh()->status->label());
+
+        // Das Formular "Neue Charge" schlägt die Wiedervorlage in 14 Tagen vor
+        Carbon::setTestNow('2026-11-24 09:00');
+        $this->actingAs($this->admin)->get('/chargen/create')->assertSee('value="2026-12-08"', false);
+        Carbon::setTestNow();
     }
 
     public function test_deklaration_vom_kunden_startet_bei_anfrage_entsorger(): void
@@ -337,6 +349,7 @@ class ChargeTest extends TestCase
         $charge = $this->charge(['greenfield' => true, 'classification_id' => $this->einstufung('Z0')->id]);
 
         $this->setStatus($charge, ChargeStatus::Sampling)->assertSessionHasErrors('status');
+        $this->setStatus($charge, ChargeStatus::Sampled)->assertSessionHasErrors('status');
         $this->setStatus($charge, ChargeStatus::Declaration)->assertSessionHasErrors('status');
         $this->assertSame(ChargeStatus::Arising, $charge->fresh()->status);
 
