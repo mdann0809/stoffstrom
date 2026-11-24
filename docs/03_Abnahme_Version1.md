@@ -34,7 +34,7 @@ Legende: ✅ automatisch geprüft (Test läuft bei `php artisan test`) · 🖥 v
 | Nur Tonnen bei Grube Linden | ✅ |
 | Zusätzlich: Ausführung (Regie/Leistung/Festpreis) Pflicht vor Freigabe | ✅ |
 
-Gesamt: **124 automatische Tests**, alle grün (`php artisan test`, Stand 24.11.2026).
+Gesamt: **123 automatische Tests**, alle grün (`php artisan test`, Stand 24.11.2026).
 
 ## Änderungen gegenüber dem ursprünglichen Auftrag (von Mike entschieden)
 
