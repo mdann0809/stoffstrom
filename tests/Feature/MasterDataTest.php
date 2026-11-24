@@ -6,6 +6,7 @@ use App\Models\Classification;
 use App\Models\ConstructionSite;
 use App\Models\Customer;
 use App\Models\DisposalSite;
+use App\Models\Operator;
 use App\Models\User;
 use Database\Seeders\MasterDataSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -171,6 +172,27 @@ class MasterDataTest extends TestCase
     }
 
     // ---------- Entsorgungsstellen ----------
+
+    public function test_betreiber_loeschen_nur_ohne_entsorgungsstellen(): void
+    {
+        $admin = User::factory()->create();
+        $own = Operator::where('name', 'Sand- und Kieswerk Rauscheröd Ulrich Alex GmbH')->firstOrFail();
+        $unused = Operator::create(['name' => 'Alte Deponie GmbH']);
+
+        $this->actingAs($admin)->get('/betreiber')->assertSee('nicht löschbar')->assertSee(route('betreiber.destroy', $unused));
+
+        $this->actingAs($admin)->delete("/betreiber/{$own->id}")->assertSessionHasErrors('loeschen');
+        $this->assertFalse($own->fresh()->trashed());
+
+        $this->actingAs($admin)->delete("/betreiber/{$unused->id}")->assertSessionHasNoErrors();
+        $this->assertTrue($unused->fresh()->trashed());
+        $this->actingAs($admin)->get('/papierkorb')->assertSee('Alte Deponie GmbH');
+        $this->actingAs($admin)->post("/papierkorb/betreiber/{$unused->id}/wiederherstellen");
+        $this->assertFalse($unused->fresh()->trashed());
+
+        // Nur Vollzugriff
+        $this->actingAs(User::factory()->readOnly()->create())->delete("/betreiber/{$unused->id}")->assertForbidden();
+    }
 
     public function test_entsorgungsstelle_braucht_mindestens_eine_einheit(): void
     {

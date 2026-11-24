@@ -4,6 +4,15 @@
  * Bewusst einfaches CSS ohne Build-Schritt.
  */
 
+/* Schrift Inter, selbst gehostet (keine externen Aufrufe, DSGVO). Version 4.1, SIL Open Font License: public/fonts/Inter-LICENSE.txt */
+@font-face {
+    font-family: Inter;
+    src: url('../fonts/InterVariable.woff2') format('woff2');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+
 :root {
     --blau: #0075ae;
     --dunkelblau: #00496d;

@@ -10,7 +10,7 @@
     var W = 900, H = 1600;      // Bildgröße (9:16)
     var P = 44;                 // Rand außen
     var FOOTER = 84;            // Platz für die Fußzeile (2 Zeilen)
-    var FONT = '"Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
+    var FONT = 'Inter, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
     var C = {
         blau: '#0075ae', dunkel: '#00496d', text: '#1b2733', grau: '#3d4b58', leise: '#55636f',
         rand: '#b7c4cf', hellblau: '#e3f0f7', gelbHg: '#fff7ec', gelbRand: '#e8b45f', braun: '#6b4000',
@@ -267,8 +267,14 @@
         }
     }
 
-    var logo = new Image();
-    logo.onload = function () { render(logo); };
-    logo.onerror = function () { render(null); };
-    logo.src = data.logo;
+    // Erst Schrift Inter (normal + fett) laden, dann das Logo, dann zeichnen
+    var fontsReady = document.fonts && document.fonts.load
+        ? Promise.all([document.fonts.load('400 30px Inter'), document.fonts.load('700 30px Inter')]).catch(function () {})
+        : Promise.resolve();
+    fontsReady.then(function () {
+        var logo = new Image();
+        logo.onload = function () { render(logo); };
+        logo.onerror = function () { render(null); };
+        logo.src = data.logo;
+    });
 })();

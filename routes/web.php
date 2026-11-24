@@ -101,6 +101,7 @@ Route::middleware('auth')->group(function () {
         Route::delete('/chargen/{charge}', [TrashController::class, 'deleteCharge'])->name('chargen.destroy');
         Route::delete('/baustellen/{site}', [TrashController::class, 'deleteSite'])->name('baustellen.destroy');
         Route::delete('/kunden/{customer}', [TrashController::class, 'deleteCustomer'])->name('kunden.destroy');
+        Route::delete('/betreiber/{operator}', [TrashController::class, 'deleteOperator'])->name('betreiber.destroy');
         Route::get('/papierkorb', [TrashController::class, 'index'])->name('papierkorb');
         Route::post('/papierkorb/{type}/{id}/wiederherstellen', [TrashController::class, 'restore'])->whereNumber('id')->name('papierkorb.restore');
         Route::delete('/papierkorb/{type}/{id}', [TrashController::class, 'forceDelete'])->whereNumber('id')->name('papierkorb.force');

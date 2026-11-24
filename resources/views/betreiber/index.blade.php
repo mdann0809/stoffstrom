@@ -39,7 +39,19 @@
                             <td>{{ $operator->disposal_sites_count }}</td>
                             <td style="text-align:right; padding-right:20px">
                                 @can('verwalten')
-                                    <a href="{{ route('betreiber.edit', $operator) }}" class="knopf knopf-klein">Bearbeiten</a>
+                                    <div class="formular-knoepfe" style="justify-content:flex-end">
+                                        <a href="{{ route('betreiber.edit', $operator) }}" class="knopf knopf-klein">Bearbeiten</a>
+                                        @if ($operator->disposal_sites_count === 0)
+                                            <form method="POST" action="{{ route('betreiber.destroy', $operator) }}"
+                                                  data-frage="Betreiber „{{ $operator->name }}“ in den Papierkorb legen?" onsubmit="return confirm(this.dataset.frage)">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="knopf knopf-klein knopf-gefahr">Löschen</button>
+                                            </form>
+                                        @else
+                                            <span class="klein-grau" title="Erst die Entsorgungsstellen einem anderen Betreiber zuordnen">nicht löschbar</span>
+                                        @endif
+                                    </div>
                                 @endcan
                             </td>
                         </tr>

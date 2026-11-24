@@ -9,7 +9,9 @@ use App\Models\CollectionHeap;
 use App\Models\ConstructionSite;
 use App\Models\ContainerOccupancy;
 use App\Models\Customer;
+use App\Models\DisposalSite;
 use App\Models\Document;
+use App\Models\Operator;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
@@ -27,6 +29,7 @@ class TrashController extends Controller
             'sites' => ConstructionSite::onlyTrashed()->with(['customer' => fn ($q) => $q->withTrashed()])->orderByDesc('deleted_at')->get(),
             'customers' => Customer::onlyTrashed()->orderByDesc('deleted_at')->get(),
             'heaps' => CollectionHeap::onlyTrashed()->orderByDesc('deleted_at')->get(),
+            'operators' => Operator::onlyTrashed()->orderByDesc('deleted_at')->get(),
         ]);
     }
 
@@ -69,6 +72,17 @@ class TrashController extends Controller
         return redirect()->route('kunden.index')->with('status', "Kunde „{$customer->name}“ liegt jetzt im Papierkorb.");
     }
 
+    public function deleteOperator(Operator $operator): RedirectResponse
+    {
+        $count = $operator->disposalSites()->withTrashed()->count();
+        if ($count > 0) {
+            return back()->withErrors(['loeschen' => "Dieser Betreiber hat noch {$count} Entsorgungsstelle(n). Bitte sie erst einem anderen Betreiber zuordnen."]);
+        }
+        $operator->delete();
+
+        return redirect()->route('betreiber.index')->with('status', "Betreiber „{$operator->name}“ liegt jetzt im Papierkorb.");
+    }
+
     // ---------- Wiederherstellen ----------
 
     public function restore(string $type, int $id): RedirectResponse
@@ -103,6 +117,10 @@ class TrashController extends Controller
         }
         if ($type === 'kunde' && ConstructionSite::withTrashed()->where('customer_id', $id)->exists()) {
             return back()->withErrors(['papierkorb' => 'An diesem Kunden hängen noch Baustellen (auch im Papierkorb). Bitte diese zuerst endgültig löschen.']);
+        }
+
+        if ($type === 'betreiber' && DisposalSite::withTrashed()->where('operator_id', $id)->exists()) {
+            return back()->withErrors(['papierkorb' => 'An diesem Betreiber hängen wieder Entsorgungsstellen. Bitte erst umhängen.']);
         }
 
         if ($model instanceof Charge) {
@@ -159,6 +177,7 @@ class TrashController extends Controller
             'baustelle' => ConstructionSite::class,
             'kunde' => Customer::class,
             'sammelhaufwerk' => CollectionHeap::class,
+            'betreiber' => Operator::class,
             default => abort(404),
         };
 

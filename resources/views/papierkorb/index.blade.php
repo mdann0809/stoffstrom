@@ -19,6 +19,7 @@
             ['Baustellen', 'baustelle', $sites, fn ($s) => $s->nameWithNumber(), fn ($s) => $s->customer?->nameWithNumber() ?? ''],
             ['Kunden', 'kunde', $customers, fn ($k) => $k->nameWithNumber(), fn ($k) => $k->city ?? ''],
             ['Sammelhaufwerke', 'sammelhaufwerk', $heaps, fn ($h) => $h->label(), fn ($h) => $h->kind->label()],
+            ['Betreiber', 'betreiber', $operators, fn ($o) => $o->name, fn ($o) => $o->addressLine() ?: ''],
         ];
     @endphp
 
