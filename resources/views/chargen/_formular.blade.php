@@ -43,13 +43,20 @@
     <label for="waste_code_id">AVV-Abfallschlüssel</label>
     <select id="waste_code_id" name="waste_code_id" data-suche="AVV suchen: Nummer oder Text, z. B. 17 05 oder Boden …" @class(['ungueltig' => $errors->has('waste_code_id')])>
         <option value="">– noch offen –</option>
-        @foreach ($wasteCodes as $code)
-            <option value="{{ $code->id }}" @selected((string) old('waste_code_id', $charge->waste_code_id) === (string) $code->id)>
-                {{ $code->displayCode() }} – {{ \Illuminate\Support\Str::limit($code->description, 90) }}
-            </option>
+        {{-- Die 5 meistverwendeten oben und hervorgehoben (Mike, 25.11.2026) --}}
+        @foreach (['top' => 'Häufig verwendet', 'rest' => 'Alle Schlüssel'] as $group => $groupLabel)
+            @continue($wasteCodes[$group]->isEmpty())
+            <optgroup label="{{ $groupLabel }}">
+                @foreach ($wasteCodes[$group] as $code)
+                    <option value="{{ $code->id }}" @if ($group === 'top') data-oft="{{ $code->timesUsed() }}" @endif
+                            @selected((string) old('waste_code_id', $charge->waste_code_id) === (string) $code->id)>
+                        {{ $code->displayCode() }} – {{ \Illuminate\Support\Str::limit($code->description, 90) }}
+                    </option>
+                @endforeach
+            </optgroup>
         @endforeach
     </select>
-    <span class="hilfe">Häufig genutzte stehen oben. Schlüssel mit * sind gefährlich – das wird automatisch übernommen.</span>
+    <span class="hilfe">Die {{ \App\Models\WasteCode::TOP_COUNT }} meistverwendeten stehen oben (★). Schlüssel mit * sind gefährlich – das wird automatisch übernommen.</span>
     @error('waste_code_id') <span class="fehler">{{ $message }}</span> @enderror
 </div>
 

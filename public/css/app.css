@@ -467,6 +467,10 @@ details.aufklapp > summary::-webkit-details-marker { display: none; }
 .suchauswahl-liste li[role=option]:hover, .suchauswahl-liste li.aktiv { background: var(--hellblau); color: var(--dunkelblau); }
 .suchauswahl-liste li.gewaehlt { font-weight: 700; }
 .suchauswahl-leer { padding: 10px 12px; font-size: 13px; color: var(--text-leise); }
+.suchauswahl-gruppe { padding: 10px 12px 4px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--text-leise); }
+.suchauswahl-liste li.oft { background: #f2f8fc; border-left: 3px solid var(--blau); font-weight: 600; color: var(--dunkelblau); }
+.suchauswahl-liste li.oft.aktiv, .suchauswahl-liste li.oft:hover { background: var(--hellblau); }
+.suchauswahl-liste li.oft + li.suchauswahl-gruppe { margin-top: 6px; border-top: 1px solid var(--rand); }
 
 /* Haufwerk-Nummer: fester Vorsatz "S-HW-" vor dem Eingabefeld */
 .nummer-feld { display: flex; align-items: stretch; max-width: 360px; }

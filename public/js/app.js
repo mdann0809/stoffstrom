@@ -85,8 +85,20 @@ document.addEventListener('DOMContentLoaded', function () {
             });
             list.innerHTML = '';
             var max = 60;
+            // Häufig verwendete (data-oft) bekommen eine eigene Überschrift oben (AVV, Mike 25.11.2026)
+            var hasTop = hits.some(function (o) { return o.dataset.oft; });
+            var heading = function (text) {
+                var h = document.createElement('li');
+                h.className = 'suchauswahl-gruppe';
+                h.setAttribute('role', 'presentation');
+                h.textContent = text;
+                list.appendChild(h);
+            };
             hits.slice(0, max).forEach(function (o, i) {
+                if (hasTop && i === 0) heading('★ Häufig verwendet');
+                if (hasTop && !o.dataset.oft && (i === 0 || hits[i - 1].dataset.oft)) heading('Alle Schlüssel');
                 var li = document.createElement('li');
+                if (o.dataset.oft) li.classList.add('oft');
                 li.id = listId + '-' + i;
                 li.setAttribute('role', 'option');
                 li.setAttribute('aria-selected', 'false');

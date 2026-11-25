@@ -73,7 +73,7 @@ class MasterDataSeeder extends Seeder
      * AVV-Schlüssel: nur aus docs/stammdaten/avv.csv (Spalten: schluessel;bezeichnung;gefaehrlich).
      * Die Datei wird erst befüllt, wenn Quelle und Schlüssel mit Mike geklärt sind.
      */
-    private function seedWasteCodes(): void
+    public function seedWasteCodes(): void
     {
         foreach ($this->readCsv('avv.csv') as $row) {
             WasteCode::firstOrCreate(

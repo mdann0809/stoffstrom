@@ -223,7 +223,7 @@ class ChargeController extends Controller
             'sites' => ConstructionSite::with('customer')->get()
                 ->sortBy(fn ($s) => [$s->customer->is_internal ? 0 : 1, $s->customer->name, $s->name])->values(),
             'contacts' => Contact::with('customer')->orderBy('name')->get(),
-            'wasteCodes' => WasteCode::forSelect(),
+            'wasteCodes' => WasteCode::forSelectGrouped(),
             'classifications' => Classification::where('is_active', true)
                 ->orWhere('id', $charge->classification_id)->ordered()->get(),
             'disposalSites' => DisposalSite::with('maxClassification')->orderBy('name')->get(),

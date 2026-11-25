@@ -2,5 +2,43 @@ schluessel;bezeichnung;gefaehrlich
 # Quelle: Anlage zur Abfallverzeichnis-Verordnung (AVV), https://www.gesetze-im-internet.de/avv/anlage.html
 #         Wortlaut übernommen am 23.11.2026. Nicht aus dem Gedächtnis ergänzen.
 # Startliste: von Mike bestätigt am 23.11.2026 ("Boden und Steine").
-17 05 04;Boden und Steine mit Ausnahme derjenigen, die unter 17 05 03 fallen;nein
+# Kapitel 17 vollständig (38 Schlüssel): aus Mikes PDF "AVV.pdf" (gesetze-im-internet.de, Stand Art. 1 V v. 30.6.2020),
+#         übernommen am 25.11.2026. Ein Zeilenumbruch-Fehler im PDF korrigiert: "17 09 02und" -> "17 09 02 und".
+17 01 01;Beton;nein
+17 01 02;Ziegel;nein
+17 01 03;Fliesen und Keramik;nein
+17 01 06;Gemische aus oder getrennte Fraktionen von Beton, Ziegeln, Fliesen und Keramik, die gefährliche Stoffe enthalten;ja
+17 01 07;Gemische aus Beton, Ziegeln, Fliesen und Keramik mit Ausnahme derjenigen, die unter 17 01 06 fallen;nein
+17 02 01;Holz;nein
+17 02 02;Glas;nein
+17 02 03;Kunststoff;nein
+17 02 04;Glas, Kunststoff und Holz, die gefährliche Stoffe enthalten oder durch gefährliche Stoffe verunreinigt sind;ja
+17 03 01;kohlenteerhaltige Bitumengemische;ja
+17 03 02;Bitumengemische mit Ausnahme derjenigen, die unter 17 03 01 fallen;nein
+17 03 03;Kohlenteer und teerhaltige Produkte;ja
+17 04 01;Kupfer, Bronze, Messing;nein
+17 04 02;Aluminium;nein
+17 04 03;Blei;nein
+17 04 04;Zink;nein
+17 04 05;Eisen und Stahl;nein
+17 04 06;Zinn;nein
+17 04 07;gemischte Metalle;nein
+17 04 09;Metallabfälle, die durch gefährliche Stoffe verunreinigt sind;ja
+17 04 10;Kabel, die Öl, Kohlenteer oder andere gefährliche Stoffe enthalten;ja
+17 04 11;Kabel mit Ausnahme derjenigen, die unter 17 04 10 fallen;nein
 17 05 03;Boden und Steine, die gefährliche Stoffe enthalten;ja
+17 05 04;Boden und Steine mit Ausnahme derjenigen, die unter 17 05 03 fallen;nein
+17 05 05;Baggergut, das gefährliche Stoffe enthält;ja
+17 05 06;Baggergut mit Ausnahme desjenigen, das unter 17 05 05 fällt;nein
+17 05 07;Gleisschotter, der gefährliche Stoffe enthält;ja
+17 05 08;Gleisschotter mit Ausnahme desjenigen, der unter 17 05 07 fällt;nein
+17 06 01;Dämmmaterial, das Asbest enthält;ja
+17 06 03;anderes Dämmmaterial, das aus gefährlichen Stoffen besteht oder solche Stoffe enthält;ja
+17 06 04;Dämmmaterial mit Ausnahme desjenigen, das unter 17 06 01 und 17 06 03 fällt;nein
+17 06 05;asbesthaltige Baustoffe;ja
+17 08 01;Baustoffe auf Gipsbasis, die durch gefährliche Stoffe verunreinigt sind;ja
+17 08 02;Baustoffe auf Gipsbasis mit Ausnahme derjenigen, die unter 17 08 01 fallen;nein
+17 09 01;Bau- und Abbruchabfälle, die Quecksilber enthalten;ja
+17 09 02;Bau- und Abbruchabfälle, die PCB enthalten (z.B. PCB-haltige Dichtungsmassen, PCB-haltige Bodenbeläge auf Harzbasis, PCB-haltige Isolierverglasungen, PCB-haltige Kondensatoren);ja
+17 09 03;sonstige Bau- und Abbruchabfälle (einschließlich gemischte Abfälle), die gefährliche Stoffe enthalten;ja
+17 09 04;gemischte Bau- und Abbruchabfälle mit Ausnahme derjenigen, die unter 17 09 01, 17 09 02 und 17 09 03 fallen;nein
