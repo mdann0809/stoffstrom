@@ -27,6 +27,7 @@
 </head>
 <body>
     <div class="fuss">{{ $firma }} · Stoffstrom · Archiv-Export vom {{ $datum }}</div>
+    @include('export._briefkopf', ['top' => 18, 'left' => 16])
 
     <h1>{{ $charge->number }} · {{ $charge->material }}</h1>
     <div class="unter">Status: <strong>{{ $charge->status->label() }}</strong>@if ($charge->status === ChargeStatus::NotOrdered && $charge->not_ordered_reason) ({{ $charge->not_ordered_reason }})@endif · angelegt am {{ $charge->created_at?->format('d.m.Y') }}</div>
