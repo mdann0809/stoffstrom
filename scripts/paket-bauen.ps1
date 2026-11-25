@@ -22,7 +22,7 @@ $zipPath = Join-Path $releases "stoffstrom-$stamp.zip"
 Write-Host "1/4 Dateien zusammenstellen ..."
 New-Item -ItemType Directory -Force $build, $releases | Out-Null
 # robocopy: /E alle Unterordner, /XD Ordner auslassen, /XF Dateien auslassen
-$excludeDirs = @('.git', '.claude', 'node_modules', 'vendor', 'tests', 'releases', 'storage', 'docs\entwurf') | ForEach-Object { Join-Path $root $_ }
+$excludeDirs = @('.git', '.claude', 'node_modules', 'vendor', 'tests', 'releases', 'storage', 'docs\entwurf', 'docs\verfuelltagebuch') | ForEach-Object { Join-Path $root $_ }
 $excludeFiles = @('.env', '.env.backup', '.env.production', 'database.sqlite', 'database.sqlite-journal', '.phpunit.result.cache', 'Update-einspielen.cmd', 'SSH-Schluessel-einrichten.cmd')
 robocopy $root $build /E /NFL /NDL /NJH /NJS /NP /XD $excludeDirs /XF $excludeFiles | Out-Null
 if ($LASTEXITCODE -ge 8) { throw "Kopieren fehlgeschlagen (robocopy $LASTEXITCODE)" }
