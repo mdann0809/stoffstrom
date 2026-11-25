@@ -52,7 +52,7 @@ Unter anderem: Verfüllmengen **gegliedert nach Abfallarten**, **zurückgewiesen
 | VE Bodenaushub (ausfüllbar) | Anlage 13 | Ziel-E-Mail für die VE ist angegeben, AE-Feld ist enthalten |
 | VE Bauschutt (ausfüllbar) | Anlage 14 + Schreiben 2023 | Recycling-Ablehnungen, GewAbfV, KVB > 500 m³, **AVV vorbelegt 17 01 09**, Felder **Sperrlager-Nr.**, **Kleinmenge / Kleinmengen-Mischprobe**, Baustellen-Nr., lfd. Nr. |
 | VE **Sperrlager** (ausfüllbar) | eigenes Formular nach Anlage 14 | Material Bauschutt/Erdreich, AVV vorbelegt 17 01 07, Lieferschein, „Grund für Sperrlager“. Roter Hinweis: Das Material bleibt **Eigentum des Erzeugers, bis die Bewertungsanalytik (bis Z 1.1) die Eignung bestätigt**. **Teil 4 „Haufwerksbeprobung“** füllen wir aus: am, von, Ergebnis, „wird verfüllt: Grube/Abschnitt“ oder „wird entsorgt bei“, lfd. Nr. |
-| VE Sperrlager, Variante für einen Großkunden | wie oben | mit Kundendaten vorausgefüllt (⚠ siehe unten) |
+| VE Sperrlager, Variante für einen Großkunden | wie oben | mit Kundendaten vorausgefüllt, liegt in `vertraulich/` |
 | Anlage zur VE klein (Papier) | C-1 (Kleinanlieferer) | Kunde, Baustelle, **Lieferschein**, Vorhaben, Nutzung, Bodenart, Unterschriften Verwieger, Anlieferer und Erzeuger |
 
 ## 3. Beobachtungen an den zwei echten VEs (ohne Namen)
@@ -91,4 +91,4 @@ Unter anderem: Verfüllmengen **gegliedert nach Abfallarten**, **zurückgewiesen
 12. Wird die **1/3-Grenze für Bauschutt** heute nachgehalten? Wer schreibt den **Jahresbericht**, und welche Zahlen braucht er?
 13. Wer ist **Fremdüberwacher**, und was will er bei der Kontrolle sehen?
 
-**Hinweis zu einer Datei:** Die vorausgefüllte Sperrlager-Variante (`VE-Sperrlager_Übernahmeschein …pdf`) enthält echte Firmennamen und Adressen. Sie gehört eigentlich nach `vertraulich/`, damit sie nicht in Git landet.
+**Hinweis zu einer Datei:** Die vorausgefüllte Sperrlager-Variante enthält echte Firmennamen und Adressen und liegt deshalb in `vertraulich/` (verschoben am 25.11.2026).
