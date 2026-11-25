@@ -6,6 +6,11 @@ Was in Leitfaden, Formularen und Beispiel-VEs steht, und die genaueren Fragen da
 
 ## Antworten aus dem Brainstorming
 
+**Vorab geklärt (Mike, 25.11.2026):**
+- **Recycling-Ablehnungen bei Bauschutt:** In der App nicht vorsehen. Recycelbares Material bereiten wir selbst wieder auf.
+- **Sperrlager-Formular = Formular für unsere Sammelhaufwerke.** Teil 4 „Haufwerksbeprobung“ gehört also zum Sammelhaufwerk.
+- **„HW1/HW2“ auf einer VE** ist die Bezeichnung eines Haufwerks des Kunden auf seiner Baustelle. Sie dient nur zur Zuordnung und hat nichts mit unseren Sammelhaufwerken (S-HW-…) zu tun.
+
 1. **Ablauf heute:** Wie kommt eine VE rein (Mail, Papier, Kunde, Fahrer)? Wer sammelt sie wo?
 2. **Prüfpunkte an der VE:** Was wird angeschaut? Was passiert, wenn etwas nicht passt?
 3. **Inhalt Verfülltagebuch:** Gibt es eine Vorlage oder Vorgabe vom Amt? Muss es regelmäßig an jemanden gehen (PDF/Excel)?

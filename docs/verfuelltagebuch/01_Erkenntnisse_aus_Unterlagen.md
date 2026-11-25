@@ -31,7 +31,7 @@ Pflicht **für jeden Standort** (also je Grube). Es enthält:
 Die verantwortliche Person muss es **regelmäßig überprüfen**. Es darf **elektronisch** geführt werden und muss **10 Jahre** aufbewahrt werden.
 
 ### Zusätzlich seit 01.08.2023 (StMUV-Schreiben)
-- **Bauschutt:** Spätestens bei der Anlieferung prüfen wir zwei **schriftliche Ablehnungen von Recyclingfirmen** und legen Kopien ins Betriebstagebuch. Dazu kommen die Dokumentation nach GewAbfV § 8 Abs. 3 (bzw. ErsatzbaustoffV) und bei **mehr als 500 m³** eine Bescheinigung der Kreisverwaltungsbehörde, ebenfalls als Kopie.
+- **Bauschutt:** *(Mike, 25.11.2026: Die Recycling-Ablehnungen bilden wir in der App nicht ab. Recycelbares Material bereiten wir selbst auf.)* Laut Schreiben prüfen wir spätestens bei der Anlieferung zwei **schriftliche Ablehnungen von Recyclingfirmen** und legen Kopien ins Betriebstagebuch. Dazu kommen die Dokumentation nach GewAbfV § 8 Abs. 3 (bzw. ErsatzbaustoffV) und bei **mehr als 500 m³** eine Bescheinigung der Kreisverwaltungsbehörde, ebenfalls als Kopie.
 - **Analyse:** Für Bauschutt bzw. Aushub mit mineralischen Fremdanteilen legt der Erzeuger „in jedem Fall“ eine Analyse vor, spätestens mit der Anlieferung. Wir prüfen sie und legen eine Kopie ins Betriebstagebuch.
 - **Bauschutt und Gleisschotter zusammen höchstens 1/3 der jährlichen Verfüllmenge.** Dafür braucht es eine Jahressumme nach Materialart.
 
@@ -51,12 +51,12 @@ Unter anderem: Verfüllmengen **gegliedert nach Abfallarten**, **zurückgewiesen
 |---|---|---|
 | VE Bodenaushub (ausfüllbar) | Anlage 13 | Ziel-E-Mail für die VE ist angegeben, AE-Feld ist enthalten |
 | VE Bauschutt (ausfüllbar) | Anlage 14 + Schreiben 2023 | Recycling-Ablehnungen, GewAbfV, KVB > 500 m³, **AVV vorbelegt 17 01 09**, Felder **Sperrlager-Nr.**, **Kleinmenge / Kleinmengen-Mischprobe**, Baustellen-Nr., lfd. Nr. |
-| VE **Sperrlager** (ausfüllbar) | eigenes Formular nach Anlage 14 | Material Bauschutt/Erdreich, AVV vorbelegt 17 01 07, Lieferschein, „Grund für Sperrlager“. Roter Hinweis: Das Material bleibt **Eigentum des Erzeugers, bis die Bewertungsanalytik (bis Z 1.1) die Eignung bestätigt**. **Teil 4 „Haufwerksbeprobung“** füllen wir aus: am, von, Ergebnis, „wird verfüllt: Grube/Abschnitt“ oder „wird entsorgt bei“, lfd. Nr. |
+| VE **Sperrlager** (ausfüllbar) = **VE für unsere Sammelhaufwerke** (Mike, 25.11.) | eigenes Formular nach Anlage 14 | Material Bauschutt/Erdreich, AVV vorbelegt 17 01 07, Lieferschein, „Grund für Sperrlager“. Roter Hinweis: Das Material bleibt **Eigentum des Erzeugers, bis die Bewertungsanalytik (bis Z 1.1) die Eignung bestätigt**. **Teil 4 „Haufwerksbeprobung“** füllen wir aus: am, von, Ergebnis, „wird verfüllt: Grube/Abschnitt“ oder „wird entsorgt bei“, lfd. Nr. |
 | VE Sperrlager, Variante für einen Großkunden | wie oben | mit Kundendaten vorausgefüllt, liegt in `vertraulich/` |
 | Anlage zur VE klein (Papier) | C-1 (Kleinanlieferer) | Kunde, Baustelle, **Lieferschein**, Vorhaben, Nutzung, Bodenart, Unterschriften Verwieger, Anlieferer und Erzeuger |
 
 ## 3. Beobachtungen an den zwei echten VEs (ohne Namen)
-- **VE A** ist ein Sperrlager-Formular (Erdreich, AVV 17 05 04). Die Baustellen-Nr. ist mit **#Nummer und „HW2“** eingetragen, „HW1“ ist durchgestrichen. Die Untersuchung ist mit Datum und Labor angegeben. **Teil 4 (Haufwerksbeprobung) ist noch leer.** Wir sind dabei selbst ausführende Firma und Anlieferer.
+- **VE A** ist ein Sperrlager-Formular (Erdreich, AVV 17 05 04). Die Baustellen-Nr. ist mit **#Nummer und „HW2“** eingetragen, „HW1“ ist durchgestrichen. „HW2“ ist laut Mike ein Haufwerk des Kunden auf der Baustelle, nur zur Zuordnung, und hat nichts mit unseren Sammelhaufwerken zu tun. Die Untersuchung ist mit Datum und Labor angegeben. **Teil 4 (Haufwerksbeprobung) ist noch leer.** Wir sind dabei selbst ausführende Firma und Anlieferer.
 - **VE B** ist für Bodenaushub, angekreuzt „unbedenklich“, ohne Untersuchung. Im Text steht „Oberboden – Überdeckungsmaterial“. Die AE ist mit Stempel und Datum erteilt, aber **ohne lfd. Nr.**
 - Beide sind als PDF-Scan bzw. Handyfoto gekommen. Die App müsste also mit Scans arbeiten, nicht mit ausgefüllten Formularfeldern.
 
@@ -83,8 +83,8 @@ Unter anderem: Verfüllmengen **gegliedert nach Abfallarten**, **zurückgewiesen
 8. Für **welche Gruben** wird ein Tagebuch geführt: Rauscheröd, Schwiewag, Linden?
 
 **Sperrlager und Sammelhaufwerke**
-9. Ist ein **Sperrlager** dasselbe wie ein **Sammelhaufwerk** in Stoffstrom? Was bedeutet „HW2“ auf der VE?
-10. Wer füllt **Teil 4 „Haufwerksbeprobung“** aus, und wann? Das würde gut zum Schritt „Analytik hochladen & freigeben“ beim Sammelhaufwerk passen.
+9. ~~Ist ein Sperrlager dasselbe wie ein Sammelhaufwerk? Was bedeutet „HW2“?~~ **Geklärt:** Das Sperrlager-Formular ist für unsere Sammelhaufwerke. „HW2“ ist ein Kunden-Haufwerk auf der Baustelle (siehe 00_Notizen).
+10. Wer füllt **Teil 4 „Haufwerksbeprobung“** aus, und wann? Das würde gut zum Schritt „Analytik hochladen & freigeben“ beim Sammelhaufwerk passen. Braucht jede VE eines Sammelhaufwerks ihre eigene lfd. Nr., oder gilt eine Nummer für das ganze Haufwerk?
 
 **Rechtliches und Bescheide**
 11. Gibt es für jede Grube einen **Genehmigungsbescheid** mit Kategorie, erlaubten Materialien und AVV? Eine Kopie (z. B. in `vertraulich/`) würde helfen.
