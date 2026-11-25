@@ -38,6 +38,7 @@ class AuditLog extends Model
             'updated' => 'geändert',
             'deleted' => 'in den Papierkorb gelegt',
             'restored' => 'aus dem Papierkorb wiederhergestellt',
+            'event_deleted' => 'Verlaufseintrag gelöscht',
             default => $this->event,
         };
     }

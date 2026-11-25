@@ -264,4 +264,46 @@ document.addEventListener('DOMContentLoaded', function () {
                 : '';
         });
     });
+
+    // 9. Kleine Klappfenster (z. B. "Status ändern"): schließen bei Klick daneben oder Esc
+    document.querySelectorAll('details[data-klappfenster]').forEach(function (box) {
+        document.addEventListener('click', function (e) {
+            if (box.open && !box.contains(e.target)) box.open = false;
+        });
+        box.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && box.open) {
+                box.open = false;
+                box.querySelector('summary').focus();
+            }
+        });
+        box.addEventListener('toggle', function () {
+            if (box.open) {
+                var first = box.querySelector('select, input:not([type=hidden])');
+                if (first) first.focus();
+            }
+        });
+    });
+
+    // 10. Hochladen: Häkchen "Status auf … setzen" passend zur gewählten Kategorie (Mike, 25.11.2026)
+    document.querySelectorAll('[data-status-angebot]').forEach(function (box) {
+        var offers = JSON.parse(box.dataset.statusAngebot || '{}');
+        var form = box.closest('form');
+        var category = form.querySelector('[name="category"]');
+        var haken = box.querySelector('[data-status-haken]');
+        var check = haken.querySelector('input');
+        var text = box.querySelector('[data-status-text]');
+        var sperre = box.querySelector('[data-status-sperre]');
+        var update = function () {
+            var offer = offers[category.value];
+            box.hidden = !offer;
+            if (!offer) { check.checked = false; return; }
+            haken.hidden = !!offer.blocked;
+            sperre.hidden = !offer.blocked;
+            check.checked = !offer.blocked;
+            text.textContent = 'Status der Charge auf „' + offer.label + '“ setzen';
+            sperre.textContent = offer.blocked ? offer.blocked + ' Der Status bleibt deshalb, wie er ist.' : '';
+        };
+        category.addEventListener('change', update);
+        update();
+    });
 });

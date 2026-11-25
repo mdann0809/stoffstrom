@@ -115,6 +115,38 @@ class ChargeRules
     }
 
     /**
+     * Status-Vorschlag beim Hochladen eines Dokuments (Mike, 25.11.2026):
+     * nur vorwärts, nie auf einen entfallenen Schritt, nicht bei "Nicht beauftragt".
+     * Das hochgeladene Dokument selbst zählt schon mit (z. B. VE erfüllt die VE-Pflicht).
+     *
+     * @return array{status: ChargeStatus, blocked: ?string}|null
+     */
+    public static function uploadStatusOffer(Charge $charge, DocumentCategory $category): ?array
+    {
+        $target = $category->statusAfterUpload();
+        $current = $charge->status->step();
+        if ($target === null || $current === null || $target->step() <= $current
+            || $charge->stepSkipReason($target) !== null) {
+            return null;
+        }
+
+        $blocked = null;
+        if ($target->needsRelease()) {
+            $solved = match ($category) {
+                DocumentCategory::Ve => 've',
+                DocumentCategory::Analysis => 'analysis',
+                default => null,
+            };
+            $missing = array_filter(self::releaseProblems($charge), fn ($p) => $p['key'] !== $solved);
+            if ($missing !== []) {
+                $blocked = "„{$target->label()}“ geht noch nicht: ".implode(', ', array_column($missing, 'title')).'.';
+            }
+        }
+
+        return ['status' => $target, 'blocked' => $blocked];
+    }
+
+    /**
      * Einstufung liegt über der max. Einstufung der Entsorgungsstelle? (Kap. 5.4)
      * Nur Warnung, blockiert nicht.
      */

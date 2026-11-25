@@ -28,6 +28,25 @@ class ChargeEvent extends Model
         return $this->belongsTo(User::class);
     }
 
+    /** Selbst geschriebene Einträge, die das Büro wieder löschen darf (Mike, 25.11.2026) */
+    public const DELETABLE_TYPES = ['note', 'phone', 'email', 'whatsapp'];
+
+    public function isDeletable(): bool
+    {
+        return in_array($this->type, self::DELETABLE_TYPES, true);
+    }
+
+    /** Lesbarer Inhalt für das Änderungsprotokoll, wenn der Eintrag gelöscht wird */
+    public function auditText(): string
+    {
+        return collect([
+            $this->data['partner'] ?? null,
+            $this->data['from'] ?? null,
+            $this->title,
+            $this->body,
+        ])->filter(fn ($v) => filled($v))->join(' · ') ?: '–';
+    }
+
     public function typeLabel(): string
     {
         return match ($this->type) {

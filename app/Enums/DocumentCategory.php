@@ -38,6 +38,25 @@ enum DocumentCategory: string
         };
     }
 
+    /**
+     * Auf welchen Status die Charge nach dem Hochladen rücken kann (Mike, 25.11.2026).
+     * Nur ein Vorschlag mit Häkchen, nie automatisch. Entsorgungsnachweis legt nur den
+     * Entsorgungsweg fest – entsorgt wird erst später, daher keine Änderung.
+     */
+    public function statusAfterUpload(): ?ChargeStatus
+    {
+        return match ($this) {
+            self::Analysis => ChargeStatus::Declaration,
+            self::Request => ChargeStatus::Request,
+            self::DisposerOffer => ChargeStatus::DisposerOffer,
+            self::Offer => ChargeStatus::Offered,
+            self::Order => ChargeStatus::Ordered,
+            self::Ve => ChargeStatus::Released,
+            self::Invoice => ChargeStatus::Invoiced,
+            default => null,
+        };
+    }
+
     /** Position in der Reihenfolge (zum Sortieren) */
     public function position(): int
     {

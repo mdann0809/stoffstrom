@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\ChargeStatus;
+use App\Enums\DocumentCategory;
 use App\Enums\ExecutionType;
 use App\Enums\HeapStatus;
 use App\Models\Charge;
@@ -91,6 +92,12 @@ class ChargeController extends Controller
             'charge' => $charge,
             'problems' => ChargeRules::visibleProblems($charge),
             'releaseBlocked' => ChargeRules::releaseProblems($charge) !== [],
+            // Häkchen "Status auf … setzen" beim Hochladen: Kategorie => [Status-Bezeichnung, Sperrgrund]
+            'uploadOffers' => collect(DocumentCategory::cases())
+                ->mapWithKeys(fn ($cat) => [$cat->value => ChargeRules::uploadStatusOffer($charge, $cat)])
+                ->filter()
+                ->map(fn ($o) => ['label' => $o['status']->label(), 'blocked' => $o['blocked']])
+                ->all(),
             'classificationTooHigh' => ChargeRules::classificationTooHigh($charge),
             'containerConflicts' => ChargeRules::containerConflicts($charge),
             'containers' => Container::with('currentOccupancy.charge')->where('is_active', true)->ordered()->get(),

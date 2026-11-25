@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\DocumentCategory;
 use App\Models\Charge;
 use App\Models\Document;
+use App\Services\ChargeRules;
 use App\Services\DocumentStore;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -41,8 +42,34 @@ class DocumentController extends Controller
             $names[] = DocumentStore::store($charge, $file, $fileCategory)->original_name;
         }
 
-        return redirect()->to(route('chargen.show', $charge).'#dokumente')
-            ->with('status', count($names) === 1 ? "„{$names[0]}“ wurde hochgeladen." : count($names).' Dateien wurden hochgeladen.');
+        $message = count($names) === 1 ? "„{$names[0]}“ wurde hochgeladen." : count($names).' Dateien wurden hochgeladen.';
+        if ($request->boolean('set_status')) {
+            $message .= ' '.$this->advanceStatus($charge, $category);
+        }
+
+        return redirect()->to(route('chargen.show', $charge).'#dokumente')->with('status', $message);
+    }
+
+    /** Häkchen "Status auf … setzen" beim Hochladen (Mike, 25.11.2026) – mit den gleichen Prüfungen wie "Status ändern" */
+    private function advanceStatus(Charge $charge, DocumentCategory $category): string
+    {
+        $charge->unsetRelation('documents');
+        $offer = ChargeRules::uploadStatusOffer($charge, $category);
+        if ($offer === null) {
+            return '';
+        }
+
+        $new = $offer['status'];
+        if (($reason = ChargeRules::statusBlockReason($charge, $new)) !== null) {
+            return 'Status nicht geändert: '.$reason;
+        }
+
+        $old = $charge->status;
+        $charge->status = $new;
+        $charge->save();
+        $charge->logEvent('status', 'Nach Hochladen', null, ['from' => $old->value, 'to' => $new->value]);
+
+        return "Status geändert: {$old->label()} → {$new->label()}";
     }
 
     /** Dokument öffnen bzw. herunterladen – nur nach Login (Route) */

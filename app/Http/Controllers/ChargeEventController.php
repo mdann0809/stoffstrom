@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Enums\DocumentCategory;
+use App\Models\AuditLog;
 use App\Models\Charge;
+use App\Models\ChargeEvent;
 use App\Services\DocumentStore;
 use App\Support\Mail\ParsedMail;
 use Illuminate\Http\RedirectResponse;
@@ -29,6 +31,40 @@ class ChargeEventController extends Controller
         };
 
         return redirect()->to(route('chargen.show', $charge).'#verlauf')->with('status', 'Eintrag wurde gespeichert.');
+    }
+
+    /**
+     * Selbst geschriebenen Eintrag löschen (Mike, 25.11.2026): jeder mit Vollzugriff.
+     * Im Verlauf bleibt ein kurzer Vermerk, der Inhalt kommt ins Änderungsprotokoll.
+     * Angehängte Dateien (E-Mail, Screenshots) bleiben unter "Dokumente".
+     */
+    public function destroy(Charge $charge, ChargeEvent $event): RedirectResponse
+    {
+        abort_unless((int) $event->charge_id === (int) $charge->id && $event->isDeletable(), 404);
+
+        $label = $event->typeLabel();
+        $when = $event->occurred_at->format('d.m.Y H:i');
+
+        if (AuditLog::$enabled) {
+            AuditLog::create([
+                'auditable_type' => Charge::class,
+                'auditable_id' => $charge->id,
+                'user_id' => auth()->id(),
+                'event' => 'event_deleted',
+                'changes' => [
+                    'type' => ['Art', $label, '–'],
+                    'occurred_at' => ['Datum', $when, '–'],
+                    'author' => ['Geschrieben von', $event->user?->name ?? '–', '–'],
+                    'content' => ['Inhalt', $event->auditText(), '–'],
+                ],
+                'created_at' => now(),
+            ]);
+        }
+
+        $event->delete();
+        $charge->logEvent('system', "{$label} gelöscht", "Eintrag vom {$when} – Inhalt steht im Änderungsprotokoll.");
+
+        return redirect()->to(route('chargen.show', $charge).'#verlauf')->with('status', "{$label} wurde gelöscht.");
     }
 
     private function storeNote(Request $request, Charge $charge): void

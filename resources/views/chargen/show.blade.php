@@ -65,7 +65,49 @@
             </a>
             @can('verwalten')
                 <a href="{{ route('chargen.edit', $charge) }}" class="knopf">Bearbeiten</a>
-                <a href="#status-aendern" class="knopf knopf-primaer">Status ändern</a>
+                {{-- Status ändern: kleines Fenster direkt unter dem Knopf (Mike, 25.11.2026) --}}
+                <details class="status-fenster" id="status-aendern" data-klappfenster @if ($errors->has('status')) open @endif>
+                    <summary class="knopf knopf-primaer">Status ändern</summary>
+                    <div class="status-fenster-inhalt" role="dialog" aria-label="Status ändern">
+                        @error('status')
+                            <div class="meldung meldung-fehler" role="alert">{{ $message }}</div>
+                        @enderror
+                        <form method="POST" action="{{ route('chargen.status', $charge) }}" class="formular" style="gap:12px">
+                            @csrf
+                            <div class="feld">
+                                <label for="status">Neuer Status</label>
+                                <select id="status" name="status">
+                                    @foreach (ChargeStatus::cases() as $option)
+                                        @continue($charge->stepSkipReason($option) !== null && $option !== $charge->status)
+                                        <option value="{{ $option->value }}" @selected($option === $charge->status)>
+                                            {{ $option->label() }}{{ $option->needsRelease() && $releaseBlocked ? ' (gesperrt: Angaben fehlen)' : '' }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="feld" data-show-when="status=not_ordered">
+                                <label for="not_ordered_reason">Grund (optional)</label>
+                                <input id="not_ordered_reason" name="not_ordered_reason" type="text" placeholder="z. B. zu teuer, anderer Entsorger" maxlength="255">
+                            </div>
+                            <span class="hilfe">„Freigegeben“ und später erst, wenn VE/Analytik (je nach Ziel) da sind und die Ausführung feststeht.@if ($charge->greenfield) Probenahme und Deklaration entfallen (Z0 „grüne Wiese“).@endif @if ($charge->isOwnDisposal()) Anfrage und Angebot beim Entsorger entfallen – bei {{ $charge->classification->name }} sind wir selbst der Entsorger.@endif</span>
+                            <div><button type="submit" class="knopf knopf-primaer">Status speichern</button></div>
+                        </form>
+                        @if ($charge->status === ChargeStatus::NotOrdered)
+                            <form method="POST" action="{{ route('chargen.reaktivieren', $charge) }}">
+                                @csrf
+                                <button type="submit" class="knopf">Reaktivieren (zurück auf den Status davor)</button>
+                            </form>
+                        @endif
+                        <hr class="trenner">
+                        <form method="POST" action="{{ route('chargen.destroy', $charge) }}"
+                              data-frage="Charge {{ $charge->number }} in den Papierkorb legen? Sie lässt sich dort wiederherstellen."
+                              onsubmit="return confirm(this.dataset.frage)">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="knopf knopf-klein knopf-gefahr">Charge löschen (Papierkorb)</button>
+                        </form>
+                    </div>
+                </details>
             @endcan
         </div>
     </div>
@@ -133,7 +175,7 @@
         </div>
     @endforeach
 
-    <div class="zweispaltig">
+    <div class="zweispaltig zweispaltig-verlauf">
         <div class="haupt">
             {{-- ---------- Stammdaten ---------- --}}
             <section class="karte">
@@ -380,55 +422,18 @@
                             </div>
                             <div><button type="submit" class="knopf knopf-primaer">Hochladen</button></div>
                         </div>
+                        {{-- Status-Vorschlag passend zur Kategorie (Mike, 25.11.2026): vorab angehakt, abwählbar --}}
+                        <div class="status-angebot" data-status-angebot='@json($uploadOffers)' hidden>
+                            <label class="haken" data-status-haken>
+                                <input type="checkbox" name="set_status" value="1" checked>
+                                <span data-status-text></span>
+                            </label>
+                            <span class="hilfe" data-status-sperre hidden></span>
+                        </div>
                     </form>
                 @endcan
             </section>
 
-            {{-- ---------- Status ändern ---------- --}}
-            @can('verwalten')
-                <section class="karte" id="status-aendern">
-                    <h2>Status ändern</h2>
-                    @error('status')
-                        <div class="meldung meldung-fehler" role="alert" style="margin-bottom:14px">{{ $message }}</div>
-                    @enderror
-                    <form method="POST" action="{{ route('chargen.status', $charge) }}" class="formular">
-                        @csrf
-                        <div class="feld-reihe">
-                            <div class="feld">
-                                <label for="status">Neuer Status</label>
-                                <select id="status" name="status">
-                                    @foreach (ChargeStatus::cases() as $option)
-                                        @continue($charge->stepSkipReason($option) !== null && $option !== $charge->status)
-                                        <option value="{{ $option->value }}" @selected($option === $charge->status)>
-                                            {{ $option->label() }}{{ $option->needsRelease() && $releaseBlocked ? ' (gesperrt: Angaben fehlen)' : '' }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                                <span class="hilfe">„Freigegeben“ und alle späteren Status gehen erst, wenn VE/Analytik (je nach Ziel) da sind und die Ausführung festgelegt ist. @if ($charge->greenfield) Probenahme und Deklaration entfallen (Z0 „grüne Wiese“). @endif @if ($charge->isOwnDisposal()) Anfrage und Angebot beim Entsorger entfallen – bei {{ $charge->classification->name }} sind wir selbst der Entsorger. @endif</span>
-                            </div>
-                            <div class="feld" data-show-when="status=not_ordered">
-                                <label for="not_ordered_reason">Grund (optional)</label>
-                                <input id="not_ordered_reason" name="not_ordered_reason" type="text" placeholder="z. B. zu teuer, anderer Entsorger" maxlength="255">
-                            </div>
-                        </div>
-                        <div><button type="submit" class="knopf knopf-primaer">Status speichern</button></div>
-                    </form>
-                    @if ($charge->status === ChargeStatus::NotOrdered)
-                        <form method="POST" action="{{ route('chargen.reaktivieren', $charge) }}" style="margin-top:14px">
-                            @csrf
-                            <button type="submit" class="knopf">Reaktivieren (zurück auf den Status davor)</button>
-                        </form>
-                    @endif
-                    <hr class="trenner" style="margin:18px 0 14px">
-                    <form method="POST" action="{{ route('chargen.destroy', $charge) }}"
-                          data-frage="Charge {{ $charge->number }} in den Papierkorb legen? Sie lässt sich dort wiederherstellen."
-                          onsubmit="return confirm(this.dataset.frage)">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="knopf knopf-klein knopf-gefahr">Charge löschen (Papierkorb)</button>
-                    </form>
-                </section>
-            @endcan
         </div>
 
         {{-- ---------- Verlauf ---------- --}}
@@ -519,6 +524,17 @@
                         <div class="kopfzeile">
                             <span class="art art-{{ $event->type }}">{{ $event->typeLabel() }}</span>
                             <span>{{ $event->occurred_at->format('d.m.Y · H:i') }}{{ $event->user ? ' · '.$event->user->name : '' }}</span>
+                            @can('verwalten')
+                                @if ($event->isDeletable())
+                                    <form method="POST" action="{{ route('verlauf.destroy', [$charge, $event]) }}" class="verlauf-loeschen"
+                                          data-frage="{{ $event->typeLabel() }} vom {{ $event->occurred_at->format('d.m.Y H:i') }} wirklich löschen? Im Verlauf bleibt ein kurzer Vermerk, der Text steht weiter im Änderungsprotokoll."
+                                          onsubmit="return confirm(this.dataset.frage)">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="knopf-text" title="Eintrag löschen" aria-label="{{ $event->typeLabel() }} löschen">Löschen</button>
+                                    </form>
+                                @endif
+                            @endcan
                         </div>
                         @if ($event->type === 'status' && isset($event->data['to']))
                             <div class="verlauf-text">

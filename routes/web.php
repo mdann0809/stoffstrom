@@ -124,6 +124,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/chargen/{charge}/dokumente', [DocumentController::class, 'store'])->name('dokumente.store');
         Route::delete('/dokumente/{document}', [DocumentController::class, 'destroy'])->name('dokumente.destroy');
         Route::post('/chargen/{charge}/verlauf', [ChargeEventController::class, 'store'])->name('verlauf.store');
+        Route::delete('/chargen/{charge}/verlauf/{event}', [ChargeEventController::class, 'destroy'])->name('verlauf.destroy');
 
         // Sammelhaufwerke Grube Linden (Stufe 2)
         Route::resource('sammelhaufwerke', CollectionHeapController::class)->only(['create', 'store', 'edit', 'update'])->parameters($parameters);
