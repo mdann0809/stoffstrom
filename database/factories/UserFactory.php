@@ -30,6 +30,11 @@ class UserFactory extends Factory
         ];
     }
 
+    public function employee(): static
+    {
+        return $this->state(fn () => ['role' => Role::Employee]);
+    }
+
     public function readOnly(): static
     {
         return $this->state(fn () => ['role' => Role::ReadOnly]);

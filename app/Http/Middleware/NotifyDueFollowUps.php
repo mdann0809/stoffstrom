@@ -16,7 +16,7 @@ class NotifyDueFollowUps
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if ($request->user()?->isFull() && $request->isMethod('GET')) {
+        if ($request->user()?->role->canEdit() && $request->isMethod('GET')) {
             NotificationCenter::notifyDueFollowUps();
         }
 

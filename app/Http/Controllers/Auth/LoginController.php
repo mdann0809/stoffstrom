@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Enums\Area;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -57,6 +58,16 @@ class LoginController extends Controller
         }
 
         RateLimiter::clear($throttleKey);
+
+        // Bereich freigegeben? (Mike, 25.11.2026)
+        $area = Area::current();
+        if (! $request->user()->hasArea($area)) {
+            Auth::guard('web')->logout();
+            throw ValidationException::withMessages([
+                'username' => "Du hast keinen Zugang zu {$area->label()}. Bitte wende dich an das Büro.",
+            ]);
+        }
+
         $request->session()->regenerate();
 
         // Fahrer landen immer im Fahrer-Bereich

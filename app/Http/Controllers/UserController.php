@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\Area;
 use App\Enums\Role;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -14,7 +15,8 @@ use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 
 /**
- * Benutzerverwaltung (nur Vollzugriff, Absicherung über die Route "can:verwalten").
+ * Benutzerverwaltung (nur Vollzugriff, Absicherung über die Route "can:admin").
+ * Den eigenen Zugang verwaltet jeder unter "Mein Zugang" (AccountController).
  * Benutzer werden nicht gelöscht, sondern deaktiviert.
  */
 class UserController extends Controller
@@ -42,7 +44,7 @@ class UserController extends Controller
             'password' => ['required', 'confirmed', Password::min(8)],
         ]);
 
-        $user = User::create($data + ['is_active' => true]);
+        $user = User::create($data + $this->areas($request) + ['is_active' => true]);
 
         return redirect()->route('benutzer.index')
             ->with('status', "Benutzer „{$user->username}“ wurde angelegt.");
@@ -65,11 +67,18 @@ class UserController extends Controller
             'password' => ['nullable', 'confirmed', Password::min(8)],
         ]);
         $data['is_active'] = $request->boolean('is_active');
+        $data += $this->areas($request);
 
         // Schutz: Man kann sich nicht selbst aussperren
         if ($isSelf && ($data['role'] !== Role::Full->value || ! $data['is_active'])) {
             return back()->withInput()->withErrors([
                 'role' => 'Du kannst dir selbst den Vollzugriff nicht entziehen und dich nicht selbst deaktivieren.',
+            ]);
+        }
+        $current = Area::current();
+        if ($isSelf && ! $data[$current->column()]) {
+            return back()->withInput()->withErrors([
+                'areas' => "Du kannst dir selbst den Zugang zu {$current->label()} nicht entziehen – du arbeitest gerade darin.",
             ]);
         }
 
@@ -91,6 +100,27 @@ class UserController extends Controller
         }
 
         return redirect()->route('benutzer.index')->with('status', $message);
+    }
+
+    /**
+     * Bereiche aus den Häkchen (Mike, 25.11.2026): mindestens einer muss gewählt sein.
+     *
+     * @return array<string, bool>
+     */
+    private function areas(Request $request): array
+    {
+        $request->validate(
+            ['areas' => ['required', 'array', 'min:1'], 'areas.*' => [Rule::enum(Area::class)]],
+            ['areas.required' => 'Bitte mindestens einen Bereich ankreuzen (Stoffstrom und/oder Verfülltagebuch).'],
+        );
+        $chosen = $request->input('areas', []);
+
+        $result = [];
+        foreach (Area::cases() as $area) {
+            $result[$area->column()] = in_array($area->value, $chosen, true);
+        }
+
+        return $result;
     }
 
     /** Benutzernamen immer klein und ohne Leerzeichen speichern */

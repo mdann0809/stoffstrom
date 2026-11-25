@@ -45,6 +45,7 @@
                     @if (auth()->user()->isDriver())
                         <a href="{{ route('fahrer') }}" @class(['aktiv' => request()->routeIs('fahrer', 'fahrer.*')])>Container</a>
                     @endif
+                    <a href="{{ route('mein-zugang') }}" @class(['menue-zugang', 'aktiv' => request()->routeIs('mein-zugang')])>Mein Zugang</a>
                 </nav>
 
                 <div class="kopf-rechts">
@@ -57,11 +58,14 @@
                 @endcan
 
                 <div class="benutzer-box">
-                    <div class="benutzer-kreis" aria-hidden="true">{{ auth()->user()->initial() }}</div>
-                    <div class="benutzer-text">
-                        <strong>{{ auth()->user()->name }}</strong>
-                        <span>{{ auth()->user()->role->label() }}</span>
-                    </div>
+                    <a href="{{ route('mein-zugang') }}" class="benutzer-link" title="Mein Zugang (Passwort ändern)">
+                        <span class="benutzer-kreis" aria-hidden="true">{{ auth()->user()->initial() }}</span>
+                        <span class="benutzer-text">
+                            <strong>{{ auth()->user()->name }}</strong>
+                            <span>{{ auth()->user()->role->label() }}</span>
+                        </span>
+                        <span class="sr-only">Mein Zugang</span>
+                    </a>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
                         <button type="submit" class="knopf knopf-klein">Abmelden</button>

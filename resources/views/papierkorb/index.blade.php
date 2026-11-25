@@ -6,7 +6,7 @@
     <div>
         <nav class="pfad" aria-label="Pfad"><a href="{{ route('verwaltung') }}">Verwaltung</a><span>›</span><span>Papierkorb</span></nav>
         <h1>Papierkorb</h1>
-        <p class="untertitel">Gelöschte Einträge lassen sich hier wiederherstellen. „Endgültig löschen“ kann man nicht rückgängig machen.</p>
+        <p class="untertitel">Gelöschte Einträge lassen sich hier wiederherstellen. @can('admin') „Endgültig löschen“ kann man nicht rückgängig machen. @else Endgültig löschen kann nur ein Benutzer mit Vollzugriff. @endcan</p>
     </div>
 
     @if ($errors->has('papierkorb'))
@@ -41,13 +41,15 @@
                                     @csrf
                                     <button type="submit" class="knopf knopf-klein">Wiederherstellen</button>
                                 </form>
-                                <form method="POST" action="{{ route('papierkorb.force', [$type, $item->id]) }}"
-                                      data-frage="„{{ $title($item) }}“ endgültig löschen? Das kann nicht rückgängig gemacht werden.{{ $type === 'charge' ? ' Alle Dokumente dieser Charge werden ebenfalls gelöscht.' : '' }}"
-                                      onsubmit="return confirm(this.dataset.frage)">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="knopf knopf-klein knopf-gefahr">Endgültig löschen</button>
-                                </form>
+                                @can('admin')
+                                    <form method="POST" action="{{ route('papierkorb.force', [$type, $item->id]) }}"
+                                          data-frage="„{{ $title($item) }}“ endgültig löschen? Das kann nicht rückgängig gemacht werden.{{ $type === 'charge' ? ' Alle Dokumente dieser Charge werden ebenfalls gelöscht.' : '' }}"
+                                          onsubmit="return confirm(this.dataset.frage)">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="knopf knopf-klein knopf-gefahr">Endgültig löschen</button>
+                                    </form>
+                                @endcan
                             </div>
                         </li>
                     @endforeach

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\ChargeController;
@@ -78,12 +79,27 @@ Route::middleware('auth')->group(function () {
         'sammelhaufwerke' => 'heap',
     ];
 
-    // ÄNDERN: nur Vollzugriff (muss vor den Ansicht-Routen stehen, wegen ".../create")
-    Route::middleware('can:verwalten')->group(function () use ($parameters) {
+    // Mein Zugang: jeder Benutzer verwaltet seinen eigenen Zugang (Mike, 25.11.2026)
+    Route::get('/mein-zugang', [AccountController::class, 'edit'])->name('mein-zugang');
+    Route::put('/mein-zugang', [AccountController::class, 'update'])->name('mein-zugang.update');
+
+    // NUR VOLLZUGRIFF: fremde Benutzer, endgültig löschen, Datensicherung, Archiv-Export (Mike, 25.11.2026)
+    Route::middleware('can:admin')->group(function () {
         Route::resource('benutzer', UserController::class)
             ->except(['show', 'destroy'])
             ->parameters(['benutzer' => 'user']);
 
+        // Export & Backup (Kap. 8)
+        Route::get('/export', [ExportController::class, 'index'])->name('export');
+        Route::post('/export/archiv', [ExportController::class, 'archive'])->name('export.archiv');
+        Route::post('/export/backup', [ExportController::class, 'backup'])->name('export.backup');
+        Route::get('/export/backup/{name}', [ExportController::class, 'download'])->name('export.download');
+
+        Route::delete('/papierkorb/{type}/{id}', [TrashController::class, 'forceDelete'])->whereNumber('id')->name('papierkorb.force');
+    });
+
+    // ÄNDERN: Vollzugriff und Mitarbeiter (muss vor den Ansicht-Routen stehen, wegen ".../create")
+    Route::middleware('can:verwalten')->group(function () use ($parameters) {
         Route::resource('kunden', CustomerController::class)->only(['create', 'store', 'edit', 'update'])->parameters($parameters);
         Route::resource('baustellen', ConstructionSiteController::class)->only(['create', 'store', 'edit', 'update'])->parameters($parameters);
         Route::resource('betreiber', OperatorController::class)->only(['create', 'store', 'edit', 'update'])->parameters($parameters);
@@ -92,12 +108,6 @@ Route::middleware('auth')->group(function () {
 
         Route::resource('container', ContainerController::class)->only(['create', 'store', 'edit', 'update'])->parameters($parameters);
         Route::post('/container/{container}/zuordnen', [ContainerController::class, 'assign'])->name('container.zuordnen');
-
-        // Export & Backup (Kap. 8)
-        Route::get('/export', [ExportController::class, 'index'])->name('export');
-        Route::post('/export/archiv', [ExportController::class, 'archive'])->name('export.archiv');
-        Route::post('/export/backup', [ExportController::class, 'backup'])->name('export.backup');
-        Route::get('/export/backup/{name}', [ExportController::class, 'download'])->name('export.download');
 
         // Benachrichtigungen (Glocke)
         Route::get('/benachrichtigungen', [NotificationController::class, 'index'])->name('benachrichtigungen');
@@ -118,7 +128,6 @@ Route::middleware('auth')->group(function () {
         Route::delete('/betreiber/{operator}', [TrashController::class, 'deleteOperator'])->name('betreiber.destroy');
         Route::get('/papierkorb', [TrashController::class, 'index'])->name('papierkorb');
         Route::post('/papierkorb/{type}/{id}/wiederherstellen', [TrashController::class, 'restore'])->whereNumber('id')->name('papierkorb.restore');
-        Route::delete('/papierkorb/{type}/{id}', [TrashController::class, 'forceDelete'])->whereNumber('id')->name('papierkorb.force');
 
         // Dokumente und Verlauf
         Route::post('/chargen/{charge}/dokumente', [DocumentController::class, 'store'])->name('dokumente.store');

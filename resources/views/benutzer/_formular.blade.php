@@ -37,8 +37,21 @@
             <option value="{{ $value }}" @selected(old('role', $user->role?->value) === $value)>{{ $label }}</option>
         @endforeach
     </select>
-    <span class="hilfe">Vollzugriff: alles · Nur lesen: ansehen und drucken · Fahrer: nur Container-Bereich</span>
+    <span class="hilfe">Vollzugriff: alles, auch Benutzer, Datensicherung und endgültig löschen · Mitarbeiter: arbeitet wie Vollzugriff, verwaltet aber nur den eigenen Zugang · Nur lesen: ansehen und drucken · Fahrer: nur Container-Bereich</span>
 </div>
+
+{{-- Bereiche (Mike, 25.11.2026): welche Teile der App der Benutzer nutzen darf --}}
+<fieldset class="feld bereiche">
+    <legend>Bereiche</legend>
+    @php($chosen = old('areas', collect(\App\Enums\Area::cases())->filter(fn ($a) => $user->hasArea($a))->map->value->all()))
+    @foreach (\App\Enums\Area::cases() as $area)
+        <label class="haken">
+            <input type="checkbox" name="areas[]" value="{{ $area->value }}" @checked(in_array($area->value, $chosen, true))>
+            <span><strong>{{ $area->label() }}</strong> <span class="klein-grau">– {{ $area->hint() }}</span></span>
+        </label>
+    @endforeach
+    @error('areas') <span class="fehler">{{ $message }}</span> @enderror
+</fieldset>
 
 @unless ($neu)
     <label class="haken">

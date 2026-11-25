@@ -99,6 +99,13 @@ a:hover { color: var(--dunkelblau); }
 }
 .benutzer-text { display: flex; flex-direction: column; line-height: 1.3; }
 .benutzer-text strong { color: var(--text); }
+/* Name oben rechts führt zu "Mein Zugang"; am Handy steht der Link im Menü */
+.benutzer-link { display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; border-radius: 8px; }
+.benutzer-link:hover .benutzer-text strong { color: var(--link); text-decoration: underline; }
+.menue a.menue-zugang { display: none; }
+@media (max-width: 640px) {
+    .menue a.menue-zugang { display: revert; }
+}
 
 /* ---------- Inhalt ---------- */
 .inhalt {
@@ -164,6 +171,12 @@ h1 { margin: 0; font-size: 28px; font-weight: 700; color: var(--dunkelblau); }
 .formular { display: flex; flex-direction: column; gap: 18px; }
 .feld { display: flex; flex-direction: column; gap: 6px; }
 .feld label, .feld .label { font-size: 13px; font-weight: 600; color: var(--text-mittel); }
+/* Bereiche je Benutzer (Häkchen-Gruppe) */
+.bereiche { border: 0; padding: 0; margin: 0; min-width: 0; gap: 0; }
+.bereiche legend { padding: 0; margin-bottom: 4px; font-size: 13px; font-weight: 600; color: var(--text-mittel); }
+.bereiche label.haken { font-size: 14px; font-weight: 400; color: var(--text); }
+/* Mein Zugang: feste Angaben */
+.nur-anzeige { margin: 0; font-size: 15px; }
 .feld input[type=text], .feld input[type=password], .feld select {
     min-height: 44px; padding: 8px 12px;
     border: 1px solid var(--rand-feld); border-radius: 8px;

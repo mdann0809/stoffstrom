@@ -39,6 +39,7 @@ class UserManagementTest extends TestCase
             'role' => 'driver',
             'password' => 'geheim123',
             'password_confirmation' => 'geheim123',
+            'areas' => ['stoffstrom'],
         ])->assertRedirect('/benutzer');
 
         $user = User::where('username', 'k.weindl')->firstOrFail();
@@ -85,6 +86,7 @@ class UserManagementTest extends TestCase
             // is_active nicht angehakt -> deaktiviert
             'password' => 'neuespasswort',
             'password_confirmation' => 'neuespasswort',
+            'areas' => ['stoffstrom'],
         ])->assertRedirect('/benutzer');
 
         $other->refresh();
@@ -105,6 +107,7 @@ class UserManagementTest extends TestCase
             'is_active' => '1',
             'password' => '',
             'password_confirmation' => '',
+            'areas' => ['stoffstrom'],
         ])->assertRedirect('/benutzer');
 
         $this->assertTrue(Hash::check('password', $other->fresh()->password));
@@ -120,18 +123,30 @@ class UserManagementTest extends TestCase
             'username' => 'mike',
             'role' => 'read',
             'is_active' => '1',
+            'areas' => ['stoffstrom'],
         ])->assertSessionHasErrors('role');
 
         $this->actingAs($admin)->put("/benutzer/{$admin->id}", [
             'name' => 'Mike',
             'username' => 'mike',
             'role' => 'full',
+            'areas' => ['stoffstrom'],
             // nicht aktiv
         ])->assertSessionHasErrors('role');
+
+        // Auch den eigenen Stoffstrom-Zugang kann man sich nicht nehmen
+        $this->actingAs($admin)->put("/benutzer/{$admin->id}", [
+            'name' => 'Mike',
+            'username' => 'mike',
+            'role' => 'full',
+            'is_active' => '1',
+            'areas' => ['verfuelltagebuch'],
+        ])->assertSessionHasErrors('areas');
 
         $admin->refresh();
         $this->assertSame(Role::Full, $admin->role);
         $this->assertTrue($admin->is_active);
+        $this->assertTrue($admin->access_stoffstrom);
     }
 
     public function test_nur_lesen_kann_nichts_aendern_auch_nicht_ueber_direkte_adresse(): void
@@ -167,7 +182,7 @@ class UserManagementTest extends TestCase
         $this->artisan('stoffstrom:benutzer-anlegen')
             ->expectsQuestion('Name (z. B. Mike)', 'Mike')
             ->expectsQuestion('Benutzername zum Anmelden (nur Kleinbuchstaben, Ziffern, . _ -)', 'Mike')
-            ->expectsChoice('Rolle', 'Vollzugriff', ['Vollzugriff', 'Nur lesen', 'Fahrer'])
+            ->expectsChoice('Rolle', 'Vollzugriff', ['Vollzugriff', 'Mitarbeiter', 'Nur lesen', 'Fahrer'])
             ->expectsQuestion('Passwort (mind. 8 Zeichen, wird beim Tippen nicht angezeigt)', 'sehrgeheim')
             ->expectsQuestion('Passwort wiederholen', 'sehrgeheim')
             ->assertSuccessful();

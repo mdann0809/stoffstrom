@@ -6,7 +6,7 @@
     <div class="seitenkopf">
         <div>
             <h1>Benutzer</h1>
-            <p class="untertitel">Wer darf Stoffstrom nutzen und mit welchen Rechten</p>
+            <p class="untertitel">Wer darf welche Bereiche nutzen und mit welchen Rechten</p>
         </div>
         <a href="{{ route('benutzer.create') }}" class="knopf knopf-primaer">+ Neuer Benutzer</a>
     </div>
@@ -19,6 +19,7 @@
                         <th style="padding-left:24px">Name</th>
                         <th>Benutzername</th>
                         <th>Rolle</th>
+                        <th>Bereiche</th>
                         <th>Status</th>
                         <th><span class="sr-only">Aktion</span></th>
                     </tr>
@@ -31,6 +32,7 @@
                             <td>
                                 <span @class(['pill', 'pill-blau' => $user->role === \App\Enums\Role::Full])>{{ $user->role->label() }}</span>
                             </td>
+                            <td>{{ $user->areaLabels() }}</td>
                             <td>
                                 @if ($user->is_active)
                                     <span class="pill pill-gruen">aktiv</span>

@@ -17,7 +17,7 @@ class NotificationCenter
 {
     public static function notifyOffice(string $title, ?string $text = null, ?string $url = null, string $kind = 'info'): void
     {
-        $users = User::where('role', Role::Full->value)->where('is_active', true)->get();
+        $users = User::whereIn('role', [Role::Full->value, Role::Employee->value])->where('is_active', true)->get();
         Notification::send($users, new OfficeNotice($title, $text, $url, $kind));
     }
 
