@@ -41,6 +41,7 @@ class ChargeController extends Controller
 
         $query = Charge::query()
             ->with(['constructionSite.customer', 'wasteCode', 'classification', 'disposalSite.maxClassification', 'documents:id,charge_id,category', 'locations.container', 'locations.heap'])
+            ->withMax('events', 'created_at')
             ->search($request->query('q'));
 
         // Kacheln filtern nach den berechneten Chargen, sonst nach Status

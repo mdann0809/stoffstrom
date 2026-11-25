@@ -82,6 +82,9 @@ class Charge extends Model
     /** Standard-Nachfragezeitraum: Wiedervorlage neuer Chargen in 14 Tagen (Mike, 24.11.2026) */
     public const FOLLOW_UP_DAYS = 14;
 
+    /** Nachhaken: Chargen vor "Beauftragt", die so viele Tage nicht bearbeitet wurden (Mike, 25.11.2026) */
+    public const STALE_DAYS = 6;
+
     /** Erlaubte Mengeneinheiten: gespeicherter Wert => Anzeige */
     public const UNITS = ['t' => 't', 'm3' => 'm³'];
 
@@ -242,6 +245,38 @@ class Charge extends Model
         return $this->follow_up_date !== null
             && $this->follow_up_date->lte(Carbon::today())
             && ! $this->status->isArchived();
+    }
+
+    /**
+     * Wann wurde die Charge zuletzt bearbeitet? Jede Änderung an der Charge und jeder
+     * Eintrag im Verlauf zählt (Notiz, Telefonnotiz, E-Mail, Upload, Statuswechsel …).
+     * Schneller mit withMax('events', 'created_at') in der Abfrage.
+     */
+    public function lastActivityAt(): Carbon
+    {
+        $lastEvent = array_key_exists('events_max_created_at', $this->attributes)
+            ? $this->attributes['events_max_created_at']
+            : $this->events()->max('created_at');
+
+        $times = array_filter([$this->updated_at, $this->created_at, $lastEvent ? Carbon::parse($lastEvent) : null]);
+
+        return max($times);
+    }
+
+    /**
+     * Liegt die Charge? Nur vor "Beauftragt" (Anfall … Angebot an Kunde), nicht "Nicht beauftragt"
+     * (Archiv). Gibt die Tage ohne Bearbeitung zurück, sonst null (Mike, 25.11.2026).
+     */
+    public function staleDays(): ?int
+    {
+        $step = $this->status->step();
+        if ($step === null || $step >= ChargeStatus::Ordered->step()) {
+            return null;
+        }
+
+        $days = (int) $this->lastActivityAt()->copy()->startOfDay()->diffInDays(Carbon::today());
+
+        return $days >= self::STALE_DAYS ? $days : null;
     }
 
     // ---------- Verlauf ----------

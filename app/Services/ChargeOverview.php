@@ -41,6 +41,7 @@ class ChargeOverview
         /** @var Collection<int, Charge> $charges */
         $charges = Charge::query()
             ->with(['wasteCode', 'classification', 'disposalSite.maxClassification', 'documents:id,charge_id,category', 'locations.heap'])
+            ->withMax('events', 'created_at')
             ->whereNotIn('status', [ChargeStatus::Completed->value, ChargeStatus::NotOrdered->value])
             ->get();
 
@@ -58,9 +59,12 @@ class ChargeOverview
                 $overview->followUpIds[] = $charge->id;
             }
 
-            // Handlungsbedarf: ab "Beauftragt" fehlen Unterlagen oder die Einstufung passt nicht zum Ziel
-            if ($charge->status->step() >= ChargeStatus::Ordered->step()
-                && (ChargeRules::releaseProblems($charge) !== [] || ChargeRules::classificationTooHigh($charge))) {
+            // Handlungsbedarf:
+            //  - vor "Beauftragt" seit 6+ Tagen nicht bearbeitet -> nachhaken (Mike, 25.11.2026)
+            //  - ab "Beauftragt" fehlen Unterlagen oder die Einstufung passt nicht zum Ziel
+            if ($charge->staleDays() !== null
+                || ($charge->status->step() >= ChargeStatus::Ordered->step()
+                    && (ChargeRules::releaseProblems($charge) !== [] || ChargeRules::classificationTooHigh($charge)))) {
                 $overview->actionIds[] = $charge->id;
             }
         }

@@ -31,7 +31,7 @@
             <span class="kennzahl-wert">{{ count($overview->followUpIds) }}</span>
         </a>
         <a href="{{ route('start', ['filter' => 'handlung']) }}" @class(['kennzahl', 'kennzahl-rot' => count($overview->actionIds) > 0, 'aktiv' => $filter === 'handlung'])>
-            <span class="kennzahl-titel">Handlungsbedarf (Unterlagen fehlen, Warnung)</span>
+            <span class="kennzahl-titel">Handlungsbedarf (nachhaken, Unterlagen fehlen)</span>
             <span class="kennzahl-wert">{{ count($overview->actionIds) }}</span>
         </a>
     </div>

@@ -212,6 +212,9 @@ class ChargeRules
     public static function hints(Charge $charge): array
     {
         $hints = [];
+        if (($days = $charge->staleDays()) !== null) {
+            $hints[] = ['text' => "seit {$days} Tagen nicht bearbeitet", 'kind' => 'warn'];
+        }
         if (! $charge->status->isArchived()) {
             foreach (self::visibleProblems($charge) as $problem) {
                 $hints[] = ['text' => match ($problem['key']) {
