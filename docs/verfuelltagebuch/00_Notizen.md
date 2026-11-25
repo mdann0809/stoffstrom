@@ -1,0 +1,19 @@
+# Verfülltagebuch – Sammelmappe (Wunsch 12)
+
+Hier landet alles für die Planung. **Echte VEs, Kundennamen und Unterschriften** gehören in den Unterordner `vertraulich/`. Der wird nicht in Git gespeichert und nicht auf den Server geladen.
+
+Was in Leitfaden, Formularen und Beispiel-VEs steht, und die genaueren Fragen dazu: [01_Erkenntnisse_aus_Unterlagen.md](01_Erkenntnisse_aus_Unterlagen.md) (Kapitel 5).
+
+## Antworten aus dem Brainstorming
+
+1. **Ablauf heute:** Wie kommt eine VE rein (Mail, Papier, Kunde, Fahrer)? Wer sammelt sie wo?
+2. **Prüfpunkte an der VE:** Was wird angeschaut? Was passiert, wenn etwas nicht passt?
+3. **Inhalt Verfülltagebuch:** Gibt es eine Vorlage oder Vorgabe vom Amt? Muss es regelmäßig an jemanden gehen (PDF/Excel)?
+4. **Gruben:** Nur Grube Linden oder auch Rauscheröd und Schwiewag?
+5. **Bezug zu Chargen und Sammelhaufwerken:** Gehört jede Zeile zu einer Charge in Stoffstrom? Gibt es Anlieferungen ohne Charge?
+6. **Wer arbeitet damit?** Wer nur lesen?
+7. **Mengen:** t oder m³ pro Anlieferung, woher kommen die Zahlen?
+
+## Weitere Ideen und Wünsche
+
+-
