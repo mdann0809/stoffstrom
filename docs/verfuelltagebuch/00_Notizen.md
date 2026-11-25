@@ -4,6 +4,8 @@ Hier landet alles für die Planung. **Echte VEs, Kundennamen und Unterschriften*
 
 Was in Leitfaden, Formularen und Beispiel-VEs steht, und die genaueren Fragen dazu: [01_Erkenntnisse_aus_Unterlagen.md](01_Erkenntnisse_aus_Unterlagen.md) (Kapitel 5).
 
+Ideen für das VE-Modul aus einem anderen Chat (noch nicht entschieden): [02_Wunschliste_VE-Modul.md](02_Wunschliste_VE-Modul.md). Sie stehen im Brainstorming-Bogen als Abschnitt F zum Ankreuzen.
+
 ## Antworten aus dem Brainstorming
 
 **Vorab geklärt (Mike, 25.11.2026):**
