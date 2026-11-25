@@ -19,8 +19,10 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-    // Nur Seitenaufrufe abfangen – alles andere geht direkt ans Netz
-    if (event.request.mode !== 'navigate') return;
+    // Nur Seitenaufrufe (GET) abfangen – alles andere geht direkt ans Netz.
+    // Formulare (POST) NIE durchreichen: Safari am iPhone verliert dabei angehängte
+    // Dateien (Fotos aus der Mediathek kamen leer an, 25.11.2026).
+    if (event.request.mode !== 'navigate' || event.request.method !== 'GET') return;
     event.respondWith(
         fetch(event.request).catch(() => caches.match(OFFLINE_URL))
     );
