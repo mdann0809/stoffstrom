@@ -6,8 +6,8 @@
     <meta name="robots" content="noindex, nofollow">
     <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
     <meta name="theme-color" content="#00496d">
-    <link rel="apple-touch-icon" href="{{ asset('images/apple-touch-icon.png') }}?v=3">
-    <link rel="icon" type="image/png" href="{{ asset('images/favicon-64.png') }}?v=3">
+    <link rel="apple-touch-icon" href="{{ asset('images/apple-touch-icon.png') }}?v=4">
+    <link rel="icon" type="image/png" href="{{ asset('images/favicon-64.png') }}?v=4">
     <title>Anmelden · Stoffstrom</title>
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
 </head>
