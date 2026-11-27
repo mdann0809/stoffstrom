@@ -4,6 +4,80 @@
  */
 document.addEventListener('DOMContentLoaded', function () {
 
+    // 0. Fotos vor dem Hochladen im Gerät verkleinern (Prüfbericht B1, Mike 27.11.2026):
+    //    längste Seite höchstens 1600 px, als JPG. Handyfotos (3–4 MB) werden so ca. 0,3–0,5 MB,
+    //    HEIC vom iPhone wird zu JPG. PDFs, E-Mails, Office bleiben unverändert.
+    //    Klappt das Verkleinern nicht (alter Browser, Format unbekannt), geht das Original hoch.
+    var FOTO_MAX = 1600;
+    var verkleinern = new WeakMap(); // Eingabefeld -> Promise, solange verkleinert wird
+    var istBild = function (f) {
+        return /^image\/(jpeg|png|heic|heif)$/i.test(f.type) || /\.(jpe?g|png|heic|heif)$/i.test(f.name);
+    };
+    var istHeic = function (f) { return /heic|heif/i.test(f.type) || /\.(heic|heif)$/i.test(f.name); };
+    var verkleinereFoto = function (file) {
+        if (!istBild(file) || (file.size < 600 * 1024 && !istHeic(file))) return Promise.resolve(file);
+        return new Promise(function (resolve) {
+            var url = URL.createObjectURL(file);
+            var img = new Image();
+            var fertig = function (result) { URL.revokeObjectURL(url); resolve(result); };
+            img.onerror = function () { fertig(file); };
+            img.onload = function () {
+                try {
+                    var scale = Math.min(1, FOTO_MAX / Math.max(img.naturalWidth, img.naturalHeight));
+                    var canvas = document.createElement('canvas');
+                    canvas.width = Math.round(img.naturalWidth * scale);
+                    canvas.height = Math.round(img.naturalHeight * scale);
+                    var ctx = canvas.getContext('2d');
+                    ctx.fillStyle = '#fff'; // durchsichtige PNG-Flächen weiß statt schwarz
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    canvas.toBlob(function (blob) {
+                        if (!blob || (blob.size >= file.size && !istHeic(file))) return fertig(file);
+                        var name = file.name.replace(/\.[^.]+$/, '') + '.jpg';
+                        fertig(new File([blob], name, { type: 'image/jpeg', lastModified: file.lastModified }));
+                    }, 'image/jpeg', 0.82);
+                } catch (e) { fertig(file); }
+            };
+            img.src = url;
+        });
+    };
+    var verkleinereFeld = function (input) {
+        if (typeof DataTransfer === 'undefined' || !input.files || !input.files.length) return Promise.resolve();
+        var files = Array.prototype.slice.call(input.files);
+        if (!files.some(istBild)) return Promise.resolve();
+        // nacheinander, damit das Handy nicht mehrere große Bilder gleichzeitig im Speicher hat
+        var result = [];
+        var promise = files.reduce(function (p, f) {
+            return p.then(function () { return verkleinereFoto(f).then(function (r) { result.push(r); }); });
+        }, Promise.resolve()).then(function () {
+            try {
+                var dt = new DataTransfer();
+                result.forEach(function (f) { dt.items.add(f); });
+                input.files = dt.files;
+            } catch (e) { /* Originale behalten */ }
+        }).catch(function () {}).then(function () {
+            verkleinern.delete(input);
+            input.dispatchEvent(new Event('verkleinert'));
+        });
+        verkleinern.set(input, promise);
+        return promise;
+    };
+    window.stoffstromVerkleinern = verkleinereFeld; // für Ablage per Drag & Drop
+    document.querySelectorAll('input[type=file]').forEach(function (input) {
+        if (!/image|\.jpe?g|\.png|\.heic/i.test(input.accept || '')) return;
+        input.addEventListener('change', function () { verkleinereFeld(input); });
+    });
+    // Absenden erst, wenn alle Fotos fertig verkleinert sind
+    document.addEventListener('submit', function (e) {
+        var form = e.target;
+        var offen = Array.prototype.filter.call(form.querySelectorAll('input[type=file]'), function (i) { return verkleinern.has(i); });
+        if (!offen.length) return;
+        e.preventDefault();
+        Promise.all(offen.map(function (i) { return verkleinern.get(i); })).then(function () {
+            if (form.requestSubmit) form.requestSubmit(e.submitter || undefined); else form.submit();
+        });
+    }, true);
+
     // 1. Auswahl per Suchfeld (statt langer Ausklappliste):
     //    <select data-suche="Platzhalter …"> bekommt ein Suchfeld mit Trefferliste zum Antippen.
     //    Die echte Auswahlliste bleibt (versteckt) im Formular und wird mitgeschickt.
@@ -191,11 +265,13 @@ document.addEventListener('DOMContentLoaded', function () {
             if (e.dataTransfer && e.dataTransfer.files.length) {
                 input.files = e.dataTransfer.files;
                 showNames();
+                verkleinereFeld(input);
             } else {
                 list.textContent = 'Das hat nicht geklappt. Bitte die Datei zuerst speichern (z. B. auf den Desktop) und dann hineinziehen.';
             }
         });
         input.addEventListener('change', showNames);
+        input.addEventListener('verkleinert', showNames);
     });
 
     // 3. Felder nur bei bestimmter Auswahl zeigen:
@@ -244,7 +320,8 @@ document.addEventListener('DOMContentLoaded', function () {
     // 5. Foto aufnehmen -> sofort hochladen
     document.querySelectorAll('[data-auto-submit-input]').forEach(function (input) {
         input.addEventListener('change', function () {
-            if (input.files.length) input.form.submit();
+            // erst nach dem Verkleinern der Fotos hochladen (Abschnitt 0)
+            if (input.files.length) (verkleinern.get(input) || Promise.resolve()).then(function () { input.form.submit(); });
         });
     });
 
