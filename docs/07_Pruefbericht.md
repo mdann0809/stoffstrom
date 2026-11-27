@@ -44,3 +44,17 @@ Diese Stellen werden erst bei sehr vielen Daten langsam:
 - Code aller Bereiche gelesen: Routen und Rechte, Chargen-Regeln, Verlauf, Dokumente, Container, Sammelhaufwerke, Papierkorb, Benachrichtigungen, nächtliche Aufgaben.
 - Jede Seite lokal aufgerufen und gemessen: Zeit, Anzahl der Datenbank-Abfragen, Seitengröße. Einmal mit den echten lokalen Daten, einmal mit einer vergrößerten Kopie (nur im Zwischenordner, danach verworfen).
 - Auf dem Live-Server nur Kopfzeilen der öffentlichen Dateien und Dateigrößen der Fotos angesehen, keine Inhalte.
+
+## Stand der Umsetzung (27.11.2026)
+
+Mike: „alles außer B4 umsetzen“.
+
+| Nr. | Stand |
+|---|---|
+| A1 | ✅ Die Glocken-Meldung ändert das Bearbeitungsdatum nicht mehr, mit eigenem Test |
+| A2 | ✅ Texte bei Benachrichtigungen und im Benutzerformular korrigiert |
+| A3 | ✅ mit B1 gelöst, sofern der Browser HEIC lesen kann (Safari am iPhone/iPad ja). Sonst geht das Original hoch |
+| B1 | ✅ Fotos werden im Gerät auf max. 1600 px als JPG verkleinert: Fahrer-Fotos, WhatsApp-Screenshots, Bilder beim Hochladen von Dokumenten. Fotos unter 0,6 MB, PDFs, E-Mails und Office-Dateien bleiben unverändert. Abgeschickt wird erst, wenn alles verkleinert ist. Im Browser getestet: Testbild 11,6 MB → 0,7 MB (1600 × 1200) |
+| B2 | ✅ `public/.htaccess`: CSS, JS und Schrift 1 Jahr, Bilder 7 Tage, Service-Worker und Manifest immer frisch. Die Login-Seite lädt das CSS jetzt auch mit Versionsnummer |
+| B3 | ⏳ wartet: auf dem PC ist kein Python installiert, Weg noch offen |
+| B4 | – nicht gewünscht |
