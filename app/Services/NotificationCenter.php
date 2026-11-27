@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Notification;
 
 /**
- * Benachrichtigungen an alle Vollzugriff-Nutzer (Kap. 5.8): Glocke mit Zähler + Liste.
+ * Benachrichtigungen an alle mit Vollzugriff und Mitarbeiter (Kap. 5.8): Glocke mit Zähler + Liste.
  */
 class NotificationCenter
 {

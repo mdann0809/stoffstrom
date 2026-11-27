@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
- * Benachrichtigungen (Glocke) für Vollzugriff-Nutzer (Kap. 5.8).
+ * Benachrichtigungen (Glocke) für Vollzugriff und Mitarbeiter (Kap. 5.8).
  */
 class NotificationController extends Controller
 {

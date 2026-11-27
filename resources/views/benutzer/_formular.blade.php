@@ -37,7 +37,7 @@
             <option value="{{ $value }}" @selected(old('role', $user->role?->value) === $value)>{{ $label }}</option>
         @endforeach
     </select>
-    <span class="hilfe">Vollzugriff: alles, auch Benutzer, Datensicherung und endgültig löschen · Mitarbeiter: arbeitet wie Vollzugriff, verwaltet aber nur den eigenen Zugang · Nur lesen: ansehen und drucken · Fahrer: nur Container-Bereich</span>
+    <span class="hilfe">Vollzugriff: alles, auch Benutzer, Datensicherung und endgültig löschen · Mitarbeiter: arbeitet wie Vollzugriff, aber ohne fremde Benutzer, Datensicherung, Archiv-Export und endgültiges Löschen · Nur lesen: ansehen und drucken · Fahrer: nur Container-Bereich</span>
 </div>
 
 {{-- Bereiche (Mike, 25.11.2026): welche Teile der App der Benutzer nutzen darf --}}

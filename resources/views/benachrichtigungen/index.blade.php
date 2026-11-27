@@ -7,7 +7,7 @@
     <div class="seitenkopf">
         <div>
             <h1>Benachrichtigungen</h1>
-            <p class="untertitel">Hinweise der App an alle mit Vollzugriff: automatisch entsorgte Chargen, Container ohne Charge, fällige Wiedervorlagen.</p>
+            <p class="untertitel">Hinweise der App an alle mit Vollzugriff oder als Mitarbeiter: automatisch entsorgte Chargen, Container ohne Charge, fällige Wiedervorlagen.</p>
         </div>
         @if ($notifications->whereNull('read_at')->isNotEmpty())
             <form method="POST" action="{{ route('benachrichtigungen.gelesen') }}">
