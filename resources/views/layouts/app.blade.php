@@ -8,8 +8,8 @@
     {{-- PWA: auf dem Handy "Zum Startbildschirm hinzufügen" --}}
     <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
     <meta name="theme-color" content="#00496d">
-    <link rel="apple-touch-icon" href="{{ asset('images/apple-touch-icon.png') }}?v=5">
-    <link rel="icon" type="image/png" href="{{ asset('images/favicon-64.png') }}?v=5">
+    <link rel="apple-touch-icon" href="{{ asset('images/apple-touch-icon.png') }}?v=6">
+    <link rel="icon" type="image/png" href="{{ asset('images/favicon-64.png') }}?v=6">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Stoffstrom">
     <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ filemtime(public_path('css/app.css')) }}">
