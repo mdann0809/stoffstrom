@@ -56,5 +56,5 @@ Mike: „alles außer B4 umsetzen“.
 | A3 | ✅ mit B1 gelöst, sofern der Browser HEIC lesen kann (Safari am iPhone/iPad ja). Sonst geht das Original hoch |
 | B1 | ✅ Fotos werden im Gerät auf max. 1600 px als JPG verkleinert: Fahrer-Fotos, WhatsApp-Screenshots, Bilder beim Hochladen von Dokumenten. Fotos unter 0,6 MB, PDFs, E-Mails und Office-Dateien bleiben unverändert. Abgeschickt wird erst, wenn alles verkleinert ist. Im Browser getestet: Testbild 11,6 MB → 0,7 MB (1600 × 1200) |
 | B2 | ✅ `public/.htaccess`: CSS, JS und Schrift 1 Jahr, Bilder 7 Tage, Service-Worker und Manifest immer frisch. Die Login-Seite lädt das CSS jetzt auch mit Versionsnummer |
-| B3 | ⏳ wartet: auf dem PC ist kein Python installiert, Weg noch offen |
+| B3 | ✅ Mit einem Node-Werkzeug (subset-font) aus einem Zwischenordner verkleinert, das Werkzeug ist wieder gelöscht. Behalten: lateinische Zeichen für Deutsch und übriges Europa, Strichstärken 400–700. 352 KB → 52 KB. Im Browser geprüft: Umlaute, ß, „…“, m³, Ł/ř/Š/Ç, alle Stärken |
 | B4 | – nicht gewünscht |

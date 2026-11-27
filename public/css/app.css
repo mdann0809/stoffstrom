@@ -4,11 +4,12 @@
  * Bewusst einfaches CSS ohne Build-Schritt.
  */
 
-/* Schrift Inter, selbst gehostet (keine externen Aufrufe, DSGVO). Version 4.1, SIL Open Font License: public/fonts/Inter-LICENSE.txt */
+/* Schrift Inter, selbst gehostet (keine externen Aufrufe, DSGVO). Version 4.1, SIL Open Font License: public/fonts/Inter-LICENSE.txt
+ * Verkleinert (Prüfbericht B3, 27.11.2026): nur lateinische Zeichen (Deutsch und übriges Europa), Stärken 400–700; 352 KB -> 52 KB */
 @font-face {
     font-family: Inter;
-    src: url('../fonts/InterVariable.woff2') format('woff2');
-    font-weight: 100 900;
+    src: url('../fonts/InterVariable.woff2?v=2') format('woff2');
+    font-weight: 400 700;
     font-style: normal;
     font-display: swap;
 }
