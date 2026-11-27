@@ -45,6 +45,9 @@ class NotificationCenter
                 $charge->material.' · '.$charge->customer()->nameWithNumber().' · fällig seit '.$charge->follow_up_date->format('d.m.Y'),
                 route('chargen.show', $charge),
             );
+            // Ohne Bearbeitungsdatum: die Meldung ist keine Bearbeitung, sonst fiele die Charge
+            // aus dem Nachhaken (Handlungsbedarf, Prüfbericht A1)
+            $charge->timestamps = false;
             $charge->forceFill(['follow_up_notified_on' => $charge->follow_up_date])->saveQuietly();
         }
 

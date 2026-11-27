@@ -91,6 +91,19 @@ class StaleChargeTest extends TestCase
         $this->assertNull($charge->fresh()->staleDays());
     }
 
+    public function test_wiedervorlage_meldung_zaehlt_nicht_als_bearbeitung(): void
+    {
+        $charge = $this->chargeFrom(10);
+        $charge->forceFill(['follow_up_date' => today()->subDay()])->saveQuietly();
+        \Illuminate\Support\Facades\DB::table('charges')->where('id', $charge->id)->update(['updated_at' => now()->subDays(10)]);
+        $this->assertSame(10, $charge->fresh()->staleDays());
+
+        \Illuminate\Support\Facades\Cache::flush();
+        $this->assertSame(1, \App\Services\NotificationCenter::notifyDueFollowUps());
+
+        $this->assertSame(10, $charge->fresh()->staleDays(), 'Glocken-Meldung darf das Nachhaken nicht zurücksetzen');
+    }
+
     public function test_beauftragt_und_nicht_beauftragt_zaehlen_nicht(): void
     {
         $ordered = $this->chargeFrom(20, ChargeStatus::Ordered);
