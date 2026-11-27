@@ -35,8 +35,8 @@
 
                     @if ($heap->kind === HeapKind::SingleCharge && $heap->charge)
                         <div style="font-size:14px">
-                            {{ $heap->charge->customer()->nameWithNumber() }}<br>
-                            {{ $heap->charge->constructionSite->nameWithNumber() }}
+                            {{ $heap->charge->customer->nameWithNumber() }}<br>
+                            {{ $heap->charge->siteLabel() }}
                         </div>
                     @endif
 

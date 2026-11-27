@@ -37,7 +37,7 @@
                         <input type="radio" name="charge" value="{{ $charge->id }}" @checked(old('charge') === (string) $charge->id)>
                         <span>
                             <strong>{{ $charge->number }} · {{ $charge->material }}@if ($charge->isHazardous()) <span style="color:var(--fehler-text)">(gefährlich)</span>@endif</strong>
-                            <small>{{ $charge->customer()->nameWithNumber() }} · {{ $charge->constructionSite->nameWithNumber() }}</small>
+                            <small>{{ $charge->customer->nameWithNumber() }} · {{ $charge->siteLabel() }}</small>
                         </span>
                     </label>
                 @endforeach

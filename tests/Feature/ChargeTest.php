@@ -121,7 +121,7 @@ class ChargeTest extends TestCase
         $this->assertSame(ChargeStatus::Arising, $charge->status);
         $this->assertSame('ca. 1.000 m³', $charge->quantityLabel());
         $this->assertSame('KW 48', $charge->scheduleLabel());
-        $this->assertSame('Huber Tiefbau GmbH', $charge->customer()->name);
+        $this->assertSame('Huber Tiefbau GmbH', $charge->customer->name);
         $this->assertSame('Charge angelegt', $charge->events()->first()->title);
     }
 
@@ -654,5 +654,65 @@ class ChargeTest extends TestCase
             'contact_id' => $fremd->id,
             'material' => 'Bodenaushub',
         ])->assertSessionHasErrors('contact_id');
+    }
+
+    // ---------- Charge ohne Baustelle (Mike, 27.11.2026) ----------
+
+    public function test_charge_ohne_baustelle_nur_mit_kunde(): void
+    {
+        $privat = Customer::create(['number' => '200100', 'name' => 'Maier Privat', 'street' => 'Hauptstr. 5', 'zip' => '94496', 'city' => 'Ortenburg']);
+
+        $this->actingAs($this->admin)->post('/chargen', [
+            'customer_id' => $privat->id,
+            'construction_site_id' => '',
+            'material' => 'Bodenaushub Garten',
+        ])->assertSessionHasNoErrors();
+
+        $charge = Charge::firstOrFail();
+        $this->assertNull($charge->construction_site_id);
+        $this->assertSame($privat->id, $charge->customer_id);
+        $this->assertSame('ohne Baustelle', $charge->siteLabel());
+        $this->assertStringContainsString('Ortenburg', $charge->pickupAddress());
+
+        $this->actingAs($this->admin)->get('/')->assertOk()->assertSee('ohne Baustelle')->assertSee('Maier Privat');
+        $this->actingAs($this->admin)->get("/chargen/{$charge->id}")->assertOk()->assertSee('ohne Baustelle');
+        $this->actingAs($this->admin)->get("/chargen/{$charge->id}/edit")->assertOk();
+        $this->actingAs($this->admin)->get("/chargen/{$charge->id}/steckbrief")->assertOk()
+            ->assertViewHas('data', fn ($d) => str_contains($d['baustelleAdresse'], 'Ortenburg'));
+        $this->actingAs($this->admin)->get("/kunden/{$privat->id}")->assertOk()->assertSee($charge->number);
+        $this->actingAs($this->admin)->get('/chargen/create?kunde='.$privat->id)->assertOk();
+    }
+
+    public function test_kunde_wird_von_der_baustelle_uebernommen(): void
+    {
+        $charge = $this->charge();
+        $this->assertSame($this->site->customer_id, $charge->customer_id);
+
+        // Baustelle wechseln -> Kunde folgt
+        $andere = ConstructionSite::create(['customer_id' => Customer::create(['name' => 'Anders'])->id, 'name' => 'Woanders']);
+        $charge->update(['construction_site_id' => $andere->id]);
+        $this->assertSame($andere->customer_id, $charge->fresh()->customer_id);
+    }
+
+    public function test_baustelle_muss_zum_kunden_gehoeren(): void
+    {
+        $fremd = Customer::create(['name' => 'Fremd']);
+
+        $this->actingAs($this->admin)->post('/chargen', [
+            'customer_id' => $fremd->id,
+            'construction_site_id' => $this->site->id,
+            'material' => 'Bodenaushub',
+        ])->assertSessionHasErrors('construction_site_id');
+        $this->assertSame(0, Charge::count());
+    }
+
+    public function test_kunde_mit_chargen_ohne_baustelle_nicht_loeschbar(): void
+    {
+        $privat = Customer::create(['name' => 'Maier Privat']);
+        $this->actingAs($this->admin);
+        Charge::createWithNumber(['customer_id' => $privat->id, 'material' => 'Boden']);
+
+        $this->delete("/kunden/{$privat->id}")->assertSessionHasErrors('loeschen');
+        $this->assertFalse($privat->fresh()->trashed());
     }
 }

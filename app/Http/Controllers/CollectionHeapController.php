@@ -32,7 +32,7 @@ class CollectionHeapController extends Controller
     public function index(Request $request): View
     {
         $showAll = $request->boolean('alle');
-        $heaps = CollectionHeap::with(['charge.constructionSite.customer', 'resultClassification'])
+        $heaps = CollectionHeap::with(['charge.customer', 'charge.constructionSite', 'resultClassification'])
             ->when(! $showAll, fn ($q) => $q->whereNotIn('status', [HeapStatus::Released->value, HeapStatus::Rejected->value])
                 ->orWhere('updated_at', '>=', now()->subDays(60)))
             ->orderByDesc('number')
@@ -64,11 +64,11 @@ class CollectionHeapController extends Controller
 
     public function show(CollectionHeap $heap): View
     {
-        $heap->load(['charge.constructionSite.customer', 'followUpCharge', 'resultClassification', 'documents']);
+        $heap->load(['charge.customer', 'charge.constructionSite', 'followUpCharge', 'resultClassification', 'documents']);
 
         return view('sammelhaufwerke.show', [
             'heap' => $heap,
-            'assigned' => $heap->assignedCharges()->with('constructionSite.customer')->get(),
+            'assigned' => $heap->assignedCharges()->with(['customer', 'constructionSite'])->get(),
             'classifications' => Classification::where('is_active', true)->ordered()->get(),
             'linden' => CollectionHeap::disposalSite(),
         ]);
@@ -163,14 +163,14 @@ class CollectionHeapController extends Controller
         $charge = DB::transaction(function () use ($heap) {
             $source = $heap->kind === HeapKind::SingleCharge ? $heap->charge : null;
             if ($source) {
-                $attributes = $source->only(['construction_site_id', 'contact_id', 'material', 'waste_code_id']);
+                $attributes = $source->only(['customer_id', 'construction_site_id', 'contact_id', 'material', 'waste_code_id']);
             } else {
                 $intern = Customer::where('is_internal', true)->firstOrFail();
                 $site = ConstructionSite::firstOrCreate(
                     ['customer_id' => $intern->id, 'name' => "Grube Linden · {$heap->label()}"],
                     ['notes' => 'Angelegt für die Folge-Charge eines abgelehnten Sammelhaufwerks.'],
                 );
-                $attributes = ['construction_site_id' => $site->id, 'material' => "Material aus {$heap->label()}"];
+                $attributes = ['customer_id' => $intern->id, 'construction_site_id' => $site->id, 'material' => "Material aus {$heap->label()}"];
             }
 
             $charge = Charge::createWithNumber($attributes + [
@@ -239,7 +239,7 @@ class CollectionHeapController extends Controller
     {
         return [
             'heap' => $heap,
-            'charges' => Charge::with('constructionSite.customer')
+            'charges' => Charge::with(['customer', 'constructionSite'])
                 ->whereNotIn('status', [ChargeStatus::Completed->value, ChargeStatus::NotOrdered->value])
                 ->orWhere('id', $heap->charge_id)
                 ->orderByDesc('number')->get(),

@@ -295,7 +295,7 @@ class CollectionHeapTest extends TestCase
         $this->actingAs($this->admin)->post("/sammelhaufwerke/{$heap->id}/folge-charge");
 
         $followUp = Charge::firstOrFail();
-        $this->assertTrue($followUp->customer()->is_internal);
+        $this->assertTrue($followUp->customer->is_internal);
         $this->assertSame('ca. 640 t', $followUp->quantityLabel());
     }
 

@@ -24,7 +24,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class DriverContainerController extends Controller
 {
     private const WITH = [
-        'currentOccupancy.charge.constructionSite.customer',
+        'currentOccupancy.charge.customer', 'currentOccupancy.charge.constructionSite',
         'currentOccupancy.charge.wasteCode',
         'currentOccupancy.charge.disposalSite',
     ];
@@ -44,7 +44,7 @@ class DriverContainerController extends Controller
                 $haystack = mb_strtolower(implode(' ', [
                     $container->number, $container->location, $container->notes,
                     $charge?->number, $charge?->material,
-                    $charge?->constructionSite->nameWithNumber(), $charge?->customer()->nameWithNumber(),
+                    $charge?->siteLabel(), $charge?->customer->nameWithNumber(),
                 ]));
 
                 return str_contains($haystack, mb_strtolower(ltrim($search, '#')));

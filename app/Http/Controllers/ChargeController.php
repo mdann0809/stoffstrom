@@ -12,6 +12,7 @@ use App\Models\Classification;
 use App\Models\CollectionHeap;
 use App\Models\ConstructionSite;
 use App\Models\Contact;
+use App\Models\Customer;
 use App\Models\Container;
 use App\Models\DisposalSite;
 use App\Models\WasteCode;
@@ -40,7 +41,7 @@ class ChargeController extends Controller
         }
 
         $query = Charge::query()
-            ->with(['constructionSite.customer', 'wasteCode', 'classification', 'disposalSite.maxClassification', 'documents:id,charge_id,category', 'locations.container', 'locations.heap'])
+            ->with(['customer', 'constructionSite', 'wasteCode', 'classification', 'disposalSite.maxClassification', 'documents:id,charge_id,category', 'locations.container', 'locations.heap'])
             ->withMax('events', 'created_at')
             ->search($request->query('q'));
 
@@ -60,7 +61,10 @@ class ChargeController extends Controller
 
     public function create(Request $request): View
     {
+        $siteId = $request->integer('baustelle') ?: null;
         $charge = new Charge([
+            // Aus Kunden- oder Baustellenseite heraus: Kunde (und Baustelle) schon vorausgewählt
+            'customer_id' => $request->integer('kunde') ?: ($siteId ? ConstructionSite::find($siteId)?->customer_id : null),
             'construction_site_id' => $request->integer('baustelle') ?: null,
             'quantity_unit' => 't',
             // Standard-Nachfragezeitraum 14 Tage (Mike, 24.11.2026) – im Formular änderbar
@@ -84,7 +88,7 @@ class ChargeController extends Controller
     public function show(Charge $charge): View
     {
         $charge->load([
-            'constructionSite.customer', 'contact', 'wasteCode', 'classification',
+            'customer', 'constructionSite', 'contact', 'wasteCode', 'classification',
             'disposalSite.operator', 'disposalSite.maxClassification', 'locations.container', 'locations.heap',
             'documents', 'events.user',
         ]);
@@ -112,9 +116,8 @@ class ChargeController extends Controller
      */
     public function factSheet(Charge $charge): View
     {
-        $charge->load(['constructionSite.customer', 'contact', 'wasteCode', 'classification', 'disposalSite.operator', 'disposalSite.maxClassification']);
-        $site = $charge->constructionSite;
-        $customer = $site->customer;
+        $charge->load(['customer', 'constructionSite', 'contact', 'wasteCode', 'classification', 'disposalSite.operator', 'disposalSite.maxClassification']);
+        $customer = $charge->customer;
         $target = $charge->disposalSite;
 
         // Nur diese Angaben kommen aufs Bild
@@ -126,8 +129,9 @@ class ChargeController extends Controller
             'gefaehrlich' => $charge->isHazardous(),
             'nachweis' => $charge->isHazardous() ? $charge->disposal_proof_number : null,
             'menge' => $charge->quantityLabel(),
-            'baustelle' => $site->nameWithNumber(),
-            'baustelleAdresse' => $site->addressLine() ?: null,
+            // Ohne Baustelle (Mike, 27.11.2026): Material liegt beim Kunden, dessen Adresse zählt
+            'baustelle' => $charge->constructionSite ? $charge->siteLabel() : 'ohne Baustelle – beim Kunden',
+            'baustelleAdresse' => $charge->pickupAddress() ?: null,
             'kunde' => $customer->nameWithNumber(),
             'vorOrt' => $charge->contact?->label(),
             'telefon' => $charge->contact?->phone,
@@ -221,6 +225,7 @@ class ChargeController extends Controller
     {
         return [
             'charge' => $charge,
+            'customers' => Customer::orderByDesc('is_internal')->orderBy('name')->get(),
             'sites' => ConstructionSite::with('customer')->get()
                 ->sortBy(fn ($s) => [$s->customer->is_internal ? 0 : 1, $s->customer->name, $s->name])->values(),
             'contacts' => Contact::with('customer')->orderBy('name')->get(),
@@ -241,9 +246,15 @@ class ChargeController extends Controller
             $quantity = str_replace('.', '', $quantity);
         }
         $request->merge(['quantity' => $quantity === '' ? null : $quantity]);
+        // Nur Baustelle angegeben (z. B. ohne JavaScript): Kunde von der Baustelle übernehmen
+        if (! $request->filled('customer_id') && $request->filled('construction_site_id')) {
+            $request->merge(['customer_id' => ConstructionSite::whereKey($request->integer('construction_site_id'))->value('customer_id')]);
+        }
 
         $data = $request->validate([
-            'construction_site_id' => ['required', Rule::exists('construction_sites', 'id')->whereNull('deleted_at')],
+            // Kunde Pflicht, Baustelle optional (Mike, 27.11.2026)
+            'customer_id' => ['required', Rule::exists('customers', 'id')->whereNull('deleted_at')],
+            'construction_site_id' => ['nullable', Rule::exists('construction_sites', 'id')->whereNull('deleted_at')],
             'contact_id' => ['nullable', Rule::exists('contacts', 'id')->whereNull('deleted_at')],
             'material' => ['required', 'string', 'max:255'],
             'waste_code_id' => ['nullable', 'exists:waste_codes,id'],
@@ -263,12 +274,13 @@ class ChargeController extends Controller
             'driver_notes' => ['nullable', 'string', 'max:5000'],
         ]);
 
-        // Ansprechpartner muss zum Kunden der Baustelle gehören
-        if (! empty($data['contact_id'])) {
-            $site = ConstructionSite::find($data['construction_site_id']);
-            if (Contact::find($data['contact_id'])?->customer_id !== $site?->customer_id) {
-                throw ValidationException::withMessages(['contact_id' => 'Der Ansprechpartner gehört nicht zum Kunden dieser Baustelle.']);
-            }
+        // Baustelle und Ansprechpartner müssen zum Kunden gehören
+        $customerId = (int) $data['customer_id'];
+        if (! empty($data['construction_site_id']) && (int) ConstructionSite::find($data['construction_site_id'])?->customer_id !== $customerId) {
+            throw ValidationException::withMessages(['construction_site_id' => 'Diese Baustelle gehört nicht zum gewählten Kunden.']);
+        }
+        if (! empty($data['contact_id']) && (int) Contact::find($data['contact_id'])?->customer_id !== $customerId) {
+            throw ValidationException::withMessages(['contact_id' => 'Der Ansprechpartner gehört nicht zum gewählten Kunden.']);
         }
 
         $classification = isset($data['classification_id']) ? Classification::find($data['classification_id']) : null;

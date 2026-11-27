@@ -225,7 +225,7 @@
                         <li>
                             <div>
                                 <a href="{{ route('chargen.show', $charge) }}"><strong>{{ $charge->number }}</strong></a> · {{ $charge->material }}
-                                <div class="klein-grau">{{ $charge->constructionSite->nameWithNumber() }} — {{ $charge->customer()->nameWithNumber() }}</div>
+                                <div class="klein-grau">{{ $charge->siteLabel() }} — {{ $charge->customer->nameWithNumber() }}</div>
                             </div>
                             <x-status :status="$charge->status" />
                         </li>

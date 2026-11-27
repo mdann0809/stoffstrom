@@ -218,6 +218,8 @@ document.addEventListener('DOMContentLoaded', function () {
             input.value = current();
             close();
         });
+        // Von außen geändert (z. B. Kunde passend zur Baustelle gesetzt): Anzeige nachziehen
+        select.addEventListener('change', function () { if (document.activeElement !== input) input.value = current(); });
         // Pflichtfeld leer abgeschickt: Suchfeld rot markieren und hineinspringen
         select.addEventListener('invalid', function (e) {
             e.preventDefault();
@@ -226,24 +228,39 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    // 2. Ansprechpartner: nur die des Kunden der gewählten Baustelle anzeigen
+    // 2. Kunde, Baustelle (optional) und Ansprechpartner aufeinander abstimmen:
+    //    Baustelle gewählt -> Kunde wird gesetzt; Kunde gewählt -> nur dessen Baustellen und Ansprechpartner
+    var customerSel = document.getElementById('customer_id');
     var site = document.getElementById('construction_site_id');
     var contact = document.getElementById('contact_id');
-    if (site && contact) {
+    if (customerSel && site && contact) {
+        var allSites = Array.prototype.map.call(site.options, function (o) { return o.cloneNode(true); });
         var allContacts = Array.prototype.map.call(contact.options, function (o) { return o.cloneNode(true); });
-        var updateContacts = function () {
-            var option = site.options[site.selectedIndex];
-            var customer = option ? option.dataset.customer : null;
-            var before = contact.value;
-            contact.innerHTML = '';
-            allContacts.forEach(function (o) {
-                if (!o.value || o.dataset.customer === customer) contact.appendChild(o.cloneNode(true));
+        var refill = function (select, options, customer) {
+            var before = select.value;
+            select.innerHTML = '';
+            options.forEach(function (o) {
+                if (!o.value || !customer || o.dataset.customer === customer) select.appendChild(o.cloneNode(true));
             });
-            contact.value = before;
-            if (contact.value !== before) contact.value = '';
+            select.value = before;
+            if (select.value !== before) select.value = '';
+            return select.value !== before;
         };
-        site.addEventListener('change', updateContacts);
-        updateContacts();
+        var update = function () {
+            var customer = customerSel.value;
+            var siteChanged = refill(site, allSites, customer);
+            refill(contact, allContacts, customer || '-');
+            if (siteChanged) site.dispatchEvent(new Event('change'));
+        };
+        site.addEventListener('change', function () {
+            var option = site.options[site.selectedIndex];
+            if (option && option.value && option.dataset.customer !== customerSel.value) {
+                customerSel.value = option.dataset.customer;
+                customerSel.dispatchEvent(new Event('change'));
+            }
+        });
+        customerSel.addEventListener('change', update);
+        update();
     }
 
     // 4. Dateien per Drag & Drop in das Ablage-Feld ziehen

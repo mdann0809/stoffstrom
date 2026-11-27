@@ -110,5 +110,26 @@
                 </ul>
             @endif
         </section>
+
+        <section class="karte">
+            <div class="karte-kopf">
+                <h2>Chargen ohne Baustelle</h2>
+                @can('verwalten')
+                    <a href="{{ route('chargen.create', ['kunde' => $customer->id]) }}" class="knopf knopf-klein">+ Neue Charge</a>
+                @endcan
+            </div>
+            @if ($customer->charges->isEmpty())
+                <p class="klein-grau" style="margin:0">Keine. Chargen mit Baustelle stehen bei der jeweiligen Baustelle.</p>
+            @else
+                <ul class="unterpunkte">
+                    @foreach ($customer->charges as $charge)
+                        <li>
+                            <span><a href="{{ route('chargen.show', $charge) }}"><strong>{{ $charge->number }}</strong></a> · {{ $charge->material }}</span>
+                            <x-status :status="$charge->status" />
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+        </section>
     </div>
 @endsection

@@ -34,8 +34,8 @@
 
     <h2>Stammdaten</h2>
     <table class="daten">
-        <tr><td>Kunde</td><td>{{ $charge->customer()->nameWithNumber() }}</td></tr>
-        <tr><td>Baustelle</td><td>{{ $charge->constructionSite->nameWithNumber() }}{{ $charge->constructionSite->addressLine() ? ' · '.$charge->constructionSite->addressLine() : '' }}</td></tr>
+        <tr><td>Kunde</td><td>{{ $charge->customer->nameWithNumber() }}</td></tr>
+        <tr><td>Baustelle</td><td>{{ $charge->siteLabel() }}{{ $charge->pickupAddress() ? ' · '.$charge->pickupAddress() : '' }}</td></tr>
         <tr><td>Ansprechpartner</td><td>{{ $charge->contact ? $charge->contact->label().($charge->contact->phone ? ' · '.$charge->contact->phone : '') : '–' }}</td></tr>
         <tr><td>Material</td><td>{{ $charge->material }}</td></tr>
         <tr><td>AVV-Schlüssel</td><td>{{ $charge->wasteCode ? $charge->wasteCode->displayCode().' – '.$charge->wasteCode->description : '–' }}</td></tr>

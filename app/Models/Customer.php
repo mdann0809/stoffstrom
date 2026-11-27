@@ -39,6 +39,12 @@ class Customer extends Model
         return $this->hasMany(ConstructionSite::class)->orderBy('name');
     }
 
+    /** Alle Chargen des Kunden (mit und ohne Baustelle) */
+    public function charges(): HasMany
+    {
+        return $this->hasMany(Charge::class)->latest();
+    }
+
     /** Anzeige: immer ERST der Name, DANN die Nummer, z. B. "Huber Tiefbau GmbH #100850" (Vorgabe Mike) */
     public function nameWithNumber(): string
     {

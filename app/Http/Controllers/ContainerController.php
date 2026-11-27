@@ -20,7 +20,7 @@ class ContainerController extends Controller
     public function index(): View
     {
         $containers = Container::with([
-            'currentOccupancy.charge.constructionSite.customer', 'currentOccupancy.startedBy', 'currentOccupancy.photos',
+            'currentOccupancy.charge.customer', 'currentOccupancy.charge.constructionSite', 'currentOccupancy.startedBy', 'currentOccupancy.photos',
         ])->ordered()->get();
 
         return view('container.index', [

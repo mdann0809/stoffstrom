@@ -23,7 +23,7 @@ use Illuminate\Support\Facades\DB;
  * Die Fachregeln (Freigabe, Warnungen) stehen in App\Services\ChargeRules.
  */
 #[Fillable([
-    'construction_site_id', 'contact_id', 'material', 'waste_code_id', 'classification_id',
+    'customer_id', 'construction_site_id', 'contact_id', 'material', 'waste_code_id', 'classification_id',
     'quantity', 'quantity_unit', 'quantity_approx', 'sampling_by', 'sampling_date', 'greenfield',
     'disposal_proof_number', 'disposal_site_id', 'execution_type', 'scheduled_date', 'scheduled_is_week',
     'follow_up_date', 'not_ordered_reason', 'driver_notes',
@@ -36,6 +36,7 @@ class Charge extends Model
     {
         return [
             'status' => 'Status',
+            'customer_id' => 'Kunde',
             'construction_site_id' => 'Baustelle',
             'contact_id' => 'Ansprechpartner',
             'material' => 'Material',
@@ -61,6 +62,7 @@ class Charge extends Model
     public function auditRelations(): array
     {
         return [
+            'customer_id' => [Customer::class, 'nameWithNumber'],
             'construction_site_id' => [ConstructionSite::class, 'name'],
             'contact_id' => [Contact::class, 'label'],
             'waste_code_id' => [WasteCode::class, 'displayCode'],
@@ -152,10 +154,39 @@ class Charge extends Model
         return $this->belongsTo(User::class, 'created_by');
     }
 
-    /** Der Kunde ergibt sich aus der Baustelle */
-    public function customer(): ?Customer
+    /**
+     * Kunde der Charge. Steht direkt an der Charge, damit es auch Chargen ohne Baustelle gibt
+     * (Privatkunden, Kunden- = Baustellenadresse; Mike, 27.11.2026). Mit Baustelle ist es
+     * immer deren Kunde (siehe booted()).
+     */
+    public function customer(): BelongsTo
     {
-        return $this->constructionSite?->customer;
+        return $this->belongsTo(Customer::class);
+    }
+
+    protected static function booted(): void
+    {
+        // Mit Baustelle: Kunde immer passend zur Baustelle halten
+        static::saving(function (Charge $charge) {
+            if ($charge->construction_site_id && ($charge->isDirty('construction_site_id') || ! $charge->customer_id)) {
+                $charge->customer_id = ConstructionSite::withTrashed()->whereKey($charge->construction_site_id)->value('customer_id');
+                $charge->unsetRelation('customer');
+            }
+        });
+    }
+
+    /** z. B. „Kirchfeld #15957“ oder „ohne Baustelle“ */
+    public function siteLabel(): string
+    {
+        return $this->constructionSite?->nameWithNumber() ?? 'ohne Baustelle';
+    }
+
+    /** Wo ist das Material? Adresse der Baustelle, ohne Baustelle die des Kunden */
+    public function pickupAddress(): string
+    {
+        return $this->constructionSite
+            ? $this->constructionSite->addressLine()
+            : (string) $this->customer?->addressLine();
     }
 
     // ---------- Fachliche Hilfen ----------
@@ -310,6 +341,7 @@ class Charge extends Model
                 ->orWhere('material', 'like', "%{$term}%")
                 ->orWhereHas('wasteCode', fn (Builder $w) => $w->where('code', 'like', "%{$term}%")->orWhere('description', 'like', "%{$term}%"))
                 ->orWhereHas('constructionSite', fn (Builder $s) => $s->search($term))
+                ->orWhereHas('customer', fn (Builder $c) => $c->search($term))
                 ->orWhereHas('disposalSite', fn (Builder $d) => $d->where('name', 'like', "%{$term}%"));
             if ($number !== $term) {
                 $q->orWhere('number', 'like', "%{$number}%");

@@ -32,7 +32,7 @@ class ContainerService
 
     public static function selectableCharges(): Collection
     {
-        return Charge::with(['constructionSite.customer', 'wasteCode'])
+        return Charge::with(['customer', 'constructionSite', 'wasteCode'])
             ->whereIn('status', array_map(fn ($s) => $s->value, self::SELECTABLE_STATUSES))
             ->orderByDesc('number')
             ->get();

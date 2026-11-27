@@ -4,7 +4,7 @@
 @use('App\Enums\DocumentCategory')
 @use('App\Enums\LocationType')
 @php
-    $customer = $charge->customer();
+    $customer = $charge->customer;
     $site = $charge->constructionSite;
     $target = $charge->disposalSite;
     $currentStep = $charge->status->step();
@@ -42,7 +42,7 @@
     <nav class="pfad" aria-label="Pfad">
         <a href="{{ route('start') }}">Chargen</a><span>›</span>
         <a href="{{ route('kunden.show', $customer) }}">{{ $customer->nameWithNumber() }}</a><span>›</span>
-        <a href="{{ route('baustellen.show', $site) }}">{{ $site->nameWithNumber() }}</a><span>›</span>
+        @if ($site)<a href="{{ route('baustellen.show', $site) }}">{{ $site->nameWithNumber() }}</a><span>›</span>@endif
         <span style="color:var(--text); font-weight:600">{{ $charge->number }}</span>
     </nav>
 
@@ -55,7 +55,7 @@
             <p class="untertitel">
                 {{ $charge->number }} ·
                 {{ $customer->name }} <strong class="nummer">{{ $customer->displayNumber() }}</strong> ·
-                {{ $site->name }} <strong class="nummer">{{ $site->displayNumber() }}</strong>
+                @if ($site){{ $site->name }} <strong class="nummer">{{ $site->displayNumber() }}</strong>@else ohne Baustelle @endif
             </p>
         </div>
         <div class="formular-knoepfe">
@@ -181,9 +181,9 @@
             <section class="karte">
                 <h2>Stammdaten</h2>
                 <dl class="daten">
-                    <div><dt>Kunde</dt><dd>{{ $customer->name }} <span class="nummer">{{ $customer->displayNumber() }}</span></dd></div>
+                    <div><dt>Kunde</dt><dd><a href="{{ route('kunden.show', $customer) }}">{{ $customer->name }} <span class="nummer">{{ $customer->displayNumber() }}</span></a></dd></div>
                     <div><dt>Ansprechpartner</dt><dd>{{ $charge->contact ? $charge->contact->label().($charge->contact->phone ? ' · '.$charge->contact->phone : '') : '–' }}</dd></div>
-                    <div><dt>Baustelle</dt><dd>{{ $site->name }} <span class="nummer">{{ $site->displayNumber() }}</span></dd></div>
+                    <div><dt>Baustelle</dt><dd>@if ($site)<a href="{{ route('baustellen.show', $site) }}">{{ $site->name }} <span class="nummer">{{ $site->displayNumber() }}</span></a>@else ohne Baustelle – Abholung beim Kunden{{ $customer->addressLine() ? ': '.$customer->addressLine() : '' }}@endif</dd></div>
                     <div><dt>Menge geplant</dt><dd>{{ $charge->quantityLabel() }}</dd></div>
                     <div>
                         <dt>Abfallschlüssel (AVV)</dt>

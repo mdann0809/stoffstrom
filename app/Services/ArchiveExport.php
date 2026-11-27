@@ -24,7 +24,7 @@ class ArchiveExport
     public static function charges(?int $year = null): Collection
     {
         return Charge::with([
-            'constructionSite.customer', 'contact', 'wasteCode', 'classification', 'disposalSite.operator',
+            'customer', 'constructionSite', 'contact', 'wasteCode', 'classification', 'disposalSite.operator',
             'locations.container', 'locations.heap', 'documents', 'events.user',
         ])
             ->when($year, fn ($q) => $q->whereYear('created_at', $year))
@@ -110,8 +110,8 @@ class ArchiveExport
             $ws->fromArray([
                 $charge->number,
                 $charge->status->label(),
-                $charge->customer()->nameWithNumber(),
-                $charge->constructionSite->nameWithNumber(),
+                $charge->customer->nameWithNumber(),
+                $charge->siteLabel(),
                 $charge->material,
                 $charge->wasteCode?->displayCode() ?? '',
                 $charge->isHazardous() ? 'ja' : 'nein',

@@ -41,7 +41,7 @@ class CustomerController extends Controller
 
     public function show(Customer $customer): View
     {
-        $customer->load('contacts', 'constructionSites');
+        $customer->load(['contacts', 'constructionSites', 'charges' => fn ($q) => $q->whereNull('construction_site_id')]);
 
         return view('kunden.show', compact('customer'));
     }

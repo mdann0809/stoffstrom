@@ -67,6 +67,9 @@ class TrashController extends Controller
         if ($customer->constructionSites()->exists()) {
             return back()->withErrors(['loeschen' => 'Dieser Kunde hat noch Baustellen. Bitte erst die Baustellen löschen.']);
         }
+        if ($customer->charges()->exists()) {
+            return back()->withErrors(['loeschen' => 'Dieser Kunde hat noch Chargen ohne Baustelle. Bitte erst diese Chargen löschen.']);
+        }
         $customer->delete();
 
         return redirect()->route('kunden.index')->with('status', "Kunde „{$customer->name}“ liegt jetzt im Papierkorb.");
@@ -91,13 +94,14 @@ class TrashController extends Controller
 
         // Erst das "Darüberliegende" wiederherstellen (Kunde vor Baustelle vor Charge)
         $parentTrashed = match ($type) {
-            'charge' => $model->constructionSite()->withTrashed()->first()?->trashed(),
+            'charge' => $model->constructionSite()->withTrashed()->first()?->trashed()
+                || $model->customer()->withTrashed()->first()?->trashed(),
             'baustelle' => $model->customer()->withTrashed()->first()?->trashed(),
             default => false,
         };
         if ($parentTrashed) {
             return back()->withErrors(['papierkorb' => $type === 'charge'
-                ? 'Die Baustelle dieser Charge liegt auch im Papierkorb. Bitte zuerst die Baustelle wiederherstellen.'
+                ? 'Die Baustelle oder der Kunde dieser Charge liegt auch im Papierkorb. Bitte zuerst diese wiederherstellen.'
                 : 'Der Kunde dieser Baustelle liegt auch im Papierkorb. Bitte zuerst den Kunden wiederherstellen.']);
         }
 
@@ -117,6 +121,10 @@ class TrashController extends Controller
         }
         if ($type === 'kunde' && ConstructionSite::withTrashed()->where('customer_id', $id)->exists()) {
             return back()->withErrors(['papierkorb' => 'An diesem Kunden hängen noch Baustellen (auch im Papierkorb). Bitte diese zuerst endgültig löschen.']);
+        }
+
+        if ($type === 'kunde' && Charge::withTrashed()->where('customer_id', $id)->exists()) {
+            return back()->withErrors(['papierkorb' => 'An diesem Kunden hängen noch Chargen (auch im Papierkorb). Bitte diese zuerst endgültig löschen.']);
         }
 
         if ($type === 'betreiber' && DisposalSite::withTrashed()->where('operator_id', $id)->exists()) {

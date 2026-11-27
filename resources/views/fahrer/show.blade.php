@@ -34,7 +34,7 @@
                     @endcan
                     · Ziel: {{ $charge->disposalSite?->name ?? 'noch offen' }}
                 </div>
-                <div class="klein-mittel">{{ $charge->constructionSite->nameWithNumber() }} · {{ $charge->customer()->nameWithNumber() }}</div>
+                <div class="klein-mittel">{{ $charge->siteLabel() }} · {{ $charge->customer->nameWithNumber() }}</div>
             @else
                 <div class="handy-gross">Charge unbekannt</div>
                 <div class="klein-mittel" style="color:#7a4a00">Das Büro ordnet die Charge zu.</div>

@@ -84,7 +84,7 @@
                 </thead>
                 <tbody>
                     @forelse ($charges as $charge)
-                        @php($customer = $charge->customer())
+                        @php($customer = $charge->customer)
                         <tr>
                             <td class="spalte-nr" data-label="Charge">
                                 <a href="{{ route('chargen.show', $charge) }}"><strong>{{ $charge->number }}</strong></a>
@@ -98,10 +98,14 @@
                                 </a>
                             </td>
                             <td data-label="Baustelle">
-                                <a href="{{ route('baustellen.show', $charge->constructionSite) }}" class="zellen-link">
-                                    <span>{{ $charge->constructionSite->name }}</span>
-                                    <span class="nummer">{{ $charge->constructionSite->displayNumber() ?? '–' }}</span>
-                                </a>
+                                @if ($charge->constructionSite)
+                                    <a href="{{ route('baustellen.show', $charge->constructionSite) }}" class="zellen-link">
+                                        <span>{{ $charge->constructionSite->name }}</span>
+                                        <span class="nummer">{{ $charge->constructionSite->displayNumber() ?? '–' }}</span>
+                                    </a>
+                                @else
+                                    <span class="klein-grau">ohne Baustelle</span>
+                                @endif
                             </td>
                             <td data-label="Material">
                                 <div>{{ $charge->material }}</div>

@@ -21,7 +21,7 @@
         <option value="">– bitte wählen –</option>
         @foreach ($charges as $charge)
             <option value="{{ $charge->id }}" @selected((string) old('charge_id', $heap->charge_id) === (string) $charge->id)>
-                {{ $charge->number }} · {{ $charge->material }} — {{ $charge->constructionSite->nameWithNumber() }} — {{ $charge->customer()->nameWithNumber() }}
+                {{ $charge->number }} · {{ $charge->material }} — {{ $charge->siteLabel() }} — {{ $charge->customer->nameWithNumber() }}
             </option>
         @endforeach
     </select>

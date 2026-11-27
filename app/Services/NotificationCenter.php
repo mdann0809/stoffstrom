@@ -32,7 +32,7 @@ class NotificationCenter
         }
 
         $archived = array_map(fn (ChargeStatus $s) => $s->value, array_filter(ChargeStatus::cases(), fn ($s) => $s->isArchived()));
-        $charges = Charge::with('constructionSite.customer')
+        $charges = Charge::with(['customer', 'constructionSite'])
             ->whereNotNull('follow_up_date')
             ->whereDate('follow_up_date', '<=', today())
             ->whereNotIn('status', $archived)
@@ -42,7 +42,7 @@ class NotificationCenter
         foreach ($charges as $charge) {
             self::notifyOffice(
                 "Wiedervorlage fällig: {$charge->number}",
-                $charge->material.' · '.$charge->customer()->nameWithNumber().' · fällig seit '.$charge->follow_up_date->format('d.m.Y'),
+                $charge->material.' · '.$charge->customer->nameWithNumber().' · fällig seit '.$charge->follow_up_date->format('d.m.Y'),
                 route('chargen.show', $charge),
             );
             // Ohne Bearbeitungsdatum: die Meldung ist keine Bearbeitung, sonst fiele die Charge

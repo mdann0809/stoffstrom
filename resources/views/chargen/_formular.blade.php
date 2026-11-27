@@ -5,9 +5,21 @@
 <h2 class="abschnitt">Herkunft</h2>
 
 <div class="feld">
-    <label for="construction_site_id">Baustelle (und damit Kunde)</label>
-    <select id="construction_site_id" name="construction_site_id" required data-suche="Baustelle suchen: Baustelle, Kunde oder #Nummer …" @class(['ungueltig' => $errors->has('construction_site_id')])>
+    <label for="customer_id">Kunde</label>
+    <select id="customer_id" name="customer_id" required data-suche="Kunde suchen: Name oder #Nummer …" @class(['ungueltig' => $errors->has('customer_id')])>
         <option value="">– bitte wählen –</option>
+        @foreach ($customers as $customer)
+            <option value="{{ $customer->id }}" @selected((string) old('customer_id', $charge->customer_id) === (string) $customer->id)>{{ $customer->nameWithNumber() }}</option>
+        @endforeach
+    </select>
+    <span class="hilfe">Kunde fehlt? <a href="{{ route('kunden.create') }}">Neuen Kunden anlegen</a>.</span>
+    @error('customer_id') <span class="fehler">{{ $message }}</span> @enderror
+</div>
+
+<div class="feld">
+    <label for="construction_site_id">Baustelle (optional)</label>
+    <select id="construction_site_id" name="construction_site_id" data-suche="Baustelle suchen: Baustelle, Kunde oder #Nummer …" @class(['ungueltig' => $errors->has('construction_site_id')])>
+        <option value="">– ohne Baustelle (Abholung beim Kunden) –</option>
         @foreach ($sites as $site)
             <option value="{{ $site->id }}" data-customer="{{ $site->customer_id }}"
                     @selected((string) old('construction_site_id', $charge->construction_site_id) === (string) $site->id)>
@@ -15,7 +27,7 @@
             </option>
         @endforeach
     </select>
-    <span class="hilfe">Baustelle fehlt? <a href="{{ route('baustellen.create', ['zurueck' => 'charge']) }}">Neue Baustelle anlegen</a> (danach geht es hierher zurück).</span>
+    <span class="hilfe">Ohne Baustelle gilt die Kundenadresse, z. B. bei Privatkunden. Wählst du zuerst die Baustelle, wird der Kunde automatisch gesetzt. Baustelle fehlt? <a href="{{ route('baustellen.create', ['zurueck' => 'charge']) }}">Neue Baustelle anlegen</a>.</span>
     @error('construction_site_id') <span class="fehler">{{ $message }}</span> @enderror
 </div>
 

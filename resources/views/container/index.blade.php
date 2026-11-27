@@ -54,7 +54,7 @@
                                     <select id="charge-{{ $container->id }}" name="charge_id" required data-suche="Charge suchen: Nr., Material, Baustelle …">
                                         <option value="">– bitte wählen –</option>
                                         @foreach ($charges as $charge)
-                                            <option value="{{ $charge->id }}">{{ $charge->number }} · {{ $charge->material }} — {{ $charge->constructionSite->nameWithNumber() }}</option>
+                                            <option value="{{ $charge->id }}">{{ $charge->number }} · {{ $charge->material }} — {{ $charge->siteLabel() }}</option>
                                         @endforeach
                                     </select>
                                 </div>
@@ -97,7 +97,7 @@
                         <td>
                             @if ($charge)
                                 <a href="{{ route('chargen.show', $charge) }}">{{ $charge->number }}</a> · {{ $charge->material }}
-                                <div class="klein-grau">{{ $charge->constructionSite->nameWithNumber() }}</div>
+                                <div class="klein-grau">{{ $charge->siteLabel() }}</div>
                             @elseif ($container->currentOccupancy)
                                 <strong style="color:#7a4a00">Charge unbekannt</strong>
                             @else
