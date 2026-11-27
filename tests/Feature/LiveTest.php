@@ -70,7 +70,7 @@ class LiveTest extends TestCase
         $manifest = json_decode(file_get_contents(public_path('manifest.webmanifest')), true);
         $this->assertSame('Stoffstrom', $manifest['short_name']);
         foreach ($manifest['icons'] as $icon) {
-            $this->assertFileExists(public_path(ltrim($icon['src'], '/')));
+            $this->assertFileExists(public_path(ltrim(strtok($icon['src'], '?'), '/')));
         }
         $this->assertFileExists(public_path('sw.js'));
         $this->assertFileExists(public_path('offline.html'));
