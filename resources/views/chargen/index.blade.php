@@ -91,12 +91,17 @@
                                 <span class="nur-handy"><x-status :status="$charge->status" /></span>
                             </td>
                             <td data-label="Kunde">
-                                <div style="font-weight:600">{{ $customer->name }}</div>
-                                <div class="nummer">{{ $customer->displayNumber() ?? '–' }}</div>
+                                {{-- Klick führt zum Kunden bzw. zur Baustelle (Mike, 27.11.2026) --}}
+                                <a href="{{ route('kunden.show', $customer) }}" class="zellen-link">
+                                    <span style="font-weight:600">{{ $customer->name }}</span>
+                                    <span class="nummer">{{ $customer->displayNumber() ?? '–' }}</span>
+                                </a>
                             </td>
                             <td data-label="Baustelle">
-                                <div>{{ $charge->constructionSite->name }}</div>
-                                <div class="nummer">{{ $charge->constructionSite->displayNumber() ?? '–' }}</div>
+                                <a href="{{ route('baustellen.show', $charge->constructionSite) }}" class="zellen-link">
+                                    <span>{{ $charge->constructionSite->name }}</span>
+                                    <span class="nummer">{{ $charge->constructionSite->displayNumber() ?? '–' }}</span>
+                                </a>
                             </td>
                             <td data-label="Material">
                                 <div>{{ $charge->material }}</div>

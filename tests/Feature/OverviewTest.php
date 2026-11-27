@@ -116,6 +116,16 @@ class OverviewTest extends TestCase
         $this->actingAs($this->admin)->get('/')->assertSee('Wiedervorlage fällig:');
     }
 
+    public function test_kunde_und_baustelle_sind_verlinkt(): void
+    {
+        $this->charge(ChargeStatus::Offered);
+
+        $this->actingAs($this->admin)->get('/')->assertOk()
+            ->assertSee('href="'.route('kunden.show', $this->site->customer_id).'"', false)
+            ->assertSee('href="'.route('baustellen.show', $this->site).'"', false)
+            ->assertSee('#100850')->assertSee('#15957');
+    }
+
     public function test_unbekannter_filter_zeigt_offene(): void
     {
         $this->actingAs($this->admin)->get('/?filter=quatsch')->assertOk()->assertSee('Offene Chargen');

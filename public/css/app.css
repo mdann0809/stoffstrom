@@ -674,3 +674,8 @@ details.aufklapp > summary::-webkit-details-marker { display: none; }
     .tabelle-karten td:empty { display: none; }
     .tabelle-karten td.leer { padding: 20px 0 !important; text-align: center !important; }
 }
+
+/* Chargenliste: Kunde und Baustelle als Link (Name + #Nummer untereinander, Mike 27.11.2026) */
+.zellen-link { display: block; color: inherit; text-decoration: none; }
+.zellen-link > span { display: block; }
+.zellen-link:hover > span:first-child, .zellen-link:focus-visible > span:first-child { color: var(--link); text-decoration: underline; }
