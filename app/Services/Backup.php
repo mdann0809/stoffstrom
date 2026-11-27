@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Charge;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
@@ -142,6 +143,8 @@ class Backup
                         DB::table($table)->insert($chunk);
                     }
                 }
+                // Backups von vor dem 27.11.2026 kennen den Kunden an der Charge noch nicht
+                Charge::fillCustomerFromSite();
             });
         } finally {
             Schema::enableForeignKeyConstraints();

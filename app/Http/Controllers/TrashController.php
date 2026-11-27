@@ -25,7 +25,7 @@ class TrashController extends Controller
     public function index(): View
     {
         return view('papierkorb.index', [
-            'charges' => Charge::onlyTrashed()->with(['constructionSite' => fn ($q) => $q->withTrashed()])->orderByDesc('deleted_at')->get(),
+            'charges' => Charge::onlyTrashed()->with(['constructionSite' => fn ($q) => $q->withTrashed(), 'customer' => fn ($q) => $q->withTrashed()])->orderByDesc('deleted_at')->get(),
             'sites' => ConstructionSite::onlyTrashed()->with(['customer' => fn ($q) => $q->withTrashed()])->orderByDesc('deleted_at')->get(),
             'customers' => Customer::onlyTrashed()->orderByDesc('deleted_at')->get(),
             'heaps' => CollectionHeap::onlyTrashed()->orderByDesc('deleted_at')->get(),

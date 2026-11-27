@@ -175,6 +175,14 @@ class Charge extends Model
         });
     }
 
+    /** Fehlenden Kunden aus der Baustelle übernehmen (alte Daten, z. B. ein älteres Backup) */
+    public static function fillCustomerFromSite(): void
+    {
+        DB::table('charges')->whereNull('customer_id')->whereNotNull('construction_site_id')->update([
+            'customer_id' => DB::raw('(select customer_id from construction_sites where construction_sites.id = charges.construction_site_id)'),
+        ]);
+    }
+
     /** z. B. „Kirchfeld #15957“ oder „ohne Baustelle“ */
     public function siteLabel(): string
     {

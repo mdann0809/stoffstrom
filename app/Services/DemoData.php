@@ -230,7 +230,8 @@ class DemoData
                     }
                 }
                 foreach (Customer::withTrashed()->where('is_demo', true)->get() as $customer) {
-                    if (! ConstructionSite::withTrashed()->where('customer_id', $customer->id)->exists()) {
+                    if (! ConstructionSite::withTrashed()->where('customer_id', $customer->id)->exists()
+                        && ! Charge::withTrashed()->where('customer_id', $customer->id)->exists()) {
                         $customer->contacts()->withTrashed()->forceDelete();
                         self::forgetAudit($customer);
                         $customer->forceDelete();

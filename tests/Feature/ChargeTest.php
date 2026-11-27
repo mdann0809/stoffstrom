@@ -715,4 +715,23 @@ class ChargeTest extends TestCase
         $this->delete("/kunden/{$privat->id}")->assertSessionHasErrors('loeschen');
         $this->assertFalse($privat->fresh()->trashed());
     }
+
+    public function test_fehlender_kunde_wird_aus_baustelle_ergaenzt(): void
+    {
+        $charge = $this->charge();
+        \Illuminate\Support\Facades\DB::table('charges')->update(['customer_id' => null]); // wie aus einem alten Backup
+
+        Charge::fillCustomerFromSite();
+
+        $this->assertSame($this->site->customer_id, $charge->fresh()->customer_id);
+    }
+
+    public function test_papierkorb_zeigt_kunden_bei_charge_ohne_baustelle(): void
+    {
+        $privat = Customer::create(['name' => 'Maier Privat']);
+        $this->actingAs($this->admin);
+        Charge::createWithNumber(['customer_id' => $privat->id, 'material' => 'Boden'])->delete();
+
+        $this->get('/papierkorb')->assertOk()->assertSee('Maier Privat');
+    }
 }

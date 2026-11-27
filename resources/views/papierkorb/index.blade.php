@@ -15,7 +15,7 @@
 
     @php
         $gruppen = [
-            ['Chargen', 'charge', $charges, fn ($c) => $c->number.' · '.$c->material, fn ($c) => ($c->constructionSite?->name ?? '')],
+            ['Chargen', 'charge', $charges, fn ($c) => $c->number.' · '.$c->material, fn ($c) => ($c->constructionSite?->name ?? $c->customer?->name ?? '')],
             ['Baustellen', 'baustelle', $sites, fn ($s) => $s->nameWithNumber(), fn ($s) => $s->customer?->nameWithNumber() ?? ''],
             ['Kunden', 'kunde', $customers, fn ($k) => $k->nameWithNumber(), fn ($k) => $k->city ?? ''],
             ['Sammelhaufwerke', 'sammelhaufwerk', $heaps, fn ($h) => $h->label(), fn ($h) => $h->kind->label()],
