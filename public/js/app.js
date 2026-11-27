@@ -287,7 +287,8 @@ document.addEventListener('DOMContentLoaded', function () {
             var checked = form.querySelector('[name="' + parts[0] + '"]:checked');
             return checked ? checked.value : '';
         };
-        var update = function () { box.hidden = current() !== parts[1]; };
+        // mehrere Werte möglich: data-show-when="type=note|phone"
+        var update = function () { box.hidden = parts[1].split("|").indexOf(current()) === -1; };
         fields.forEach(function (field) { field.addEventListener('change', update); });
         update();
     });

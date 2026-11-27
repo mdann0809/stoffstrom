@@ -69,8 +69,37 @@ class ChargeEventController extends Controller
 
     private function storeNote(Request $request, Charge $charge): void
     {
-        $data = $request->validate(['body' => ['required', 'string', 'max:10000']], [], ['body' => 'Notiz']);
-        $charge->logEvent('note', null, $data['body']);
+        // Text oder Fotos – eins von beiden muss da sein (Fotos an Notizen: Mike, 27.11.2026)
+        $data = $request->validate(['body' => ['required_without:ev_photos', 'nullable', 'string', 'max:10000']] + $this->photoRules(), $this->photoMessages(), ['body' => 'Notiz', 'ev_photos' => 'Fotos']);
+        $charge->logEvent('note', null, $data['body'] ?? null, array_filter(['document_ids' => $this->storePhotos($request, $charge)]));
+    }
+
+    /** Fotos an Notiz und Telefonnotiz (Mike, 27.11.2026): als Dokument „Foto“, erscheinen auch im Bereich „Fotos“ */
+    private function photoRules(): array
+    {
+        return [
+            'ev_photos' => ['nullable', 'array', 'max:10'],
+            'ev_photos.*' => ['file', 'max:'.DocumentStore::MAX_KB, 'extensions:'.implode(',', DocumentStore::IMAGE_EXTENSIONS)],
+        ];
+    }
+
+    private function photoMessages(): array
+    {
+        return [
+            'body.required_without' => 'Bitte einen Text schreiben oder ein Foto anhängen.',
+            'ev_photos.max' => 'Höchstens 10 Fotos auf einmal.',
+            'ev_photos.*.extensions' => 'Bitte Fotos (JPG, PNG oder HEIC) wählen.',
+            'ev_photos.*.max' => 'Ein Foto ist größer als 20 MB.',
+        ];
+    }
+
+    /** @return int[] IDs der gespeicherten Fotos */
+    private function storePhotos(Request $request, Charge $charge): array
+    {
+        return array_map(
+            fn ($file) => DocumentStore::store($charge, $file, DocumentCategory::Photo, logEvent: false)->id,
+            $request->file('ev_photos', []),
+        );
     }
 
     /** Telefonnotiz: Datum, Gesprächspartner, Thema, Inhalt */
@@ -81,11 +110,14 @@ class ChargeEventController extends Controller
             'phone_partner' => ['required', 'string', 'max:255'],
             'phone_topic' => ['nullable', 'string', 'max:255'],
             'body' => ['nullable', 'string', 'max:10000'],
-        ], [], [
-            'phone_at' => 'Datum', 'phone_partner' => 'Gesprächspartner', 'phone_topic' => 'Thema', 'body' => 'Inhalt',
+        ] + $this->photoRules(), $this->photoMessages(), [
+            'phone_at' => 'Datum', 'phone_partner' => 'Gesprächspartner', 'phone_topic' => 'Thema', 'body' => 'Inhalt', 'ev_photos' => 'Fotos',
         ]);
 
-        $event = $charge->logEvent('phone', $data['phone_topic'] ?? null, $data['body'] ?? null, ['partner' => $data['phone_partner']]);
+        $event = $charge->logEvent('phone', $data['phone_topic'] ?? null, $data['body'] ?? null, array_filter([
+            'partner' => $data['phone_partner'],
+            'document_ids' => $this->storePhotos($request, $charge),
+        ]));
         if (! empty($data['phone_at'])) {
             $event->update(['occurred_at' => Carbon::parse($data['phone_at'])]);
         }

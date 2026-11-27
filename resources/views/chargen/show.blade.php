@@ -335,6 +335,42 @@
                 </section>
             </div>
 
+            {{-- ---------- Fotos der Charge (Mike, 27.11.2026): alle Dokumente der Kategorie "Foto",
+                 auch die Fotos aus Notizen und Telefonnotizen ---------- --}}
+            @php($fotos = $charge->documents->where('category', DocumentCategory::Photo)->sortByDesc('created_at'))
+            <section class="karte" id="fotos">
+                <div class="karte-kopf">
+                    <h2>Fotos ({{ $fotos->count() }})</h2>
+                    @can('verwalten')
+                        <form method="POST" action="{{ route('dokumente.store', $charge) }}" enctype="multipart/form-data">
+                            @csrf
+                            <input type="hidden" name="category" value="{{ DocumentCategory::Photo->value }}">
+                            <label class="knopf knopf-klein foto-knopf">
+                                <input type="file" name="files[]" multiple accept=".jpg,.jpeg,.png,.heic,.heif,image/*" class="sr-only" data-auto-submit-input>
+                                + Fotos hinzufügen
+                            </label>
+                            <noscript><button type="submit" class="knopf knopf-klein">Hochladen</button></noscript>
+                        </form>
+                    @endcan
+                </div>
+                @if ($fotos->isEmpty())
+                    <p class="klein-grau" style="margin:0">Noch keine Fotos. Am Handy öffnet „Fotos hinzufügen“ auch direkt die Kamera.</p>
+                @else
+                    <div class="foto-reihe">
+                        @foreach ($fotos as $foto)
+                            @if (in_array($foto->mime_type, ['image/jpeg', 'image/png'], true))
+                                <a href="{{ route('dokumente.show', $foto) }}" target="_blank" rel="noopener" title="{{ $foto->original_name }} · {{ $foto->created_at->format('d.m.Y H:i') }}">
+                                    <img src="{{ route('dokumente.show', $foto) }}" alt="Foto vom {{ $foto->created_at->format('d.m.Y') }}" loading="lazy">
+                                </a>
+                            @else
+                                <a href="{{ route('dokumente.show', $foto) }}" class="klein-grau">📎 {{ $foto->original_name }}</a>
+                            @endif
+                        @endforeach
+                    </div>
+                    <p class="klein-grau" style="margin:8px 0 0">Antippen zeigt das Foto groß. Entfernen geht unter Dokumente → „Alle Dateien“.</p>
+                @endif
+            </section>
+
             {{-- ---------- Dokumente: Checkliste, alle Dateien, Hochladen ---------- --}}
             <section class="karte" id="dokumente">
                 <h2>Dokumente</h2>
@@ -408,7 +444,7 @@
                             <input type="file" name="files[]" multiple class="sr-only" data-ablage-input
                                    accept=".pdf,.jpg,.jpeg,.png,.heic,.heif,.eml,.msg,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.odt,.ods,.txt,.csv,image/*">
                             <strong>Dateien hierher ziehen</strong> oder klicken zum Auswählen
-                            <span class="klein-grau" style="display:block">PDF, Fotos, E-Mails (.eml/.msg) oder Office · höchstens 20 MB pro Datei · am Handy auch direkt mit der Kamera</span>
+                            <span class="klein-grau" style="display:block">PDF, Fotos, E-Mails (.eml/.msg) oder Office · höchstens 20 MB pro Datei · am Handy auch direkt mit der Kamera<br>Fotografierte Dokumente (z. B. VE) werden automatisch zu einem PDF, ein Foto pro Seite</span>
                             <span class="ablage-liste" data-ablage-liste></span>
                         </label>
                         <div class="feld-reihe" style="align-items:end">
@@ -441,7 +477,7 @@
             <h2>Verlauf</h2>
 
             @can('verwalten')
-                @php($verlaufFelder = ['type', 'body', 'phone_partner', 'phone_at', 'phone_topic', 'mail_file', 'mail_subject', 'mail_from', 'mail_at', 'wa_files', 'wa_files.*', 'wa_partner', 'wa_at'])
+                @php($verlaufFelder = ['type', 'body', 'phone_partner', 'phone_at', 'phone_topic', 'mail_file', 'mail_subject', 'mail_from', 'mail_at', 'wa_files', 'wa_files.*', 'wa_partner', 'wa_at', 'ev_photos', 'ev_photos.*'])
                 @if ($errors->hasAny($verlaufFelder))
                     <div class="meldung meldung-fehler" role="alert" style="margin-bottom:12px">
                         {{ collect($verlaufFelder)->map(fn ($f) => $errors->first($f))->filter()->first() }}
@@ -514,6 +550,12 @@
                         <label for="ev_body">Inhalt</label>
                         <textarea id="ev_body" name="body" rows="4" placeholder="Telefonnotiz, Vermerk, Text der E-Mail oder kurz, worum es in der WhatsApp ging …">{{ old('body') }}</textarea>
                     </div>
+                    {{-- Fotos an Notiz und Telefonnotiz (Mike, 27.11.2026): erscheinen im Verlauf und im Bereich "Fotos" --}}
+                    <div data-show-when="type=note|phone" class="feld">
+                        <label for="ev_photos">Fotos (optional)</label>
+                        <input id="ev_photos" name="ev_photos[]" type="file" multiple accept=".jpg,.jpeg,.png,.heic,.heif,image/*">
+                        <span class="hilfe">Ein oder mehrere Fotos, am Handy auch direkt mit der Kamera.</span>
+                    </div>
                     <div><button type="submit" class="knopf knopf-primaer">Eintrag speichern</button></div>
                 </form>
             @endcan
@@ -566,25 +608,17 @@
                                 <strong>{{ $event->data['partner'] ?? '' }}</strong>{{ $event->title ? ' – '.$event->title : '' }}
                             </div>
                             @if ($event->body) <div class="verlauf-text" style="white-space:pre-line">{{ $event->body }}</div> @endif
+                            @include('chargen._bilder', ['ids' => $event->data['document_ids'] ?? [], 'alt' => 'Foto zur Telefonnotiz'])
                         @elseif ($event->type === 'whatsapp')
                             @if (! empty($event->data['partner'])) <div style="margin-top:4px"><strong>{{ $event->data['partner'] }}</strong></div> @endif
                             @if ($event->body) <div class="verlauf-text" style="white-space:pre-line">{{ $event->body }}</div> @endif
-                            <div class="wa-bilder">
-                                @foreach ($event->data['document_ids'] ?? [] as $docId)
-                                    @if ($waDoc = $charge->documents->firstWhere('id', $docId))
-                                        @if (in_array($waDoc->mime_type, ['image/jpeg', 'image/png'], true))
-                                            <a href="{{ route('dokumente.show', $waDoc) }}" target="_blank" rel="noopener" title="Screenshot groß anzeigen">
-                                                <img src="{{ route('dokumente.show', $waDoc) }}" alt="WhatsApp-Screenshot {{ $loop->iteration }}" loading="lazy">
-                                            </a>
-                                        @else
-                                            <a href="{{ route('dokumente.show', $waDoc) }}" class="klein-grau">📎 {{ $waDoc->original_name }}</a>
-                                        @endif
-                                    @endif
-                                @endforeach
-                            </div>
+                            @include('chargen._bilder', ['ids' => $event->data['document_ids'] ?? [], 'alt' => 'WhatsApp-Screenshot'])
                         @else
                             @if ($event->title && $event->type !== 'note') <div style="font-weight:600; margin-top:4px">{{ $event->title }}</div> @endif
-                            <div class="verlauf-text" style="white-space:pre-line">{{ $event->body }}</div>
+                            @if ($event->body) <div class="verlauf-text" style="white-space:pre-line">{{ $event->body }}</div> @endif
+                            @if ($event->type === 'note')
+                                @include('chargen._bilder', ['ids' => $event->data['document_ids'] ?? [], 'alt' => 'Foto zur Notiz'])
+                            @endif
                         @endif
                     </li>
                 @empty

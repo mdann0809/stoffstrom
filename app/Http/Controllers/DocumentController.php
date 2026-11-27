@@ -34,7 +34,19 @@ class DocumentController extends Controller
 
         $category = DocumentCategory::from($request->input('category'));
         $names = [];
-        foreach ($request->file('files') as $file) {
+        $files = $request->file('files');
+
+        // Fotografierte Dokumente (z. B. VE abfotografiert) werden zu EINEM PDF, ein Foto pro Seite
+        // (Mike, 27.11.2026). Nicht bei der Kategorie "Foto" – das sind echte Fotos.
+        if ($category !== DocumentCategory::Photo) {
+            $images = array_values(array_filter($files, fn ($f) => DocumentStore::isConvertibleImage($f)));
+            if ($images !== []) {
+                $names[] = DocumentStore::storeImagesAsPdf($charge, $images, $category)->original_name;
+                $files = array_filter($files, fn ($f) => ! in_array($f, $images, true));
+            }
+        }
+
+        foreach ($files as $file) {
             // Eine E-Mail ist kein Foto: dann unter "Sonstiges" ablegen
             $fileCategory = DocumentStore::isMail($file) && $category === DocumentCategory::Photo
                 ? DocumentCategory::Other
@@ -47,7 +59,9 @@ class DocumentController extends Controller
             $message .= ' '.$this->advanceStatus($charge, $category);
         }
 
-        return redirect()->to(route('chargen.show', $charge).'#dokumente')->with('status', $message);
+        $anchor = $category === DocumentCategory::Photo ? '#fotos' : '#dokumente';
+
+        return redirect()->to(route('chargen.show', $charge).$anchor)->with('status', $message);
     }
 
     /** Häkchen "Status auf … setzen" beim Hochladen (Mike, 25.11.2026) – mit den gleichen Prüfungen wie "Status ändern" */

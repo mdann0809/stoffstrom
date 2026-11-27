@@ -71,6 +71,94 @@ class DocumentStore
         return $document;
     }
 
+    /** Kann dieses Foto in ein PDF umgewandelt werden? (JPG/PNG; HEIC kann der Server nicht lesen) */
+    public static function isConvertibleImage(UploadedFile $file): bool
+    {
+        return in_array(strtolower($file->getClientOriginalExtension()), ['jpg', 'jpeg', 'png'], true)
+            && in_array($file->getMimeType(), ['image/jpeg', 'image/png'], true);
+    }
+
+    /**
+     * Fotografierte Dokumente (z. B. VE) als EIN PDF speichern, ein Foto pro A4-Seite (Mike, 27.11.2026).
+     * Die Fotos selbst werden nicht aufbewahrt, nur das PDF.
+     *
+     * @param  UploadedFile[]  $images
+     */
+    public static function storeImagesAsPdf(Charge $charge, array $images, DocumentCategory $category): Document
+    {
+        $pages = array_values(array_filter(array_map(fn (UploadedFile $f) => self::pdfPage($f->getRealPath()), $images)));
+
+        $options = new \Dompdf\Options;
+        $options->set('isRemoteEnabled', false);
+        $dompdf = new \Dompdf\Dompdf($options);
+        $dompdf->loadHtml(view('export.fotos-pdf', ['pages' => $pages])->render());
+        $dompdf->setPaper('A4');
+        $dompdf->render();
+        $pdf = $dompdf->output();
+
+        // Name z. B. "VE – fotografiert 27.11.2026 14.05.pdf"
+        $label = trim(preg_replace('/\s*[(\/].*$/', '', $category->label()));
+        $name = self::safeName($label.' – fotografiert '.now()->format('d.m.Y H.i').'.pdf');
+        $path = 'dokumente/'.$charge->id.'/'.Str::uuid().'.pdf';
+        \Illuminate\Support\Facades\Storage::disk('local')->put($path, $pdf);
+
+        $document = $charge->documents()->create([
+            'category' => $category,
+            'original_name' => $name,
+            'path' => $path,
+            'mime_type' => 'application/pdf',
+            'size' => strlen($pdf),
+            'uploaded_by' => auth()->id(),
+        ]);
+        $count = count($pages);
+        $charge->logEvent('document', null, "{$name} hochgeladen ({$category->label()}) – aus {$count} ".($count === 1 ? 'Foto' : 'Fotos').' erstellt', ['document_id' => $document->id]);
+
+        return $document;
+    }
+
+    /**
+     * Ein Foto für eine PDF-Seite vorbereiten: richtig herum drehen (Handy-Lage aus EXIF),
+     * höchstens 2000 px, als JPG. Gibt [Daten-URI, Breite mm, Höhe mm] zurück, passend in A4.
+     */
+    private static function pdfPage(string $file): ?array
+    {
+        $info = @getimagesize($file);
+        if (! $info) {
+            return null;
+        }
+        $image = $info[2] === IMAGETYPE_PNG ? @imagecreatefrompng($file) : @imagecreatefromjpeg($file);
+        if (! $image) {
+            return null;
+        }
+        if ($info[2] === IMAGETYPE_JPEG && function_exists('exif_read_data')) {
+            $angle = match ((int) (@exif_read_data($file)['Orientation'] ?? 1)) {
+                3 => 180, 6 => 270, 8 => 90, default => 0,
+            };
+            if ($angle) {
+                $image = imagerotate($image, $angle, 0);
+            }
+        }
+        $w = imagesx($image);
+        $h = imagesy($image);
+        $scale = min(1, 2000 / max($w, $h));
+        if ($scale < 1) {
+            $image = imagescale($image, (int) round($w * $scale), (int) round($h * $scale));
+            [$w, $h] = [imagesx($image), imagesy($image)];
+        }
+        // Weißer Hintergrund (durchsichtige PNG-Flächen)
+        $flat = imagecreatetruecolor($w, $h);
+        imagefill($flat, 0, 0, imagecolorallocate($flat, 255, 255, 255));
+        imagecopy($flat, $image, 0, 0, 0, 0, $w, $h);
+        ob_start();
+        imagejpeg($flat, null, 85);
+        $jpeg = ob_get_clean();
+
+        // In den Druckbereich einpassen: A4 mit 10 mm Rand = 190 × 277 mm
+        $fit = min(190 / $w, 277 / $h);
+
+        return ['src' => 'data:image/jpeg;base64,'.base64_encode($jpeg), 'w' => round($w * $fit, 1), 'h' => round($h * $fit, 1)];
+    }
+
     /** E-Mail in den Verlauf (aus Datei oder von Hand eingefügt) */
     public static function logMail(Charge $charge, ?ParsedMail $mail, ?Document $document = null): void
     {
