@@ -9,7 +9,7 @@
     <link rel="apple-touch-icon" href="{{ asset('images/apple-touch-icon.png') }}?v=5">
     <link rel="icon" type="image/png" href="{{ asset('images/favicon-64.png') }}?v=5">
     <title>Anmelden · Stoffstrom</title>
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ filemtime(public_path('css/app.css')) }}">
 </head>
 <body>
     <main class="login-seite">
