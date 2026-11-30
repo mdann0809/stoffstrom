@@ -27,7 +27,7 @@
         .eckdaten td:first-child { width: 36mm; color: #55636f; }
         .liste { table-layout: fixed; }
         .liste th { background: #e3f0f7; color: #00496d; font-size: 8.5pt; }
-        .liste td { border-bottom: 1px solid #e4e7ea; word-wrap: break-word; overflow-wrap: anywhere; }
+        .liste td { border-bottom: 0.3mm solid #b9c7d3; word-wrap: break-word; overflow-wrap: anywhere; }
         .inhalt td { padding: 1.6mm 1.5mm; border-bottom: 1px dotted #c5d0d9; }
         .inhalt .nr { width: 9mm; color: #55636f; }
         .inhalt .art { width: 52mm; color: #55636f; font-size: 8.5pt; }
@@ -35,7 +35,7 @@
         .klein { font-size: 8pt; color: #55636f; }
         .fuss { position: fixed; bottom: -10mm; left: 0; right: 0; font-size: 7.5pt; color: #55636f; }
         .vorbruch { white-space: pre-line; word-wrap: break-word; }
-        .eintrag { border-bottom: 1px solid #e4e7ea; padding: 2.5mm 0; }
+        .eintrag { border-bottom: 0.6mm solid #8fa3b5; padding: 3mm 0; }
         .eintrag-kopf { font-size: 8.5pt; font-weight: bold; color: #00496d; margin-bottom: 1mm; }
         .eintrag-art { display: inline-block; background: #e3f0f7; color: #00496d; padding: 0.3mm 1.5mm; border-radius: 1mm; font-size: 7.5pt; }
         .dokkopf { background: #00496d; color: #fff; padding: 4mm 5mm; margin-bottom: 4mm; }

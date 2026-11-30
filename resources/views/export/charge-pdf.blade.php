@@ -16,12 +16,12 @@
         .daten td:first-child { width: 42mm; color: #55636f; }
         .liste { table-layout: fixed; }
         .liste th { background: #e3f0f7; color: #00496d; font-size: 8.5pt; }
-        .liste td { border-bottom: 1px solid #e4e7ea; word-wrap: break-word; overflow-wrap: anywhere; }
+        .liste td { border-bottom: 0.3mm solid #b9c7d3; word-wrap: break-word; overflow-wrap: anywhere; }
         .daten td { word-wrap: break-word; }
         .klein { font-size: 8pt; color: #55636f; }
         .fuss { position: fixed; bottom: -10mm; left: 0; right: 0; font-size: 7.5pt; color: #55636f; }
         .vorbruch { white-space: pre-line; word-wrap: break-word; }
-        .eintrag { border-bottom: 1px solid #e4e7ea; padding: 1.8mm 0; }
+        .eintrag { border-bottom: 0.6mm solid #8fa3b5; padding: 2.5mm 0; }
         .eintrag-kopf { font-size: 8.5pt; font-weight: bold; color: #00496d; margin-bottom: 0.8mm; }
     </style>
 </head>
