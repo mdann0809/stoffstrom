@@ -376,6 +376,9 @@ h1 { margin: 0; font-size: 28px; font-weight: 700; color: var(--dunkelblau); }
 /* Status-Häkchen beim Hochladen */
 .status-angebot { display: flex; flex-direction: column; gap: 2px; padding: 4px 12px; border-radius: 8px; background: var(--hellblau); }
 .status-angebot .hilfe { padding: 8px 0; }
+/* Abschlussbericht in der Dokumente-Karte */
+.abschlussbericht { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 10px 12px; margin-bottom: 14px; border-radius: 8px; background: var(--hellblau); }
+.abschlussbericht-meldung { flex-basis: 100%; font-size: 14px; }
 
 /* Eintrag im Verlauf löschen */
 .verlauf-loeschen { margin-left: auto; }

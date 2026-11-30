@@ -18,6 +18,9 @@ use App\Models\DisposalSite;
 use App\Models\WasteCode;
 use App\Services\ChargeOverview;
 use App\Services\ChargeRules;
+use App\Services\FinalReport;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -192,7 +195,42 @@ class ChargeController extends Controller
             'reason' => $new === ChargeStatus::NotOrdered ? $charge->not_ordered_reason : null,
         ]);
 
-        return back()->with('status', "Status geändert: {$old->label()} → {$new->label()}");
+        // Abgeschlossen: Abschlussbericht automatisch erstellen (der Browser macht das nach dem Neuladen)
+        return back()->with('status', "Status geändert: {$old->label()} → {$new->label()}")
+            ->with('abschlussbericht', $new === ChargeStatus::Completed);
+    }
+
+    /** Grundlage für den Abschlussbericht: Bericht-PDF + Liste der Dokumente (siehe FinalReport) */
+    public function finalReportBase(Charge $charge): JsonResponse
+    {
+        $base = FinalReport::base($charge);
+
+        return response()->json([
+            'name' => 'Abschlussbericht '.$charge->number,
+            'pdf' => base64_encode($base['pdf']),
+            'sections' => $base['sections'],
+            'documents' => $base['documents'],
+        ]);
+    }
+
+    /** Fertigen Abschlussbericht vom Browser entgegennehmen und an der Charge speichern */
+    public function storeFinalReport(Request $request, Charge $charge): JsonResponse
+    {
+        $request->validate([
+            'file' => ['required', 'file', 'max:'.FinalReport::MAX_KB, function ($attribute, $value, $fail) {
+                // Echtes PDF? Am Dateianfang steht immer "%PDF-"
+                if (! $value instanceof UploadedFile || (string) file_get_contents($value->getRealPath(), false, null, 0, 5) !== '%PDF-') {
+                    $fail('Der Abschlussbericht ist kein gültiges PDF.');
+                }
+            }],
+        ], [
+            'file.max' => 'Der Abschlussbericht ist zu groß (höchstens 200 MB).',
+        ]);
+
+        $document = FinalReport::store($charge, $request->file('file'));
+        session()->flash('status', "Abschlussbericht erstellt: {$document->original_name}");
+
+        return response()->json(['url' => route('dokumente.show', $document), 'name' => $document->original_name]);
     }
 
     /** "Nicht beauftragt" reaktivieren: zurück auf den Status davor */

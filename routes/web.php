@@ -118,6 +118,8 @@ Route::middleware('auth')->group(function () {
         Route::resource('chargen', ChargeController::class)->only(['create', 'store', 'edit', 'update'])->parameters($parameters);
         Route::post('/chargen/{charge}/status', [ChargeController::class, 'updateStatus'])->name('chargen.status');
         Route::post('/chargen/{charge}/reaktivieren', [ChargeController::class, 'reactivate'])->name('chargen.reaktivieren');
+        Route::get('/chargen/{charge}/abschlussbericht/grundlage', [ChargeController::class, 'finalReportBase'])->name('chargen.abschlussbericht.grundlage');
+        Route::post('/chargen/{charge}/abschlussbericht', [ChargeController::class, 'storeFinalReport'])->name('chargen.abschlussbericht.store');
         Route::post('/chargen/{charge}/lagerorte', [ChargeLocationController::class, 'store'])->name('chargen.lagerorte.store');
         Route::delete('/chargen/{charge}/lagerorte/{location}', [ChargeLocationController::class, 'destroy'])->name('chargen.lagerorte.destroy');
 

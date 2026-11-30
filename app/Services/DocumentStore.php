@@ -86,7 +86,7 @@ class DocumentStore
      */
     public static function storeImagesAsPdf(Charge $charge, array $images, DocumentCategory $category): Document
     {
-        $pages = array_values(array_filter(array_map(fn (UploadedFile $f) => self::pdfPage($f->getRealPath()), $images)));
+        $pages = array_values(array_filter(array_map(fn (UploadedFile $f) => self::imageForPdf($f->getRealPath()), $images)));
 
         $options = new \Dompdf\Options;
         $options->set('isRemoteEnabled', false);
@@ -120,7 +120,7 @@ class DocumentStore
      * Ein Foto für eine PDF-Seite vorbereiten: richtig herum drehen (Handy-Lage aus EXIF),
      * höchstens 2000 px, als JPG. Gibt [Daten-URI, Breite mm, Höhe mm] zurück, passend in A4.
      */
-    private static function pdfPage(string $file): ?array
+    public static function imageForPdf(string $file, float $maxW = 190, float $maxH = 277): ?array
     {
         $info = @getimagesize($file);
         if (! $info) {
@@ -153,8 +153,8 @@ class DocumentStore
         imagejpeg($flat, null, 85);
         $jpeg = ob_get_clean();
 
-        // In den Druckbereich einpassen: A4 mit 10 mm Rand = 190 × 277 mm
-        $fit = min(190 / $w, 277 / $h);
+        // In den Druckbereich einpassen (Standard: A4 mit 10 mm Rand = 190 × 277 mm)
+        $fit = min($maxW / $w, $maxH / $h);
 
         return ['src' => 'data:image/jpeg;base64,'.base64_encode($jpeg), 'w' => round($w * $fit, 1), 'h' => round($h * $fit, 1)];
     }

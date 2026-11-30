@@ -20,6 +20,8 @@ enum DocumentCategory: string
     case Invoice = 'invoice';
     case Photo = 'photo';
     case Other = 'other';
+    /** Wird von der App erzeugt (Abschlussbericht), nicht hochgeladen */
+    case FinalReport = 'final_report';
 
     public function label(): string
     {
@@ -35,6 +37,7 @@ enum DocumentCategory: string
             self::Invoice => 'Rechnung',
             self::Photo => 'Foto',
             self::Other => 'Sonstiges',
+            self::FinalReport => 'Abschlussbericht',
         };
     }
 
@@ -63,10 +66,16 @@ enum DocumentCategory: string
         return array_search($this, self::cases(), true);
     }
 
+    /** @return self[] Kategorien, die man beim Hochladen wählen kann (ohne Abschlussbericht) */
+    public static function uploadable(): array
+    {
+        return array_values(array_filter(self::cases(), fn (self $c) => $c !== self::FinalReport));
+    }
+
     public static function options(): array
     {
         $options = [];
-        foreach (self::cases() as $category) {
+        foreach (self::uploadable() as $category) {
             $options[$category->value] = $category->label();
         }
 

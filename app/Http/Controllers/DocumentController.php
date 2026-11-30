@@ -22,7 +22,7 @@ class DocumentController extends Controller
     public function store(Request $request, Charge $charge): RedirectResponse
     {
         $request->validate([
-            'category' => ['required', Rule::enum(DocumentCategory::class)],
+            'category' => ['required', Rule::enum(DocumentCategory::class)->except([DocumentCategory::FinalReport])],
             'files' => ['required', 'array', 'max:20'],
             'files.*' => ['file', 'max:'.DocumentStore::MAX_KB, 'extensions:'.implode(',', DocumentStore::EXTENSIONS)],
         ], [

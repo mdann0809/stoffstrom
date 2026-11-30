@@ -12,7 +12,7 @@
     // [Kategorie, Pflicht-Hinweis oder null, Grund "entfällt" oder null]
     $needed = [];
     foreach (DocumentCategory::cases() as $cat) {
-        if (in_array($cat, [DocumentCategory::Photo, DocumentCategory::Other], true)) {
+        if (in_array($cat, [DocumentCategory::Photo, DocumentCategory::Other, DocumentCategory::FinalReport], true)) {
             continue;
         }
         // Grundlegende Charakterisierung nur bei DK 0 bis DK III (Mike, 24.11.2026) – außer sie hängt schon dran
@@ -374,6 +374,36 @@
             {{-- ---------- Dokumente: Checkliste, alle Dateien, Hochladen ---------- --}}
             <section class="karte" id="dokumente">
                 <h2>Dokumente</h2>
+                {{-- Abschlussbericht (Mike, 30.11.2026): beim Setzen auf "Abgeschlossen" automatisch, sonst per Knopf --}}
+                @php($bericht = $charge->documents->where('category', DocumentCategory::FinalReport)->sortByDesc('created_at')->first())
+                @if ($bericht || $charge->status === ChargeStatus::Completed || auth()->user()->can('verwalten'))
+                    <div class="abschlussbericht"
+                         @can('verwalten')
+                             data-abschlussbericht
+                             data-grundlage="{{ route('chargen.abschlussbericht.grundlage', $charge) }}"
+                             data-speichern="{{ route('chargen.abschlussbericht.store', $charge) }}"
+                             data-lib="{{ asset('js/vendor/pdf-lib-1.17.1.min.js') }}"
+                             data-token="{{ csrf_token() }}"
+                             data-auto="{{ session('abschlussbericht') ? '1' : '0' }}"
+                         @endcan>
+                        <div>
+                            <strong>Abschlussbericht</strong>
+                            @if ($bericht)
+                                · <a href="{{ route('dokumente.show', $bericht) }}" target="_blank" rel="noopener">{{ $bericht->original_name }}</a>
+                                <span class="klein-grau">(erstellt {{ $bericht->created_at->format('d.m.Y H:i') }})</span>
+                            @else
+                                <span class="klein-grau">· Charge-Daten, Schriftverkehr und alle Dokumente in einem PDF – wird beim Abschließen automatisch erstellt</span>
+                            @endif
+                        </div>
+                        @can('verwalten')
+                            <button type="button" class="knopf knopf-klein" data-abschlussbericht-start>{{ $bericht ? 'Neu erstellen' : 'Jetzt erstellen' }}</button>
+                        @endcan
+                        <div class="abschlussbericht-meldung" data-abschlussbericht-meldung aria-live="polite" hidden></div>
+                    </div>
+                    @can('verwalten')
+                        <script src="{{ asset('js/abschlussbericht.js') }}?v={{ filemtime(public_path('js/abschlussbericht.js')) }}" defer></script>
+                    @endcan
+                @endif
                 <ul class="unterpunkte">
                     @foreach ($needed as [$category, $requiredText, $skipped])
                         @php($docs = $charge->documents->where('category', $category))
@@ -451,7 +481,7 @@
                             <div class="feld">
                                 <label for="category">Kategorie</label>
                                 <select id="category" name="category" required>
-                                    @foreach (DocumentCategory::cases() as $category)
+                                    @foreach (DocumentCategory::uploadable() as $category)
                                         <option value="{{ $category->value }}" @selected(old('category', request('kategorie', 'other')) === $category->value)>{{ $category->label() }}</option>
                                     @endforeach
                                 </select>
