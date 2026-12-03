@@ -40,7 +40,7 @@ Status und Mengen können später dazukommen.
 
 ## Offen
 - Tarif: Pro oder Max (Mike, 03.12.2026), also Schlüssel statt OAuth; Mike trägt den Connector selbst ein.
-- Datenschutz in der Firma klären: Was Claude nachschlägt, geht an Anthropic. Regeln zur Datennutzung je Tarif sind noch nicht geprüft.
+- **Wichtig, Stand 03.12.2026:** Anthropic-Bedingungen für Pro/Max (Verbraucher, EWR, Abschnitt 11) schließen geschäftliche Nutzung aus. Einen Auftragsverarbeitungsvertrag gibt es laut Anthropic nur mit den Geschäftsbedingungen (Team/Enterprise/API). Inhalte aus Connectoren werden laut Datenschutzseite nicht fürs Training genutzt, außer man kopiert sie in den Chat; für Chats gibt es einen Schalter. Vor dem Bauen mit der Firma klären. Quellen: anthropic.com/legal/consumer-terms, privacy.claude.com (Artikel 10023580, 7996862)
 - Noch nicht geprüft: ob all-inkl den Schlüssel (Authorization-Kopf) durchlässt; ob man Connectoren direkt am Handy hinzufügen kann (Benutzen geht dort laut Doku).
 
 ## Quellen
