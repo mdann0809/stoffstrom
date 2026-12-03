@@ -43,6 +43,18 @@ class FinalReport
             ->values();
     }
 
+    /** Schriftverkehr nach Datum – ohne E-Mails, deren Datei nicht in den Bericht gehört (z. B. Kosten der Analytik) */
+    public static function messages(Charge $charge): Collection
+    {
+        // Auch entfernte Dateien beachten: ihre E-Mail steht weiter im Verlauf
+        $hidden = $charge->documents()->withTrashed()->whereIn('category', self::EXCLUDED)->pluck('id')->all();
+
+        return $charge->events->whereIn('type', self::COMMUNICATION)
+            ->reject(fn ($e) => in_array((int) ($e->data['document_id'] ?? 0), $hidden, true))
+            ->sortBy([['occurred_at', 'asc'], ['id', 'asc']])
+            ->values();
+    }
+
     /** Wie das Dokument in den Bericht kommt: pdf | image | mail | file | missing */
     public static function kind(Document $document): string
     {
@@ -102,7 +114,7 @@ class FinalReport
             'charge' => $charge,
             'items' => $items,
             'statusEvents' => $events->where('type', 'status'),
-            'messages' => $events->whereIn('type', self::COMMUNICATION),
+            'messages' => self::messages($charge),
             'firma' => config('stoffstrom.firma.name'),
             'datum' => now()->format('d.m.Y H:i'),
         ])->render());

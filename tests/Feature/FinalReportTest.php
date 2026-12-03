@@ -100,6 +100,19 @@ class FinalReportTest extends TestCase
         $this->assertSame($sorted, $pages);
     }
 
+    public function test_kosten_der_analytik_auch_als_email_nicht_im_bericht(): void
+    {
+        $mail = $this->document('Rechnung Labor.msg', DocumentCategory::AnalysisCost, 'msg');
+        $this->charge->logEvent('email', 'Rechnung Labor', 'Betrag 999 EUR', ['document_id' => $mail->id]);
+        $this->charge->logEvent('note', null, 'normale Notiz');
+
+        $titles = fn () => \App\Services\FinalReport::messages($this->charge->fresh())->pluck('body')->all();
+        $this->assertSame(['normale Notiz'], $titles());
+        $mail->delete();
+        $this->assertSame(['normale Notiz'], $titles());
+        $this->assertSame([], $this->get("/chargen/{$this->charge->id}/abschlussbericht/grundlage")->assertOk()->json('documents'));
+    }
+
     public function test_fehlende_datei_wird_vermerkt(): void
     {
         $doc = $this->document('Weg.pdf', DocumentCategory::Ve, '%PDF');
