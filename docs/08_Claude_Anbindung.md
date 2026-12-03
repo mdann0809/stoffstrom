@@ -39,7 +39,7 @@ Status und Mengen können später dazukommen.
 4. Hochladen (nach Mikes Ja), Connector in Claude eintragen, mit einer Test-Charge prüfen
 
 ## Offen
-- Welcher Claude-Tarif? Bei Team/Enterprise muss ein Owner den Connector eintragen.
+- Tarif: Pro oder Max (Mike, 03.12.2026), also Schlüssel statt OAuth; Mike trägt den Connector selbst ein.
 - Datenschutz in der Firma klären: Was Claude nachschlägt, geht an Anthropic. Regeln zur Datennutzung je Tarif sind noch nicht geprüft.
 - Noch nicht geprüft: ob all-inkl den Schlüssel (Authorization-Kopf) durchlässt; ob man Connectoren direkt am Handy hinzufügen kann (Benutzen geht dort laut Doku).
 
