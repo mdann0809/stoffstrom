@@ -81,9 +81,6 @@ class Charge extends Model
     /** Überdeckungsmaterial gibt es nur in diesen Einstufungen (Mike, 24.11.2026) */
     public const COVER_MATERIAL_CLASSIFICATIONS = ['Z0', 'Z1.1'];
 
-    /** Wiedervorlage der Folge-Charge eines abgelehnten Sammelhaufwerks; sonst optional ohne Vorschlag (Mike, 03.12.2026) */
-    public const FOLLOW_UP_DAYS = 14;
-
     /** Nachhaken: Chargen vor "Beauftragt", die so viele Tage nicht bearbeitet wurden (Mike, 25.11.2026) */
     public const STALE_DAYS = 6;
 

@@ -178,7 +178,6 @@ class CollectionHeapController extends Controller
                 'quantity' => $heap->quantity,
                 'quantity_unit' => $heap->quantity !== null ? 't' : null,
                 'quantity_approx' => $heap->kind === HeapKind::SmallDeliveries,
-                'follow_up_date' => today()->addDays(Charge::FOLLOW_UP_DAYS),
             ], ChargeStatus::Request);
             $charge->logEvent('system', 'Folge-Charge Fremdentsorgung angelegt', "Aus {$heap->label()} (Annahme verweigert).", ['collection_heap_id' => $heap->id]);
 
