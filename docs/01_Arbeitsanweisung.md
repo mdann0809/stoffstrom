@@ -116,7 +116,7 @@ Benutzer, Änderungsprotokoll, Benachrichtigungen
 | Lagerorte | Mehrfachauswahl, siehe 5.5 |
 | Status | siehe 5.1 |
 | Termin | geplante KW oder Datum der Abfuhr |
-| Wiedervorlage | Datum; Standard-Nachfragezeitraum **14 Tage** – neue Chargen bekommen die Wiedervorlage in 14 Tagen vorgeschlagen (Mike, 24.11.2026) |
+| Wiedervorlage | Datum, **optional**, ohne Vorschlag (Mike, 03.12.2026) |
 | Grund Nicht-Beauftragung | optional (z. B. zu teuer, anderer Entsorger) |
 | Hinweise für Fahrer | Freitext, erscheint auf dem Steckbrief |
 

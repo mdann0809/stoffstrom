@@ -304,15 +304,16 @@ class ChargeTest extends TestCase
         ], array_values(DocumentCategory::options()));
     }
 
-    public function test_probenahme_erfolgt_und_wiedervorlage_standard_14_tage(): void
+    public function test_probenahme_erfolgt_und_wiedervorlage_optional(): void
     {
         $charge = $this->charge();
         $this->setStatus($charge, ChargeStatus::Sampled)->assertSessionHasNoErrors();
         $this->assertSame('Probenahme erfolgt', $charge->fresh()->status->label());
 
-        // Das Formular "Neue Charge" schlägt die Wiedervorlage in 14 Tagen vor
+        // Das Formular "Neue Charge" schlägt kein Datum mehr vor (Mike, 03.12.2026)
         Carbon::setTestNow('2026-11-24 09:00');
-        $this->actingAs($this->admin)->get('/chargen/create')->assertSee('value="2026-12-08"', false);
+        $this->actingAs($this->admin)->get('/chargen/create')->assertOk()
+            ->assertSee('Wiedervorlage (optional)')->assertDontSee('value="2026-12-08"', false);
         Carbon::setTestNow();
     }
 

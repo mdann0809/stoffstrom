@@ -70,8 +70,6 @@ class ChargeController extends Controller
             'customer_id' => $request->integer('kunde') ?: ($siteId ? ConstructionSite::find($siteId)?->customer_id : null),
             'construction_site_id' => $request->integer('baustelle') ?: null,
             'quantity_unit' => 't',
-            // Standard-Nachfragezeitraum 14 Tage (Mike, 24.11.2026) – im Formular änderbar
-            'follow_up_date' => today()->addDays(Charge::FOLLOW_UP_DAYS),
         ]);
 
         return view('chargen.create', $this->formData($charge));

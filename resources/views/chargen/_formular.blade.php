@@ -180,8 +180,8 @@
         <x-feld name="scheduled_date" label="Termin der Abfuhr" type="date" :value="$charge->scheduled_date?->format('Y-m-d')" />
         <x-haken name="scheduled_is_week" label="Nur die Kalenderwoche zählt (Anzeige als „KW …“)" :checked="$charge->scheduled_is_week" />
     </div>
-    <x-feld name="follow_up_date" label="Wiedervorlage" type="date" :value="$charge->follow_up_date?->format('Y-m-d')"
-            hilfe="Standard: in 14 Tagen nachfragen. Datum bei Bedarf ändern." />
+    <x-feld name="follow_up_date" label="Wiedervorlage (optional)" type="date" :value="$charge->follow_up_date?->format('Y-m-d')"
+            hilfe="Leer lassen, wenn keine Erinnerung nötig ist." />
 </div>
 
 <x-feld name="driver_notes" label="Hinweise für Fahrer" type="textarea" :value="$charge->driver_notes"
