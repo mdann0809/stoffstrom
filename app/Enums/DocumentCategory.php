@@ -10,6 +10,8 @@ namespace App\Enums;
 enum DocumentCategory: string
 {
     case Analysis = 'analysis';
+    /** Nur wenn wir die Beprobung selbst veranlassen; nie Pflicht, ohne Einfluss auf den Status (Mike, 03.12.2026) */
+    case AnalysisCost = 'analysis_cost';
     case Characterization = 'characterization';
     case Request = 'request';
     case DisposerOffer = 'disposer_offer';
@@ -27,6 +29,7 @@ enum DocumentCategory: string
     {
         return match ($this) {
             self::Analysis => 'Deklaration / Analytik',
+            self::AnalysisCost => 'Kosten Deklaration / Analytik',
             self::Characterization => 'Grundlegende Charakterisierung',
             self::Request => 'Anfrage (an Entsorger)',
             self::DisposerOffer => 'Angebot Entsorger',

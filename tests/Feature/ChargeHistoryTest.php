@@ -77,6 +77,20 @@ class ChargeHistoryTest extends TestCase
         $this->assertSame('Nach Hochladen', $event->title);
     }
 
+    public function test_kosten_der_deklaration_aendern_den_status_nie(): void
+    {
+        // Ohne Datei taucht die Zeile nur in der Auswahl auf, nicht in der Checkliste
+        $label = 'Kosten Deklaration / Analytik';
+        $this->assertSame(1, substr_count($this->get("/chargen/{$this->charge->id}")->getContent(), $label));
+
+        // Selbst mit gesetztem Häkchen: kein Statuswechsel, und es zählt nicht als Analytik
+        $this->upload('analysis_cost', true)->assertSessionHasNoErrors();
+        $charge = $this->charge->fresh();
+        $this->assertSame(ChargeStatus::Arising, $charge->status);
+        $this->assertFalse($charge->hasDocument(\App\Enums\DocumentCategory::Analysis));
+        $this->assertGreaterThan(1, substr_count($this->get("/chargen/{$this->charge->id}")->getContent(), $label));
+    }
+
     public function test_ohne_haekchen_bleibt_der_status(): void
     {
         $this->upload('disposer_offer', false)->assertSessionHasNoErrors();

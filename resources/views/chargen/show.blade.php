@@ -21,6 +21,10 @@
             && $charge->documents->where('category', $cat)->isEmpty()) {
             continue;
         }
+        // Kosten der Deklaration: freiwillig, daher nur anzeigen, wenn etwas abgelegt ist (Mike, 03.12.2026)
+        if ($cat === DocumentCategory::AnalysisCost && $charge->documents->where('category', $cat)->isEmpty()) {
+            continue;
+        }
         $required = match ($cat) {
             DocumentCategory::Analysis => $target?->requires_analysis ? 'Pflicht für '.$target->name : null,
             DocumentCategory::Ve => $target?->requires_ve ? 'Pflicht für '.$target->name : null,

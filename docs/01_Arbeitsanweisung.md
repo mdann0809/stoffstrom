@@ -122,7 +122,7 @@ Benutzer, Änderungsprotokoll, Benachrichtigungen
 
 ### 4.3 Dokumente
 - Upload per Drag & Drop und am Handy direkt per Kamera.
-- Kategorien in der zeitlichen Reihenfolge des Vorgangs (Mike, 24.11.2026): **Deklaration/Analytik (enthält immer das Probenahmeprotokoll, kein eigenes Dokument) · Grundlegende Charakterisierung · Anfrage (an Entsorger) · Angebot Entsorger · Angebot an Kunde · Auftrag/Unterlagen · VE (Verantwortliche Erklärung) · Entsorgungsnachweis · Rechnung · Foto · Sonstiges**. In dieser Reihenfolge erscheinen sie in der Checkliste, in der Dateiliste und in der Auswahl beim Hochladen.
+- Kategorien in der zeitlichen Reihenfolge des Vorgangs (Mike, 24.11.2026): **Deklaration/Analytik (enthält immer das Probenahmeprotokoll, kein eigenes Dokument) · Kosten Deklaration/Analytik (freiwillig) · Grundlegende Charakterisierung · Anfrage (an Entsorger) · Angebot Entsorger · Angebot an Kunde · Auftrag/Unterlagen · VE (Verantwortliche Erklärung) · Entsorgungsnachweis · Rechnung · Foto · Sonstiges**. In dieser Reihenfolge erscheinen sie in der Checkliste, in der Dateiliste und in der Auswahl beim Hochladen.
 - Erlaubt: PDF, Bilder (JPG/PNG/HEIC), E-Mails (`.msg`, `.eml`), Office-Dateien. Größenlimit festlegen und mit Mike abstimmen.
 - Dateien liegen **außerhalb des öffentlichen Web-Verzeichnisses** und werden nur nach Login-Prüfung ausgeliefert.
 

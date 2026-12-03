@@ -298,7 +298,7 @@ class ChargeTest extends TestCase
 
         // Dokumente in derselben Reihenfolge
         $this->assertSame([
-            'Deklaration / Analytik', 'Grundlegende Charakterisierung', 'Anfrage (an Entsorger)',
+            'Deklaration / Analytik', 'Kosten Deklaration / Analytik', 'Grundlegende Charakterisierung', 'Anfrage (an Entsorger)',
             'Angebot Entsorger', 'Angebot an Kunde', 'Auftrag / Unterlagen', 'VE (Verantwortliche Erklärung)',
             'Entsorgungsnachweis', 'Rechnung', 'Foto', 'Sonstiges',
         ], array_values(DocumentCategory::options()));
