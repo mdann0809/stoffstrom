@@ -76,6 +76,7 @@ class FinalReportTest extends TestCase
         $foto = $this->document('Foto.png', DocumentCategory::Photo, $this->png());
         $mail = $this->document('Anfrage.msg', DocumentCategory::Other, 'msg');
         $excel = $this->document('Mengen.xlsx', DocumentCategory::Other, 'xlsx');
+        $this->document('Kosten Labor.pdf', DocumentCategory::AnalysisCost, '%PDF-1.4 kosten');
         $this->document('Abschlussbericht alt.pdf', DocumentCategory::FinalReport, '%PDF-1.4 alt');
         $this->charge->logEvent('email', 'Anfrage Entsorgung', 'Sehr geehrte Damen und Herren …', ['from' => 'a@example.org', 'document_id' => $mail->id]);
         $this->charge->logEvent('phone', 'Termin', 'Abholung Dienstag', ['partner' => 'Herr Huber']);

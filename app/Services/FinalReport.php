@@ -31,11 +31,14 @@ class FinalReport
 
     private const COMMUNICATION = ['email', 'phone', 'whatsapp', 'note'];
 
+    /** Nicht im Bericht: der Bericht selbst und unsere Kosten der Analytik (Mike, 03.12.2026) */
+    private const EXCLUDED = [DocumentCategory::FinalReport, DocumentCategory::AnalysisCost];
+
     /** Dokumente im Bericht: nach Kategorie (Reihenfolge des Vorgangs), darin nach Datum */
     public static function documents(Charge $charge): Collection
     {
         return $charge->documents
-            ->reject(fn (Document $d) => $d->category === DocumentCategory::FinalReport)
+            ->reject(fn (Document $d) => in_array($d->category, self::EXCLUDED, true))
             ->sortBy([fn ($a, $b) => $a->category->position() <=> $b->category->position(), ['created_at', 'asc'], ['id', 'asc']])
             ->values();
     }
