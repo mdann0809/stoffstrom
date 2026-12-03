@@ -114,8 +114,8 @@
                             <td data-label="Menge" class="ohne-umbruch">{{ $charge->quantityLabel() }}</td>
                             <td data-label="Ziel">
                                 {{ $charge->disposalSite?->name ?? 'offen' }}
-                                @if ($charge->disposalSite?->maxClassification)
-                                    <span class="klein-grau">({{ $charge->disposalSite->maxClassification->name }})</span>
+                                @if ($maxClass = $charge->disposalSite?->maxFor($charge->classification))
+                                    <span class="klein-grau">({{ $maxClass->name }})</span>
                                 @endif
                             </td>
                             <td data-label="Status" class="nur-gross"><x-status :status="$charge->status" /></td>

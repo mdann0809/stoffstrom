@@ -76,9 +76,7 @@
     <label for="classification_id">Einstufung</label>
     <select id="classification_id" name="classification_id">
         <option value="">– noch offen –</option>
-        @foreach ($classifications as $classification)
-            <option value="{{ $classification->id }}" @selected((string) old('classification_id', $charge->classification_id) === (string) $classification->id)>{{ $classification->name }}</option>
-        @endforeach
+        @include('einstufungen._optionen', ['selected' => old('classification_id', $charge->classification_id)])
     </select>
 </div>
 

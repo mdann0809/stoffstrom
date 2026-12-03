@@ -31,7 +31,7 @@ class MasterDataTest extends TestCase
     {
         $this->assertSame(
             ['Z0', 'Z1.1', 'Z1.2', 'Z2', 'DK 0', 'DK I', 'DK II', 'DK III'],
-            Classification::ordered()->pluck('name')->all(),
+            Classification::soil()->ordered()->pluck('name')->all(),
         );
     }
 

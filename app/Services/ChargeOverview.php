@@ -40,7 +40,7 @@ class ChargeOverview
 
         /** @var Collection<int, Charge> $charges */
         $charges = Charge::query()
-            ->with(['wasteCode', 'classification', 'disposalSite.maxClassification', 'documents:id,charge_id,category', 'locations.heap'])
+            ->with(['wasteCode', 'classification', 'disposalSite.maxClassification', 'disposalSite.maxAsphaltClassification', 'documents:id,charge_id,category', 'locations.heap'])
             ->withMax('events', 'created_at')
             ->whereNotIn('status', [ChargeStatus::Completed->value, ChargeStatus::NotOrdered->value])
             ->get();

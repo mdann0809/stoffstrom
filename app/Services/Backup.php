@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Charge;
+use App\Models\Classification;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
@@ -145,6 +146,8 @@ class Backup
                 }
                 // Backups von vor dem 27.11.2026 kennen den Kunden an der Charge noch nicht
                 Charge::fillCustomerFromSite();
+                // Backups von vor dem 03.12.2026 kennen die Einstufungen für Straßenaufbruch noch nicht
+                Classification::ensureAsphalt();
             });
         } finally {
             Schema::enableForeignKeyConstraints();

@@ -21,6 +21,15 @@
                 <x-feld name="rank" label="Rang" type="number" :value="$classification->rank" required
                         hilfe="Kleinere Zahl = besseres Material. In Zehnerschritten (10, 20, 30 …), dann kann man später etwas dazwischen setzen." />
             </div>
+            <div class="feld">
+                <label for="scale">Leiter</label>
+                <select id="scale" name="scale">
+                    @foreach (\App\Models\Classification::SCALES as $value => $label)
+                        <option value="{{ $value }}" @selected(old('scale', $classification->scale) === $value)>{{ $label }}</option>
+                    @endforeach
+                </select>
+                <span class="hilfe">Verglichen wird nur innerhalb einer Leiter.</span>
+            </div>
             <x-haken name="is_active" label="Aktiv (in Auswahllisten sichtbar)" :checked="$classification->is_active" />
 
             <div class="formular-knoepfe">

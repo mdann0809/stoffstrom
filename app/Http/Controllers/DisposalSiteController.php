@@ -18,7 +18,7 @@ class DisposalSiteController extends Controller
 {
     public function index(): View
     {
-        $sites = DisposalSite::with('operator', 'maxClassification')->orderBy('name')->get();
+        $sites = DisposalSite::with('operator', 'maxClassification', 'maxAsphaltClassification')->orderBy('name')->get();
 
         return view('entsorgungsstellen.index', compact('sites'));
     }
@@ -65,7 +65,8 @@ class DisposalSiteController extends Controller
             'street' => ['nullable', 'string', 'max:255'],
             'zip' => ['nullable', 'string', 'max:10'],
             'city' => ['nullable', 'string', 'max:255'],
-            'max_classification_id' => ['nullable', 'exists:classifications,id'],
+            'max_classification_id' => ['nullable', Rule::exists('classifications', 'id')->where('scale', Classification::SOIL)],
+            'max_asphalt_classification_id' => ['nullable', Rule::exists('classifications', 'id')->where('scale', Classification::ASPHALT)],
             'is_own' => ['boolean'],
             'requires_ve' => ['boolean'],
             'requires_analysis' => ['boolean'],

@@ -7,6 +7,7 @@
     $customer = $charge->customer;
     $site = $charge->constructionSite;
     $target = $charge->disposalSite;
+    $maxClass = $target?->maxFor($charge->classification);
     $currentStep = $charge->status->step();
     // Checkliste der Unterlagen in der Reihenfolge des Vorgangs (ohne Foto/Sonstiges):
     // [Kategorie, Pflicht-Hinweis oder null, Grund "entfällt" oder null]
@@ -160,8 +161,17 @@
                 <div class="warnung-titel">Einstufung passt nicht zum Ziel</div>
                 <div class="warnung-text">
                     Die Charge ist als <strong>{{ $charge->classification->name }}</strong> eingestuft,
-                    {{ $target->name }} nimmt nur bis <strong>{{ $target->maxClassification->name }}</strong> an.
+                    {{ $target->name }} nimmt nur bis <strong>{{ $maxClass->name }}</strong> an.
                 </div>
+            </div>
+        </div>
+    @endif
+
+    @if ($avvHint)
+        <div class="warnung warnung-gelb" role="status">
+            <div>
+                <div class="warnung-titel">AVV-Schlüssel und Einstufung prüfen</div>
+                <div class="warnung-text">{{ $avvHint }}</div>
             </div>
         </div>
     @endif
@@ -239,14 +249,14 @@
                         <div class="klein-grau" style="margin-top:12px">Betreiber</div>
                         <div>{{ $target->operator?->name ?? '–' }}</div>
                         <div style="margin-top:14px">
-                            @if (! $target->maxClassification)
+                            @if (! $maxClass)
                                 <span class="klein-grau">Keine Einstufungsgrenze hinterlegt.</span>
                             @elseif (! $charge->classification)
-                                <span class="klein-grau">Annahme bis {{ $target->maxClassification->name }} – Einstufung der Charge noch offen.</span>
+                                <span class="klein-grau">Annahme bis {{ $maxClass->name }} – Einstufung der Charge noch offen.</span>
                             @elseif ($classificationTooHigh)
-                                <span class="check-warn">✗ Einstufung {{ $charge->classification->name }} liegt über {{ $target->maxClassification->name }}</span>
+                                <span class="check-warn">✗ Einstufung {{ $charge->classification->name }} liegt über {{ $maxClass->name }}</span>
                             @else
-                                <span class="check-ok">✓ Einstufung {{ $charge->classification->name }} passt (Annahme bis {{ $target->maxClassification->name }})</span>
+                                <span class="check-ok">✓ Einstufung {{ $charge->classification->name }} passt (Annahme bis {{ $maxClass->name }})</span>
                             @endif
                         </div>
                     @else

@@ -20,7 +20,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * - is_own: eigene Grube / eigenes Lager – bei Z0 und Z1.1 sind immer wir der Entsorger (Mike, 24.11.2026)
  */
 #[Fillable([
-    'operator_id', 'name', 'type', 'street', 'zip', 'city', 'max_classification_id',
+    'operator_id', 'name', 'type', 'street', 'zip', 'city', 'max_classification_id', 'max_asphalt_classification_id',
     'is_own', 'requires_ve', 'requires_analysis', 'unit_tonnes', 'unit_cubic_meters', 'notes',
 ])]
 class DisposalSite extends Model
@@ -31,7 +31,7 @@ class DisposalSite extends Model
     {
         return [
             'operator_id' => 'Betreiber', 'name' => 'Name', 'type' => 'Typ', 'street' => 'Straße', 'zip' => 'PLZ',
-            'city' => 'Ort', 'max_classification_id' => 'Annahme bis', 'is_own' => 'Eigene Grube / eigenes Lager', 'requires_ve' => 'VE erforderlich',
+            'city' => 'Ort', 'max_classification_id' => 'Annahme bis', 'max_asphalt_classification_id' => 'Annahme Straßenaufbruch bis', 'is_own' => 'Eigene Grube / eigenes Lager', 'requires_ve' => 'VE erforderlich',
             'requires_analysis' => 'Analytik erforderlich', 'unit_tonnes' => 'Einheit t', 'unit_cubic_meters' => 'Einheit m³',
             'notes' => 'Notizen',
         ];
@@ -42,6 +42,7 @@ class DisposalSite extends Model
         return [
             'operator_id' => [Operator::class, 'name'],
             'max_classification_id' => [Classification::class, 'name'],
+            'max_asphalt_classification_id' => [Classification::class, 'name'],
         ];
     }
 
@@ -64,6 +65,17 @@ class DisposalSite extends Model
     public function maxClassification(): BelongsTo
     {
         return $this->belongsTo(Classification::class, 'max_classification_id');
+    }
+
+    public function maxAsphaltClassification(): BelongsTo
+    {
+        return $this->belongsTo(Classification::class, 'max_asphalt_classification_id');
+    }
+
+    /** Die Annahmegrenze, die für diese Einstufung gilt (Straßenaufbruch hat eine eigene) */
+    public function maxFor(?Classification $classification): ?Classification
+    {
+        return $classification?->isAsphalt() ? $this->maxAsphaltClassification : $this->maxClassification;
     }
 
     /** Erlaubte Einheiten, z. B. ['t'] oder ['t', 'm³'] */

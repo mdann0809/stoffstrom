@@ -48,11 +48,22 @@
                 <label for="max_classification_id">Annahme bis Einstufung (höchstens)</label>
                 <select id="max_classification_id" name="max_classification_id">
                     <option value="">– keine Grenze –</option>
-                    @foreach ($classifications as $classification)
+                    @foreach ($classifications->where('scale', 'soil') as $classification)
                         <option value="{{ $classification->id }}" @selected((string) old('max_classification_id', $site->max_classification_id) === (string) $classification->id)>{{ $classification->name }}</option>
                     @endforeach
                 </select>
                 <span class="hilfe">Liegt die Einstufung einer Charge darüber, zeigt die App eine Warnung.</span>
+            </div>
+
+            <div class="feld">
+                <label for="max_asphalt_classification_id">Straßenaufbruch: Annahme bis (höchstens)</label>
+                <select id="max_asphalt_classification_id" name="max_asphalt_classification_id">
+                    <option value="">– keine Angabe –</option>
+                    @foreach ($classifications->where('scale', 'asphalt') as $classification)
+                        <option value="{{ $classification->id }}" @selected((string) old('max_asphalt_classification_id', $site->max_asphalt_classification_id) === (string) $classification->id)>{{ $classification->name }}</option>
+                    @endforeach
+                </select>
+                <span class="hilfe">Ohne Angabe warnt die App bei Straßenaufbruch nicht.</span>
             </div>
 
             <x-haken name="is_own" label="Eigene Grube / eigenes Lager (wir sind selbst der Entsorger – Pflicht-Ziel bei Z0 und Z1.1)" :checked="$site->is_own" />

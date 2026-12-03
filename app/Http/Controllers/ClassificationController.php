@@ -20,7 +20,7 @@ class ClassificationController extends Controller
 
     public function create(): View
     {
-        $nextRank = (Classification::max('rank') ?? 0) + 10;
+        $nextRank = (Classification::soil()->max('rank') ?? 0) + 10;
 
         return view('einstufungen.form', ['classification' => new Classification(['rank' => $nextRank, 'is_active' => true])]);
     }
@@ -49,6 +49,7 @@ class ClassificationController extends Controller
         return $request->validate([
             'name' => ['required', 'string', 'max:30', Rule::unique('classifications', 'name')->ignore($classification?->id)],
             'rank' => ['required', 'integer', 'min:0', 'max:100000'],
+            'scale' => ['sometimes', Rule::in(array_keys(Classification::SCALES))],
             'is_active' => ['boolean'],
         ]);
     }

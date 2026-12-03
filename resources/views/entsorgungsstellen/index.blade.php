@@ -41,7 +41,7 @@
                                 @endunless
                             </td>
                             <td>{{ $site->operator?->name ?? '–' }}</td>
-                            <td><strong>{{ $site->maxClassification?->name ?? '–' }}</strong></td>
+                            <td><strong>{{ $site->maxClassification?->name ?? '–' }}</strong>@if ($site->maxAsphaltClassification)<div class="klein-grau">{{ $site->maxAsphaltClassification->name }}</div>@endif</td>
                             <td>{!! $site->requires_ve ? '<span class="pill pill-blau">ja</span>' : 'nein' !!}</td>
                             <td>
                                 {!! $site->requires_analysis ? '<span class="pill pill-blau">ja</span>' : 'nein' !!}

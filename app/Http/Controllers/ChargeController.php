@@ -44,7 +44,7 @@ class ChargeController extends Controller
         }
 
         $query = Charge::query()
-            ->with(['customer', 'constructionSite', 'wasteCode', 'classification', 'disposalSite.maxClassification', 'documents:id,charge_id,category', 'locations.container', 'locations.heap'])
+            ->with(['customer', 'constructionSite', 'wasteCode', 'classification', 'disposalSite.maxClassification', 'disposalSite.maxAsphaltClassification', 'documents:id,charge_id,category', 'locations.container', 'locations.heap'])
             ->withMax('events', 'created_at')
             ->search($request->query('q'));
 
@@ -92,7 +92,7 @@ class ChargeController extends Controller
     {
         $charge->load([
             'customer', 'constructionSite', 'contact', 'wasteCode', 'classification',
-            'disposalSite.operator', 'disposalSite.maxClassification', 'locations.container', 'locations.heap',
+            'disposalSite.operator', 'disposalSite.maxClassification', 'disposalSite.maxAsphaltClassification', 'locations.container', 'locations.heap',
             'documents', 'events.user',
         ]);
 
@@ -106,6 +106,7 @@ class ChargeController extends Controller
                 ->filter()
                 ->map(fn ($o) => ['label' => $o['status']->label(), 'blocked' => $o['blocked']])
                 ->all(),
+            'avvHint' => ChargeRules::asphaltAvvHint($charge),
             'classificationTooHigh' => ChargeRules::classificationTooHigh($charge),
             'containerConflicts' => ChargeRules::containerConflicts($charge),
             'containers' => Container::with('currentOccupancy.charge')->where('is_active', true)->ordered()->get(),
@@ -119,7 +120,7 @@ class ChargeController extends Controller
      */
     public function factSheet(Charge $charge): View
     {
-        $charge->load(['customer', 'constructionSite', 'contact', 'wasteCode', 'classification', 'disposalSite.operator', 'disposalSite.maxClassification']);
+        $charge->load(['customer', 'constructionSite', 'contact', 'wasteCode', 'classification', 'disposalSite.operator', 'disposalSite.maxClassification', 'disposalSite.maxAsphaltClassification']);
         $customer = $charge->customer;
         $target = $charge->disposalSite;
 
@@ -140,7 +141,7 @@ class ChargeController extends Controller
             'telefon' => $charge->contact?->phone,
             'ziel' => $target ? $target->name.($target->type ? ' · '.$target->type : '') : null,
             'zielAdresse' => $target?->addressLine() ?: null,
-            'annahmeBis' => $target?->maxClassification?->name,
+            'annahmeBis' => $target?->maxFor($charge->classification)?->name,
             'betreiber' => $target?->operator?->name,
             'ausfuehrung' => $charge->execution_type?->label(),
             'hinweise' => $charge->driver_notes,
@@ -268,8 +269,7 @@ class ChargeController extends Controller
                 ->sortBy(fn ($s) => [$s->customer->is_internal ? 0 : 1, $s->customer->name, $s->name])->values(),
             'contacts' => Contact::with('customer')->orderBy('name')->get(),
             'wasteCodes' => WasteCode::forSelectGrouped(),
-            'classifications' => Classification::where('is_active', true)
-                ->orWhere('id', $charge->classification_id)->ordered()->get(),
+            'classifications' => Classification::where(fn ($q) => $q->where('is_active', true)->orWhere('id', $charge->classification_id))->ordered()->get(),
             'disposalSites' => DisposalSite::with('maxClassification')->orderBy('name')->get(),
         ];
     }

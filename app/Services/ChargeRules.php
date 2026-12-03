@@ -8,6 +8,7 @@ use App\Enums\LocationType;
 use App\Models\Charge;
 use App\Models\ChargeLocation;
 use App\Models\DisposalSite;
+use App\Models\WasteCode;
 
 /**
  * Fachregeln für Chargen (Arbeitsanweisung Kap. 5).
@@ -152,9 +153,24 @@ class ChargeRules
      */
     public static function classificationTooHigh(Charge $charge): bool
     {
-        $max = $charge->disposalSite?->maxClassification;
+        $max = $charge->disposalSite?->maxFor($charge->classification);
 
         return $charge->classification !== null && $charge->classification->isAbove($max);
+    }
+
+    /**
+     * Straßenaufbruch: passt der AVV-Schlüssel zur Einstufung? (LfU-Merkblatt 3.4/1)
+     * Nur Hinweis, blockiert nichts (Mike, 03.12.2026). null = passt oder noch offen.
+     */
+    public static function asphaltAvvHint(Charge $charge): ?string
+    {
+        $expected = $charge->classification?->isAsphalt() ? $charge->classification->avv_code : null;
+        if ($expected === null || $charge->wasteCode === null || $charge->wasteCode->code === $expected) {
+            return null;
+        }
+        $expectedLabel = WasteCode::where('code', $expected)->first()?->displayCode() ?? $expected;
+
+        return "Zu „{$charge->classification->name}“ passt nach LfU-Merkblatt 3.4/1 der Schlüssel {$expectedLabel}, eingetragen ist {$charge->wasteCode->displayCode()}.";
     }
 
     /** Ist die Mengeneinheit an dieser Entsorgungsstelle erlaubt? (z. B. Grube Linden: nur t) */
@@ -227,6 +243,9 @@ class ChargeRules
             }
             if (self::classificationTooHigh($charge)) {
                 $hints[] = ['text' => 'Einstufung passt nicht zum Ziel', 'kind' => 'warn'];
+            }
+            if (self::asphaltAvvHint($charge) !== null) {
+                $hints[] = ['text' => 'AVV passt nicht zur Einstufung', 'kind' => 'info'];
             }
         }
         if ($charge->isHazardous()) {

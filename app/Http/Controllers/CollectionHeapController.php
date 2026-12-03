@@ -69,7 +69,7 @@ class CollectionHeapController extends Controller
         return view('sammelhaufwerke.show', [
             'heap' => $heap,
             'assigned' => $heap->assignedCharges()->with(['customer', 'constructionSite'])->get(),
-            'classifications' => Classification::where('is_active', true)->ordered()->get(),
+            'classifications' => Classification::soil()->where('is_active', true)->ordered()->get(),
             'linden' => CollectionHeap::disposalSite(),
         ]);
     }
@@ -312,7 +312,7 @@ class CollectionHeapController extends Controller
     private function validateResult(Request $request, bool $requireFile): array
     {
         return $request->validate([
-            'result_classification_id' => ['required', 'exists:classifications,id'],
+            'result_classification_id' => ['required', Rule::exists('classifications', 'id')->where('scale', Classification::SOIL)],
             'result_notes' => ['nullable', 'string', 'max:5000'],
             ...$this->fileRules($requireFile),
         ], [
