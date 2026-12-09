@@ -178,4 +178,33 @@ class FinalReportTest extends TestCase
         $this->withSession(['abschlussbericht' => true])->get("/chargen/{$this->charge->id}")
             ->assertSee('data-auto="1"', false);
     }
+
+    /** Wunsch 24 (Mike, 09.12.2026): auch "Nicht beauftragt" kommt ins Archiv und bekommt den Bericht */
+    public function test_nicht_beauftragt_startet_den_bericht_automatisch(): void
+    {
+        $this->charge->forceFill(['status' => ChargeStatus::Offered])->save();
+
+        $this->from("/chargen/{$this->charge->id}")
+            ->post("/chargen/{$this->charge->id}/status", ['status' => 'not_ordered', 'not_ordered_reason' => 'Mitbewerber'])
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('abschlussbericht', true);
+    }
+
+    public function test_status_innerhalb_offener_schritte_startet_keinen_bericht(): void
+    {
+        $this->charge->forceFill(['status' => ChargeStatus::Offered])->save();
+
+        $this->from("/chargen/{$this->charge->id}")
+            ->post("/chargen/{$this->charge->id}/status", ['status' => 'ordered'])
+            ->assertSessionHas('abschlussbericht', false);
+    }
+
+    public function test_hinweis_erdprofi_nach_dem_speichern(): void
+    {
+        $this->post("/chargen/{$this->charge->id}/abschlussbericht", [
+            'file' => UploadedFile::fake()->createWithContent('abschlussbericht.pdf', "%PDF-1.7\n%%EOF"),
+        ], ['Accept' => 'application/json'])->assertOk();
+
+        $this->assertStringContainsString('im Erdprofi bei den Dokumenten ablegen', session('status'));
+    }
 }

@@ -194,9 +194,10 @@ class ChargeController extends Controller
             'reason' => $new === ChargeStatus::NotOrdered ? $charge->not_ordered_reason : null,
         ]);
 
-        // Abgeschlossen: Abschlussbericht automatisch erstellen (der Browser macht das nach dem Neuladen)
+        // Ins Archiv (Abgeschlossen oder Nicht beauftragt, Mike 09.12.2026): Abschlussbericht automatisch
+        // erstellen und herunterladen (der Browser macht das nach dem Neuladen)
         return back()->with('status', "Status geändert: {$old->label()} → {$new->label()}")
-            ->with('abschlussbericht', $new === ChargeStatus::Completed);
+            ->with('abschlussbericht', $new->isArchived() && ! $old->isArchived());
     }
 
     /** Grundlage für den Abschlussbericht: Bericht-PDF + Liste der Dokumente (siehe FinalReport) */
@@ -227,7 +228,7 @@ class ChargeController extends Controller
         ]);
 
         $document = FinalReport::store($charge, $request->file('file'));
-        session()->flash('status', "Abschlussbericht erstellt: {$document->original_name}");
+        session()->flash('status', "Abschlussbericht erstellt und heruntergeladen: {$document->original_name} – bitte im Erdprofi bei den Dokumenten ablegen.");
 
         return response()->json(['url' => route('dokumente.show', $document), 'name' => $document->original_name]);
     }

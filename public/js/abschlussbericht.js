@@ -178,6 +178,19 @@
         }).then(function (b) { return new Uint8Array(b); });
     }
 
+    /** Fertiges PDF als Datei herunterladen (am PC in "Downloads") */
+    function download(bytes, fileName) {
+        var url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = fileName.replace(/[\\/:*?"<>|]+/g, '-');
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+    }
+
     async function run() {
         if (running) return;
         running = true;
@@ -207,9 +220,19 @@
                 throw new Error(err.message || ('Speichern fehlgeschlagen (' + saved.status + ').'));
             }
             window.removeEventListener('beforeunload', warnLeave);
+            var info = await saved.json().catch(function () { return {}; });
+            var fileName = info.name || ((base.name || 'Abschlussbericht') + '.pdf');
+            download(result.bytes, fileName);
+
+            // Hinweis für den Erdprofi (Mike, 09.12.2026); die Seite lädt erst nach "OK" neu,
+            // damit der Download nicht abgebrochen wird
+            var hint = 'Der Abschlussbericht wurde heruntergeladen:\n' + fileName +
+                '\n\nBitte das Dokument im Erdprofi bei den Dokumenten ablegen.';
             if (result.problems.length) {
-                alert('Abschlussbericht erstellt. Diese Dateien sind nur als Anhang enthalten:\n\n' + result.problems.join('\n'));
+                hint += '\n\nDiese Dateien sind nur als Anhang im PDF enthalten:\n' + result.problems.join('\n');
             }
+            say('Abschlussbericht heruntergeladen – bitte im Erdprofi bei den Dokumenten ablegen.');
+            alert(hint);
             location.hash = 'dokumente';
             location.reload();
         } catch (e) {

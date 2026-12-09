@@ -390,7 +390,7 @@
                 <h2>Dokumente</h2>
                 {{-- Abschlussbericht (Mike, 30.11.2026): beim Setzen auf "Abgeschlossen" automatisch, sonst per Knopf --}}
                 @php($bericht = $charge->documents->where('category', DocumentCategory::FinalReport)->sortByDesc('created_at')->first())
-                @if ($bericht || $charge->status === ChargeStatus::Completed || auth()->user()->can('verwalten'))
+                @if ($bericht || $charge->status->isArchived() || auth()->user()->can('verwalten'))
                     <div class="abschlussbericht"
                          @can('verwalten')
                              data-abschlussbericht
@@ -406,7 +406,7 @@
                                 · <a href="{{ route('dokumente.show', $bericht) }}" target="_blank" rel="noopener">{{ $bericht->original_name }}</a>
                                 <span class="klein-grau">(erstellt {{ $bericht->created_at->format('d.m.Y H:i') }})</span>
                             @else
-                                <span class="klein-grau">· Charge-Daten, Schriftverkehr und alle Dokumente in einem PDF – wird beim Abschließen automatisch erstellt</span>
+                                <span class="klein-grau">· Charge-Daten, Schriftverkehr und alle Dokumente in einem PDF – wird beim Archivieren (Abgeschlossen / Nicht beauftragt) automatisch erstellt und heruntergeladen</span>
                             @endif
                         </div>
                         @can('verwalten')
