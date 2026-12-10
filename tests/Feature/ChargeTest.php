@@ -527,6 +527,24 @@ class ChargeTest extends TestCase
         $this->assertSame(1, $charge->locations()->count());
     }
 
+    // ---------- Containernummern auf dem Steckbrief (Mike, 10.12.2026) ----------
+
+    public function test_steckbrief_zeigt_containernummern(): void
+    {
+        $charge = $this->charge();
+        $this->actingAs($this->admin)->get("/chargen/{$charge->id}/steckbrief")
+            ->assertViewHas('data', fn ($d) => $d['container'] === []);
+
+        $c12 = Container::create(['number' => '12', 'size_m3' => 10]);
+        $c7 = Container::create(['number' => '7']);
+        $charge->locations()->create(['type' => LocationType::Container, 'container_id' => $c12->id]);
+        $charge->locations()->create(['type' => LocationType::Container, 'container_id' => $c7->id]);
+        $charge->locations()->create(['type' => LocationType::Site, 'description' => 'am Rand']);
+
+        $this->actingAs($this->admin)->get("/chargen/{$charge->id}/steckbrief")
+            ->assertViewHas('data', fn ($d) => $d['container'] === ['7', '12 (10 m³)']);
+    }
+
     // ---------- Ausführung: Regie / Leistung / Festpreis ----------
 
     public function test_ausfuehrung_speichern_anzeigen_und_auf_steckbrief(): void
