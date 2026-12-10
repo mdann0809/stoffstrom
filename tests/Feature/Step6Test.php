@@ -202,7 +202,13 @@ class Step6Test extends TestCase
         $this->assertSame('Hr. Maier (Bauleiter)', $data['vorOrt']);
         $this->assertSame('0170 1234567', $data['telefon']);
         $this->assertSame('Grube Linden · Verfüllung', $data['ziel']);
-        $this->assertSame('Z1.1', $data['annahmeBis']);
+        // „Annahme bis“ und „Betreiber“ entfallen, dafür Telefon der Annahme (Mike, 10.12.2026)
+        $this->assertArrayNotHasKey('annahmeBis', $data);
+        $this->assertArrayNotHasKey('betreiber', $data);
+        $this->assertNull($data['zielTelefon']);
+        DisposalSite::where('name', 'Grube Linden')->first()->update(['phone' => '08542 123-45']);
+        $this->assertSame('08542 123-45', $this->actingAs(User::factory()->readOnly()->create())
+            ->get("/chargen/{$charge->id}/steckbrief")->viewData('data')['zielTelefon']);
         $this->assertSame('ca. 600 t', $data['menge']);
         $this->assertSame('17 05 04', $data['avv']);
         $this->assertFalse($data['gefaehrlich']);

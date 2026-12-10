@@ -195,8 +195,12 @@
             } else {
                 h += para(data.ziel, ix, iy + h, iw, 44 * s, 700, C.text, 52 * s) + 4 * s;
                 h += para(data.zielAdresse || 'Adresse fehlt', ix, iy + h, iw, 38 * s, 400, data.zielAdresse ? C.text : C.rot, 46 * s);
-                if (data.annahmeBis) h += 8 * s + para('Annahme bis: ' + data.annahmeBis, ix, iy + h + 8 * s, iw, 38 * s, 700, C.text, 46 * s);
-                if (data.betreiber) h += 6 * s + para('Betreiber: ' + data.betreiber, ix, iy + h + 6 * s, iw, 32 * s, 400, C.grau, 40 * s);
+                // Telefon der Annahme groß, wie beim Kontakt vor Ort; „Annahme bis“ und „Betreiber“ entfallen (Mike, 10.12.2026)
+                if (data.zielTelefon) {
+                    h += 14 * s;
+                    h += para('Annahme:', ix, iy + h, iw, 38 * s, 600, C.text, 46 * s);
+                    h += para(data.zielTelefon, ix, iy + h + 2 * s, iw, 56 * s, 800, C.dunkel, 64 * s) + 2 * s;
+                }
             }
             draw = saved;
             return h;

@@ -65,6 +65,7 @@ class DisposalSiteController extends Controller
             'street' => ['nullable', 'string', 'max:255'],
             'zip' => ['nullable', 'string', 'max:10'],
             'city' => ['nullable', 'string', 'max:255'],
+            'phone' => ['nullable', 'string', 'max:50'],
             'max_classification_id' => ['nullable', Rule::exists('classifications', 'id')->where('scale', Classification::SOIL)],
             'max_asphalt_classification_id' => ['nullable', Rule::exists('classifications', 'id')->where('scale', Classification::ASPHALT)],
             'is_own' => ['boolean'],

@@ -39,6 +39,9 @@
                                 @unless ($site->addressLine())
                                     <div class="klein-grau" style="color:#7a4a00">Adresse fehlt noch</div>
                                 @endunless
+                                @if ($site->phone)
+                                    <div class="klein-grau">Annahme: <a href="tel:{{ preg_replace('/[^0-9+]/', '', $site->phone) }}">{{ $site->phone }}</a></div>
+                                @endif
                             </td>
                             <td>{{ $site->operator?->name ?? '–' }}</td>
                             <td><strong>{{ $site->maxClassification?->name ?? '–' }}</strong>@if ($site->maxAsphaltClassification)<div class="klein-grau">{{ $site->maxAsphaltClassification->name }}</div>@endif</td>

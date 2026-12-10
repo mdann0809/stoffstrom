@@ -205,6 +205,19 @@ class MasterDataTest extends TestCase
         $this->assertDatabaseMissing('disposal_sites', ['name' => 'Deponie Test']);
     }
 
+    /** Mike, 10.12.2026: Telefon der Annahme für den Fahrer */
+    public function test_entsorgungsstelle_telefon_annahme(): void
+    {
+        $this->actingAs(User::factory()->create())->post('/entsorgungsstellen', [
+            'name' => 'Deponie Test',
+            'phone' => '08541 98765',
+            'unit_tonnes' => '1',
+        ])->assertSessionHasNoErrors();
+
+        $this->assertSame('08541 98765', DisposalSite::where('name', 'Deponie Test')->value('phone'));
+        $this->get('/entsorgungsstellen')->assertSee('Annahme:')->assertSee('tel:0854198765', false);
+    }
+
     public function test_grubenadresse_nachtragen(): void
     {
         $linden = DisposalSite::where('name', 'Grube Linden')->firstOrFail();

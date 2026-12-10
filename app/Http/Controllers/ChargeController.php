@@ -150,8 +150,8 @@ class ChargeController extends Controller
             'container' => $containers,
             'ziel' => $target ? $target->name.($target->type ? ' · '.$target->type : '') : null,
             'zielAdresse' => $target?->addressLine() ?: null,
-            'annahmeBis' => $target?->maxFor($charge->classification)?->name,
-            'betreiber' => $target?->operator?->name,
+            // „Annahme bis“ und „Betreiber“ entfallen, dafür die Telefonnummer der Annahme (Mike, 10.12.2026)
+            'zielTelefon' => $target?->phone ?: null,
             'ausfuehrung' => $charge->execution_type?->label(),
             'hinweise' => $charge->driver_notes,
             'firma' => config('stoffstrom.firma.name').' · '.config('stoffstrom.firma.telefon'),

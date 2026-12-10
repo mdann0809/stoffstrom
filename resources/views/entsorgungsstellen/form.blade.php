@@ -40,6 +40,9 @@
                 <x-feld name="zip" label="PLZ" :value="$site->zip" inputmode="numeric" />
                 <x-feld name="city" label="Ort" :value="$site->city" />
             </div>
+            {{-- Mike, 10.12.2026: für den Fahrer, meist nicht der kaufmännische Kontakt beim Betreiber --}}
+            <x-feld name="phone" label="Telefon Annahme (für Fahrer)" type="tel" :value="$site->phone"
+                    hilfe="Steht auf dem Steckbrief: Der Fahrer kann seine Ankunft abstimmen oder selbst nachfragen. Meist nicht der kaufmännische Kontakt." />
 
             <hr class="trenner">
             <h2 style="margin:0; font-size:16px; color:var(--dunkelblau)">Annahme-Regeln</h2>
