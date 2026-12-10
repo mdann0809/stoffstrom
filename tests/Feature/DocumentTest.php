@@ -221,19 +221,18 @@ class DocumentTest extends TestCase
         $this->assertSame(0, $this->charge->documents()->count());
     }
 
-    public function test_email_als_text_einfuegen(): void
+    /** Nur noch als Datei (Mike, 10.12.2026): von Hand abtippen geht nicht mehr */
+    public function test_email_braucht_eine_datei(): void
     {
         $this->post("/chargen/{$this->charge->id}/verlauf", [
             'type' => 'email',
             'mail_subject' => 'AW: Entsorgung Bodenaushub',
-            'mail_from' => 'Hr. Maier',
-            'mail_at' => '2026-11-19T15:58',
             'body' => 'Abfuhr ab KW 49 möglich, VE folgt.',
-        ])->assertSessionHasNoErrors();
+        ])->assertSessionHasErrors('mail_file');
 
-        $mail = $this->charge->events()->where('type', 'email')->firstOrFail();
-        $this->assertSame('AW: Entsorgung Bodenaushub', $mail->title);
-        $this->assertSame('19.11.2026 15:58', $mail->occurred_at->format('d.m.Y H:i'));
+        $this->assertSame(0, $this->charge->events()->where('type', 'email')->count());
+        $this->get("/chargen/{$this->charge->id}")->assertOk()
+            ->assertSee('mail_file', false)->assertDontSee('id="mail_subject"', false);
     }
 
     // ---------- E-Mail-Dateien ----------

@@ -522,7 +522,7 @@
             <h2>Verlauf</h2>
 
             @can('verwalten')
-                @php($verlaufFelder = ['type', 'body', 'phone_partner', 'phone_at', 'phone_topic', 'mail_file', 'mail_subject', 'mail_from', 'mail_at', 'wa_files', 'wa_files.*', 'wa_partner', 'wa_at', 'ev_photos', 'ev_photos.*'])
+                @php($verlaufFelder = ['type', 'body', 'phone_partner', 'phone_at', 'phone_topic', 'mail_file','wa_files', 'wa_files.*', 'wa_partner', 'wa_at', 'ev_photos', 'ev_photos.*'])
                 @if ($errors->hasAny($verlaufFelder))
                     <div class="meldung meldung-fehler" role="alert" style="margin-bottom:12px">
                         {{ collect($verlaufFelder)->map(fn ($f) => $errors->first($f))->filter()->first() }}
@@ -571,27 +571,14 @@
                         </div>
                     </div>
 
-                    <div data-show-when="type=email" class="formular" style="gap:12px">
-                        <div class="feld">
-                            <label for="mail_file">E-Mail-Datei (.eml oder .msg)</label>
-                            <input id="mail_file" name="mail_file" type="file" accept=".eml,.msg">
-                            <span class="hilfe">Betreff, Absender, Datum und Text werden automatisch übernommen. Oder unten von Hand einfügen:</span>
-                        </div>
-                        <div class="feld">
-                            <label for="mail_subject">Betreff</label>
-                            <input id="mail_subject" name="mail_subject" type="text" value="{{ old('mail_subject') }}">
-                        </div>
-                        <div class="feld">
-                            <label for="mail_from">Absender</label>
-                            <input id="mail_from" name="mail_from" type="text" value="{{ old('mail_from') }}">
-                        </div>
-                        <div class="feld">
-                            <label for="mail_at">Datum und Uhrzeit</label>
-                            <input id="mail_at" name="mail_at" type="datetime-local" value="{{ old('mail_at') }}">
-                        </div>
+                    {{-- Nur die Datei (Mike, 10.12.2026): Betreff, Absender, Datum und Text liest die App selbst aus --}}
+                    <div data-show-when="type=email" class="feld">
+                        <label for="mail_file">E-Mail-Datei (.eml oder .msg)</label>
+                        <input id="mail_file" name="mail_file" type="file" accept=".eml,.msg">
+                        <span class="hilfe">Betreff, Absender, Datum und Text werden automatisch aus der Mail übernommen. Am PC: Mail aus Outlook in den Explorer ziehen, dann hier auswählen.</span>
                     </div>
 
-                    <div class="feld">
+                    <div data-show-when="type=note|phone|whatsapp" class="feld">
                         <label for="ev_body">Inhalt</label>
                         <textarea id="ev_body" name="body" rows="4" placeholder="Telefonnotiz, Vermerk, Text der E-Mail oder kurz, worum es in der WhatsApp ging …">{{ old('body') }}</textarea>
                     </div>
