@@ -27,13 +27,13 @@
             </option>
         @endforeach
     </select>
-    <span class="hilfe">Ohne Baustelle gilt die Kundenadresse, z. B. bei Privatkunden. Wählst du zuerst die Baustelle, wird der Kunde automatisch gesetzt. Baustelle fehlt? <a href="{{ route('baustellen.create', ['zurueck' => 'charge']) }}">Neue Baustelle anlegen</a>.</span>
+    <span class="hilfe">Ohne Baustelle gilt die Kundenadresse. <a href="{{ route('baustellen.create', ['zurueck' => 'charge']) }}">Neue Baustelle anlegen</a></span>
     @error('construction_site_id') <span class="fehler">{{ $message }}</span> @enderror
 </div>
 
 {{-- Zwei Ansprechpartner (Mike, 10.12.2026): kaufmännisch und vor Ort auf der Baustelle --}}
-@foreach (['commercial_contact_id' => ['Kaufmännischer Ansprechpartner', 'Für Angebot, Auftrag und Rechnung.'],
-           'contact_id' => ['Kontakt vor Ort (Baustelle)', 'Steht im Steckbrief für die Fahrer.']] as $field => [$fieldLabel, $fieldHelp])
+@foreach (['commercial_contact_id' => ['Kaufmännischer Ansprechpartner', 'Für Angebot, Auftrag, Rechnung. Neue Ansprechpartner legst du beim Kunden an.'],
+           'contact_id' => ['Kontakt vor Ort (Baustelle)', 'Steht auf dem Steckbrief.']] as $field => [$fieldLabel, $fieldHelp])
 <div class="feld">
     <label for="{{ $field }}">{{ $fieldLabel }}</label>
     <select id="{{ $field }}" name="{{ $field }}" data-ansprechpartner @class(['ungueltig' => $errors->has($field)])>
@@ -45,7 +45,7 @@
             </option>
         @endforeach
     </select>
-    <span class="hilfe">{{ $fieldHelp }} Es erscheinen die Ansprechpartner des Kunden, neue legst du auf der Kundenseite an.</span>
+    <span class="hilfe">{{ $fieldHelp }}</span>
     @error($field) <span class="fehler">{{ $message }}</span> @enderror
 </div>
 @endforeach
@@ -73,7 +73,7 @@
             </optgroup>
         @endforeach
     </select>
-    <span class="hilfe">Die {{ \App\Models\WasteCode::TOP_COUNT }} meistverwendeten stehen oben (★). Schlüssel mit * sind gefährlich – das wird automatisch übernommen.</span>
+    <span class="hilfe">★ = häufig verwendet · * = gefährlicher Abfall</span>
     @error('waste_code_id') <span class="fehler">{{ $message }}</span> @enderror
 </div>
 
@@ -107,10 +107,8 @@
     @error('quantity_unit') <span class="fehler">{{ $message }}</span> @enderror
 </div>
 
-{{-- ---------- Probenahme und Deklaration ---------- --}}
-<h2 class="abschnitt">Probenahme und Deklaration</h2>
-
 @unless ($charge->exists)
+    {{-- Neue Charge: nur das Nötigste (Mike, 10.12.2026). Alles Weitere später unter „Bearbeiten“. --}}
     <div class="feld">
         <span class="label" id="start_status_label">Stand beim Anlegen</span>
         <div class="auswahl-knoepfe auswahl-untereinander" role="radiogroup" aria-labelledby="start_status_label">
@@ -121,9 +119,21 @@
                 </label>
             @endforeach
         </div>
-        <span class="hilfe">Schickt der Kunde die Deklaration mit den Analysen schon mit der Anfrage, wähle die zweite Möglichkeit und lade die Unterlagen danach gleich hoch.</span>
+        <span class="hilfe">Deklaration vom Kunden schon da? Dann die zweite Möglichkeit wählen und die Unterlagen danach hochladen.</span>
     </div>
-@endunless
+
+    <p class="noch-offen" style="margin:0">Probenahme, Ziel, Termin, Ausführung und Hinweise für Fahrer trägst du später unter „Bearbeiten“ ein, sobald sie feststehen.</p>
+@else
+{{-- ---------- Bearbeiten: weitere Abschnitte, zugeklappt wenn noch leer (Mike, 10.12.2026) ---------- --}}
+@php
+    $offenProbe = $charge->greenfield || $charge->sampling_by || $charge->sampling_date || $errors->hasAny(['greenfield', 'sampling_by', 'sampling_date']);
+    $offenZiel = $charge->disposal_site_id || $charge->disposal_proof_number || $charge->isHazardous() || $errors->hasAny(['disposal_site_id', 'disposal_proof_number']);
+    $offenTransport = $charge->execution_type || $charge->scheduled_date || $charge->follow_up_date || $charge->driver_notes || $errors->hasAny(['execution_type', 'scheduled_date', 'follow_up_date', 'driver_notes']);
+@endphp
+
+<details class="abschnitt-klapp" id="probenahme" @if ($offenProbe) open @endif>
+<summary><h2 class="abschnitt">Probenahme und Deklaration</h2></summary>
+<div class="abschnitt-klapp-inhalt">
 
 <div class="feld">
     <label class="haken">
@@ -131,7 +141,7 @@
         <input type="checkbox" name="greenfield" value="1" @checked(old('greenfield', $charge->greenfield))>
         Boden Z0 aus eindeutiger Herkunft ohne Verdacht („grüne Wiese“) – Probenahme und Deklaration entfallen
     </label>
-    <span class="hilfe">Nur zusammen mit der Einstufung Z0. Verlangt das Ziel eine Analytik (z. B. Grube Linden), bleibt sie trotzdem Pflicht.</span>
+    <span class="hilfe">Nur mit Einstufung Z0. Verlangt das Ziel Analytik (z. B. Grube Linden), bleibt sie Pflicht.</span>
     @error('greenfield') <span class="fehler">{{ $message }}</span> @enderror
 </div>
 
@@ -139,9 +149,13 @@
     <x-feld name="sampling_by" label="Probenahme: Gutachter / Labor" :value="$charge->sampling_by" />
     <x-feld name="sampling_date" label="Probenahme: Datum" type="date" :value="$charge->sampling_date?->format('Y-m-d')" />
 </div>
+</div>
+</details>
 
 {{-- ---------- Ziel ---------- --}}
-<h2 class="abschnitt">Ziel</h2>
+<details class="abschnitt-klapp" id="ziel" @if ($offenZiel) open @endif>
+<summary><h2 class="abschnitt">Ziel</h2></summary>
+<div class="abschnitt-klapp-inhalt">
 
 <div class="feld">
     <label for="disposal_site_id">Entsorgungsstelle</label>
@@ -153,18 +167,22 @@
             </option>
         @endforeach
     </select>
-    <span class="hilfe">Bei Z0 und Z1.1 sind wir selbst der Entsorger – dann nur eine eigene Grube bzw. ein eigenes Lager wählen. Humus zum Wiederverkauf: „Humuslager Kieswerk“ (keine VE). Ziel fehlt? <a href="{{ route('entsorgungsstellen.create') }}">Neue Entsorgungsstelle anlegen</a></span>
+    <span class="hilfe">Bei Z0 und Z1.1 nur eigene Gruben/Lager. Humus zum Wiederverkauf: „Humuslager Kieswerk“. <a href="{{ route('entsorgungsstellen.create') }}">Neue Entsorgungsstelle</a></span>
     @error('disposal_site_id') <span class="fehler">{{ $message }}</span> @enderror
 </div>
 
 <x-feld name="disposal_proof_number" label="Entsorgungsnachweis-Nr." :value="$charge->disposal_proof_number"
-        hilfe="Pflicht bei gefährlichem Abfall (AVV-Schlüssel mit *), sonst leer lassen." />
+        hilfe="Nur bei gefährlichem Abfall (AVV mit *)." />
+</div>
+</details>
 
 {{-- ---------- Transport und Termine ---------- --}}
-<h2 class="abschnitt">Transport und Termine</h2>
+<details class="abschnitt-klapp" id="transport" @if ($offenTransport) open @endif>
+<summary><h2 class="abschnitt">Transport und Termine</h2></summary>
+<div class="abschnitt-klapp-inhalt">
 
 <div class="feld">
-    <span class="label" id="execution_type_label">Ausführung (steht auf dem Steckbrief für den Fahrer)</span>
+    <span class="label" id="execution_type_label">Ausführung (steht auf dem Steckbrief)</span>
     <div class="auswahl-knoepfe" role="radiogroup" aria-labelledby="execution_type_label">
         <label class="auswahl-knopf">
             <input type="radio" name="execution_type" value="" @checked(old('execution_type', $charge->execution_type?->value) === null || old('execution_type', $charge->execution_type?->value) === '')>
@@ -185,12 +203,14 @@
         <x-feld name="scheduled_date" label="Termin der Abfuhr" type="date" :value="$charge->scheduled_date?->format('Y-m-d')" />
         <x-haken name="scheduled_is_week" label="Nur die Kalenderwoche zählt (Anzeige als „KW …“)" :checked="$charge->scheduled_is_week" />
     </div>
-    <x-feld name="follow_up_date" label="Wiedervorlage (optional)" type="date" :value="$charge->follow_up_date?->format('Y-m-d')"
-            hilfe="Leer lassen, wenn keine Erinnerung nötig ist." />
+    <x-feld name="follow_up_date" label="Wiedervorlage (optional)" type="date" :value="$charge->follow_up_date?->format('Y-m-d')" />
 </div>
 
 <x-feld name="driver_notes" label="Hinweise für Fahrer" type="textarea" :value="$charge->driver_notes"
-        hilfe="Erscheint groß auf dem Steckbrief-Bild, z. B. Zufahrt. Bitte kurz halten (etwa 3–4 Sätze). Keine Preise." />
+        hilfe="Steht groß auf dem Steckbrief, z. B. Zufahrt. Kurz halten, keine Preise." />
+</div>
+</details>
+@endunless
 
 <div class="formular-knoepfe">
     <button type="submit" class="knopf knopf-primaer">{{ $charge->exists ? 'Speichern' : 'Charge anlegen' }}</button>

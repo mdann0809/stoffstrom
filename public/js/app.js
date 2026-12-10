@@ -374,6 +374,13 @@ document.addEventListener('DOMContentLoaded', function () {
         breit.addEventListener('change', function () { zeige(aktiv); });
     }
 
+    // 4aa. Link auf einen zugeklappten Abschnitt (z. B. …/edit#ziel) klappt ihn auf
+    var klappZiel = location.hash && document.getElementById(location.hash.slice(1));
+    if (klappZiel && klappZiel.tagName === 'DETAILS') {
+        klappZiel.open = true;
+        klappZiel.scrollIntoView();
+    }
+
     // 4b. Standort-Feld (<x-standort>, Mike 10.12.2026): GPS-Knopf schreibt die Koordinaten ins Feld
     document.querySelectorAll('[data-geo]').forEach(function (box) {
         var button = box.querySelector('[data-geo-button]');

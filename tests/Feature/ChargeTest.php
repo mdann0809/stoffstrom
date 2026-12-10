@@ -312,8 +312,10 @@ class ChargeTest extends TestCase
 
         // Das Formular "Neue Charge" schlägt kein Datum mehr vor (Mike, 03.12.2026)
         Carbon::setTestNow('2026-11-24 09:00');
+        // Seit 10.12.2026 steht die Wiedervorlage nur noch unter „Bearbeiten“ (kurzes Anlege-Formular)
         $this->actingAs($this->admin)->get('/chargen/create')->assertOk()
-            ->assertSee('Wiedervorlage (optional)')->assertDontSee('value="2026-12-08"', false);
+            ->assertDontSee('Wiedervorlage (optional)')->assertDontSee('value="2026-12-08"', false);
+        $this->actingAs($this->admin)->get("/chargen/{$charge->id}/edit")->assertOk()->assertSee('Wiedervorlage (optional)');
         Carbon::setTestNow();
     }
 

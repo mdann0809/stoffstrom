@@ -727,3 +727,12 @@ details.aufklapp > summary::-webkit-details-marker { display: none; }
     .reiter button { padding: 10px 9px; font-size: 14px; }
     .reiter-zahl { margin-left: 2px; padding: 0 5px; min-width: 18px; }
 }
+
+/* Formular „Bearbeiten“: Abschnitte zum Aufklappen */
+.abschnitt-klapp { border-top: 1px solid var(--rand); padding-top: 4px; }
+.abschnitt-klapp > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+.abschnitt-klapp > summary::-webkit-details-marker { display: none; }
+.abschnitt-klapp > summary::after { content: '▾ aufklappen'; margin-left: auto; font-size: 13px; color: var(--link); }
+.abschnitt-klapp[open] > summary::after { content: '▴'; }
+.abschnitt-klapp > summary h2 { margin: 12px 0; }
+.abschnitt-klapp-inhalt { display: flex; flex-direction: column; gap: 18px; padding-bottom: 8px; }
