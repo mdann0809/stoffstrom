@@ -70,8 +70,9 @@
             @endif
 
             @can('verwalten')
-                <hr class="trenner" style="margin:16px 0">
-                <h3 style="margin:0 0 12px; font-size:15px">Ansprechpartner hinzufügen</h3>
+                {{-- Zugeklappt, damit die Seite ruhig bleibt (Mike, 10.12.2026) --}}
+                <details class="aufklapp verlauf-neu" style="margin-top:16px" @if ($errors->hasAny(["name", "function", "phone", "email"]) || $customer->contacts->isEmpty()) open @endif>
+                <summary class="knopf">+ Ansprechpartner hinzufügen</summary>
                 <form method="POST" action="{{ route('ansprechpartner.store', $customer) }}" class="formular">
                     @csrf
                     <div class="feld-reihe">
@@ -84,6 +85,7 @@
                     </div>
                     <div><button type="submit" class="knopf knopf-primaer">Hinzufügen</button></div>
                 </form>
+                </details>
             @endcan
         </section>
 
