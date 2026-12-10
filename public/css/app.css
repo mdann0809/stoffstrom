@@ -281,7 +281,7 @@ h1 { margin: 0; font-size: 28px; font-weight: 700; color: var(--dunkelblau); }
 @media (max-width: 900px) { .kennzahlen { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* Chargen-Tabelle: am PC Tabelle, am Handy eine Karte pro Charge */
-.tabelle-chargen { min-width: 960px; }
+.tabelle-chargen { min-width: 820px; }
 .tabelle-chargen td { vertical-align: top; }
 .tabelle-chargen .spalte-nr { padding-left: 20px; white-space: nowrap; }
 .tabelle-chargen .spalte-hinweise { padding-right: 20px; }
@@ -736,3 +736,13 @@ details.aufklapp > summary::-webkit-details-marker { display: none; }
 .abschnitt-klapp[open] > summary::after { content: '▴'; }
 .abschnitt-klapp > summary h2 { margin: 12px 0; }
 .abschnitt-klapp-inhalt { display: flex; flex-direction: column; gap: 18px; padding-bottom: 8px; }
+
+/* Reiter als Links (Stammdaten) */
+.reiter-links a {
+    font-size: 15px; font-weight: 600; color: var(--text-leise); text-decoration: none;
+    padding: 10px 14px; margin-bottom: -2px; border-bottom: 3px solid transparent; white-space: nowrap;
+}
+.reiter-links a:hover { color: var(--text); }
+.reiter-links a.aktiv { color: var(--dunkelblau); border-bottom-color: var(--blau); }
+@media (max-width: 640px) { .reiter-links a { padding: 10px 9px; font-size: 14px; } }
+.klein-grau .zellen-link > span { display: inline; }

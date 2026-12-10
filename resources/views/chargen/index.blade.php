@@ -9,7 +9,6 @@
     <div class="seitenkopf">
         <div>
             <h1>{{ $title }}</h1>
-            <p class="untertitel">Alle Entsorgungsvorgänge auf einen Blick</p>
         </div>
         @can('verwalten')
             <a href="{{ route('chargen.create') }}" class="knopf knopf-primaer">+ Neue Charge</a>
@@ -27,11 +26,11 @@
             <span class="kennzahl-wert">{{ count($overview->announcedIds) }}</span>
         </a>
         <a href="{{ route('start', ['filter' => 'nachfassen']) }}" @class(['kennzahl', 'kennzahl-gelb' => count($overview->followUpIds) > 0, 'aktiv' => $filter === 'nachfassen'])>
-            <span class="kennzahl-titel">Angebote zum Nachfassen</span>
+            <span class="kennzahl-titel">Nachfassen (Wiedervorlage)</span>
             <span class="kennzahl-wert">{{ count($overview->followUpIds) }}</span>
         </a>
         <a href="{{ route('start', ['filter' => 'handlung']) }}" @class(['kennzahl', 'kennzahl-rot' => count($overview->actionIds) > 0, 'aktiv' => $filter === 'handlung'])>
-            <span class="kennzahl-titel">Handlungsbedarf (nachhaken, Unterlagen fehlen)</span>
+            <span class="kennzahl-titel" title="Liegengeblieben (nachhaken) oder Unterlagen fehlen">Handlungsbedarf</span>
             <span class="kennzahl-wert">{{ count($overview->actionIds) }}</span>
         </a>
     </div>
@@ -43,12 +42,7 @@
         </div>
     @endif
 
-    @if (count($overview->followUpIds) > 0 && $filter !== 'nachfassen')
-        <div class="meldung meldung-hinweis" role="status">
-            <span style="flex:1 1 300px"><strong>Wiedervorlage fällig:</strong> {{ count($overview->followUpIds) === 1 ? '1 Charge wartet' : count($overview->followUpIds).' Chargen warten' }} auf Nachfassen.</span>
-            <a href="{{ route('start', ['filter' => 'nachfassen']) }}" style="font-weight:600">Anzeigen</a>
-        </div>
-    @endif
+    {{-- Hinweis „Wiedervorlage fällig“ entfällt: steht schon in der gelben Kachel (Mike, 10.12.2026) --}}
 
     <section class="karte karte-liste">
         <form method="GET" class="suchleiste" role="search">
@@ -71,11 +65,10 @@
             <table class="tabelle tabelle-chargen">
                 <thead>
                     <tr>
+                        {{-- Weniger Spalten (Mike, 10.12.2026): Kunde + Baustelle, Material + Menge zusammen --}}
                         <th style="padding-left:20px">Charge</th>
-                        <th>Kunde</th>
-                        <th>Baustelle</th>
-                        <th>Material · AVV</th>
-                        <th>Menge</th>
+                        <th>Kunde · Baustelle</th>
+                        <th>Material</th>
                         <th>Ziel</th>
                         <th>Status</th>
                         <th>Termin</th>
@@ -96,22 +89,18 @@
                                     <span style="font-weight:600">{{ $customer->name }}</span>
                                     <span class="nummer">{{ $customer->displayNumber() ?? '–' }}</span>
                                 </a>
-                            </td>
-                            <td data-label="Baustelle">
-                                @if ($charge->constructionSite)
-                                    <a href="{{ route('baustellen.show', $charge->constructionSite) }}" class="zellen-link">
-                                        <span>{{ $charge->constructionSite->name }}</span>
-                                        <span class="nummer">{{ $charge->constructionSite->displayNumber() ?? '–' }}</span>
-                                    </a>
-                                @else
-                                    <span class="klein-grau">ohne Baustelle</span>
-                                @endif
+                                <div class="klein-grau">
+                                    @if ($charge->constructionSite)
+                                        <a href="{{ route('baustellen.show', $charge->constructionSite) }}" class="zellen-link">{{ $charge->constructionSite->name }} <span class="nummer">{{ $charge->constructionSite->displayNumber() }}</span></a>
+                                    @else
+                                        ohne Baustelle
+                                    @endif
+                                </div>
                             </td>
                             <td data-label="Material">
                                 <div>{{ $charge->material }}</div>
-                                <div class="klein-grau">{{ $charge->wasteCode?->displayCode() ?? 'AVV offen' }}</div>
+                                <div class="klein-grau">{{ $charge->quantity !== null ? $charge->quantityLabel().' · ' : '' }}{{ $charge->wasteCode?->displayCode() ?? 'AVV offen' }}</div>
                             </td>
-                            <td data-label="Menge" class="ohne-umbruch">{{ $charge->quantityLabel() }}</td>
                             <td data-label="Ziel">
                                 {{ $charge->disposalSite?->name ?? 'offen' }}
                                 @if ($maxClass = $charge->disposalSite?->maxFor($charge->classification))
@@ -132,7 +121,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="9" class="leer">Keine Chargen für diese Auswahl.</td></tr>
+                        <tr><td colspan="7" class="leer">Keine Chargen für diese Auswahl.</td></tr>
                     @endforelse
                 </tbody>
             </table>

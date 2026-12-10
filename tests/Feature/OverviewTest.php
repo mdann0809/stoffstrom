@@ -113,7 +113,9 @@ class OverviewTest extends TestCase
     {
         $this->charge(ChargeStatus::Offered, ['follow_up_date' => '2026-11-20']);
 
-        $this->actingAs($this->admin)->get('/')->assertSee('Wiedervorlage fällig:');
+        // Seit 10.12.2026 keine eigene Hinweisleiste mehr: die Kachel „Nachfassen“ ist gelb hervorgehoben
+        $this->actingAs($this->admin)->get('/')->assertDontSee('Wiedervorlage fällig:')
+            ->assertSee('kennzahl kennzahl-gelb', false)->assertSee('Nachfassen (Wiedervorlage)');
     }
 
     public function test_kunde_und_baustelle_sind_verlinkt(): void

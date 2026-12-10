@@ -171,5 +171,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/haufwerk-dokumente/{document}', [CollectionHeapController::class, 'showDocument'])->name('sammelhaufwerke.dokumente.show');
         Route::get('/avv', [WasteCodeController::class, 'index'])->name('avv.index');
         Route::view('/verwaltung', 'verwaltung.index')->name('verwaltung');
+        // Stammdaten bündeln Kunden, Baustellen, Entsorgungsstellen, Sammelhaufwerke (Mike, 10.12.2026)
+        Route::view('/stammdaten', 'stammdaten.index')->name('stammdaten');
     });
 });

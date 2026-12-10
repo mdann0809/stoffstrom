@@ -121,6 +121,6 @@ class StaleChargeTest extends TestCase
         $this->get(route('start', ['filter' => 'handlung']))->assertOk()
             ->assertSee($charge->number)
             ->assertSee('seit 7 Tagen nicht bearbeitet')
-            ->assertSee('Handlungsbedarf (nachhaken, Unterlagen fehlen)');
+            ->assertSee('Handlungsbedarf');
     }
 }
