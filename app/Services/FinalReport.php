@@ -79,7 +79,7 @@ class FinalReport
     public static function base(Charge $charge): array
     {
         $charge->loadMissing([
-            'customer', 'constructionSite', 'contact', 'wasteCode', 'classification', 'disposalSite.operator',
+            'customer', 'constructionSite', 'commercialContact', 'contact', 'wasteCode', 'classification', 'disposalSite.operator',
             'locations.container', 'locations.heap', 'documents.uploader', 'events.user',
         ]);
         $documents = self::documents($charge);

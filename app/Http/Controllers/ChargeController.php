@@ -89,7 +89,7 @@ class ChargeController extends Controller
     public function show(Charge $charge): View
     {
         $charge->load([
-            'customer', 'constructionSite', 'contact', 'wasteCode', 'classification',
+            'customer', 'constructionSite', 'commercialContact', 'contact', 'wasteCode', 'classification',
             'disposalSite.operator', 'disposalSite.maxClassification', 'disposalSite.maxAsphaltClassification', 'locations.container', 'locations.heap',
             'documents', 'events.user',
         ]);
@@ -292,6 +292,7 @@ class ChargeController extends Controller
             // Kunde Pflicht, Baustelle optional (Mike, 27.11.2026)
             'customer_id' => ['required', Rule::exists('customers', 'id')->whereNull('deleted_at')],
             'construction_site_id' => ['nullable', Rule::exists('construction_sites', 'id')->whereNull('deleted_at')],
+            'commercial_contact_id' => ['nullable', Rule::exists('contacts', 'id')->whereNull('deleted_at')],
             'contact_id' => ['nullable', Rule::exists('contacts', 'id')->whereNull('deleted_at')],
             'material' => ['required', 'string', 'max:255'],
             'waste_code_id' => ['nullable', 'exists:waste_codes,id'],
@@ -316,8 +317,10 @@ class ChargeController extends Controller
         if (! empty($data['construction_site_id']) && (int) ConstructionSite::find($data['construction_site_id'])?->customer_id !== $customerId) {
             throw ValidationException::withMessages(['construction_site_id' => 'Diese Baustelle gehört nicht zum gewählten Kunden.']);
         }
-        if (! empty($data['contact_id']) && (int) Contact::find($data['contact_id'])?->customer_id !== $customerId) {
-            throw ValidationException::withMessages(['contact_id' => 'Der Ansprechpartner gehört nicht zum gewählten Kunden.']);
+        foreach (['commercial_contact_id', 'contact_id'] as $field) {
+            if (! empty($data[$field]) && (int) Contact::find($data[$field])?->customer_id !== $customerId) {
+                throw ValidationException::withMessages([$field => 'Dieser Ansprechpartner gehört nicht zum gewählten Kunden.']);
+            }
         }
 
         $classification = isset($data['classification_id']) ? Classification::find($data['classification_id']) : null;

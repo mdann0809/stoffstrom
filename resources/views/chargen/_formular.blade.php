@@ -31,19 +31,24 @@
     @error('construction_site_id') <span class="fehler">{{ $message }}</span> @enderror
 </div>
 
+{{-- Zwei Ansprechpartner (Mike, 10.12.2026): kaufmännisch und vor Ort auf der Baustelle --}}
+@foreach (['commercial_contact_id' => ['Kaufmännischer Ansprechpartner', 'Für Angebot, Auftrag und Rechnung.'],
+           'contact_id' => ['Kontakt vor Ort (Baustelle)', 'Steht im Steckbrief für die Fahrer.']] as $field => [$fieldLabel, $fieldHelp])
 <div class="feld">
-    <label for="contact_id">Ansprechpartner</label>
-    <select id="contact_id" name="contact_id" @class(['ungueltig' => $errors->has('contact_id')])>
+    <label for="{{ $field }}">{{ $fieldLabel }}</label>
+    <select id="{{ $field }}" name="{{ $field }}" data-ansprechpartner @class(['ungueltig' => $errors->has($field)])>
         <option value="">– keiner –</option>
         @foreach ($contacts as $contact)
             <option value="{{ $contact->id }}" data-customer="{{ $contact->customer_id }}"
-                    @selected((string) old('contact_id', $charge->contact_id) === (string) $contact->id)>
-                {{ $contact->label() }}{{ $contact->phone ? ' · '.$contact->phone : '' }}
+                    @selected((string) old($field, $charge->{$field}) === (string) $contact->id)>
+                {{ $contact->labelWithPhone() }}
             </option>
         @endforeach
     </select>
-    <span class="hilfe">Es erscheinen die Ansprechpartner des Kunden. Neue legst du auf der Kundenseite an.</span>
-    @error('contact_id') <span class="fehler">{{ $message }}</span> @enderror
+    <span class="hilfe">{{ $fieldHelp }} Es erscheinen die Ansprechpartner des Kunden, neue legst du auf der Kundenseite an.</span>
+    @error($field) <span class="fehler">{{ $message }}</span> @enderror
+</div>
+@endforeach
 </div>
 
 {{-- ---------- Material ---------- --}}

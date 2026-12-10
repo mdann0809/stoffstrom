@@ -2,7 +2,8 @@
 <table class="daten">
     <tr><td>Kunde</td><td>{{ $charge->customer->nameWithNumber() }}</td></tr>
     <tr><td>Baustelle</td><td>{{ $charge->siteLabel() }}{{ $charge->pickupAddress() ? ' · '.$charge->pickupAddress() : '' }}</td></tr>
-    <tr><td>Ansprechpartner</td><td>{{ $charge->contact ? $charge->contact->label().($charge->contact->phone ? ' · '.$charge->contact->phone : '') : '–' }}</td></tr>
+    <tr><td>Kaufm. Ansprechpartner</td><td>{{ $charge->commercialContact?->labelWithPhone() ?? '–' }}</td></tr>
+    <tr><td>Kontakt vor Ort</td><td>{{ $charge->contact?->labelWithPhone() ?? '–' }}</td></tr>
     <tr><td>Material</td><td>{{ $charge->material }}</td></tr>
     <tr><td>AVV-Schlüssel</td><td>{{ $charge->wasteCode ? $charge->wasteCode->displayCode().' – '.$charge->wasteCode->description : '–' }}</td></tr>
     <tr><td>Gefährlicher Abfall</td><td>{{ $charge->isHazardous() ? 'ja · Entsorgungsnachweis-Nr. '.($charge->disposal_proof_number ?: 'fehlt') : 'nein' }}</td></tr>

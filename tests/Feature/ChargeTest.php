@@ -655,6 +655,37 @@ class ChargeTest extends TestCase
             'contact_id' => $fremd->id,
             'material' => 'Bodenaushub',
         ])->assertSessionHasErrors('contact_id');
+
+        $this->actingAs($this->admin)->post('/chargen', [
+            'construction_site_id' => $this->site->id,
+            'commercial_contact_id' => $fremd->id,
+            'material' => 'Bodenaushub',
+        ])->assertSessionHasErrors('commercial_contact_id');
+    }
+
+    // ---------- Zwei Ansprechpartner (Mike, 10.12.2026) ----------
+
+    public function test_kaufmaennischer_ansprechpartner_und_kontakt_vor_ort(): void
+    {
+        $kunde = $this->site->customer;
+        $buero = $kunde->contacts()->create(['name' => 'Fr. Buchner', 'function' => 'Buchhaltung', 'phone' => '0851 1111']);
+        $polier = $kunde->contacts()->create(['name' => 'Hr. Polier', 'function' => 'Polier', 'phone' => '0170 2222']);
+
+        $this->actingAs($this->admin)->post('/chargen', [
+            'construction_site_id' => $this->site->id,
+            'commercial_contact_id' => $buero->id,
+            'contact_id' => $polier->id,
+            'material' => 'Bodenaushub',
+        ])->assertSessionHasNoErrors();
+
+        $charge = \App\Models\Charge::latest('id')->first();
+        $this->assertSame($buero->id, $charge->commercial_contact_id);
+        $this->assertSame($polier->id, $charge->contact_id);
+
+        $this->actingAs($this->admin)->get("/chargen/{$charge->id}")->assertOk()
+            ->assertSeeInOrder(['Kaufm. Ansprechpartner', 'Fr. Buchner (Buchhaltung)', 'Kontakt vor Ort', 'Hr. Polier (Polier)']);
+        $this->actingAs($this->admin)->get("/chargen/{$charge->id}/edit")->assertOk()
+            ->assertSee('Kaufmännischer Ansprechpartner')->assertSee('Kontakt vor Ort (Baustelle)');
     }
 
     // ---------- Charge ohne Baustelle (Mike, 27.11.2026) ----------

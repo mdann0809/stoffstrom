@@ -23,7 +23,7 @@ use Illuminate\Support\Facades\DB;
  * Die Fachregeln (Freigabe, Warnungen) stehen in App\Services\ChargeRules.
  */
 #[Fillable([
-    'customer_id', 'construction_site_id', 'contact_id', 'material', 'waste_code_id', 'classification_id',
+    'customer_id', 'construction_site_id', 'commercial_contact_id', 'contact_id', 'material', 'waste_code_id', 'classification_id',
     'quantity', 'quantity_unit', 'quantity_approx', 'sampling_by', 'sampling_date', 'greenfield',
     'disposal_proof_number', 'disposal_site_id', 'execution_type', 'scheduled_date', 'scheduled_is_week',
     'follow_up_date', 'not_ordered_reason', 'driver_notes',
@@ -38,7 +38,8 @@ class Charge extends Model
             'status' => 'Status',
             'customer_id' => 'Kunde',
             'construction_site_id' => 'Baustelle',
-            'contact_id' => 'Ansprechpartner',
+            'commercial_contact_id' => 'Kaufmännischer Ansprechpartner',
+            'contact_id' => 'Kontakt vor Ort',
             'material' => 'Material',
             'waste_code_id' => 'AVV-Schlüssel',
             'classification_id' => 'Einstufung',
@@ -64,6 +65,7 @@ class Charge extends Model
         return [
             'customer_id' => [Customer::class, 'nameWithNumber'],
             'construction_site_id' => [ConstructionSite::class, 'name'],
+            'commercial_contact_id' => [Contact::class, 'label'],
             'contact_id' => [Contact::class, 'label'],
             'waste_code_id' => [WasteCode::class, 'displayCode'],
             'classification_id' => [Classification::class, 'name'],
@@ -111,9 +113,16 @@ class Charge extends Model
         return $this->belongsTo(ConstructionSite::class);
     }
 
+    /** Kontakt vor Ort auf der Baustelle (steht auch im Steckbrief für die Fahrer) */
     public function contact(): BelongsTo
     {
         return $this->belongsTo(Contact::class);
+    }
+
+    /** Kaufmännischer Ansprechpartner: Angebot, Auftrag, Rechnung (Mike, 10.12.2026) */
+    public function commercialContact(): BelongsTo
+    {
+        return $this->belongsTo(Contact::class, 'commercial_contact_id');
     }
 
     public function wasteCode(): BelongsTo

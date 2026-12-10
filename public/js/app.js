@@ -232,10 +232,12 @@ document.addEventListener('DOMContentLoaded', function () {
     //    Baustelle gewählt -> Kunde wird gesetzt; Kunde gewählt -> nur dessen Baustellen und Ansprechpartner
     var customerSel = document.getElementById('customer_id');
     var site = document.getElementById('construction_site_id');
-    var contact = document.getElementById('contact_id');
-    if (customerSel && site && contact) {
+    // Ansprechpartner: kaufmännisch und vor Ort (Mike, 10.12.2026)
+    var contactSels = Array.prototype.map.call(document.querySelectorAll('select[data-ansprechpartner]'), function (sel) {
+        return { select: sel, options: Array.prototype.map.call(sel.options, function (o) { return o.cloneNode(true); }) };
+    });
+    if (customerSel && site && contactSels.length) {
         var allSites = Array.prototype.map.call(site.options, function (o) { return o.cloneNode(true); });
-        var allContacts = Array.prototype.map.call(contact.options, function (o) { return o.cloneNode(true); });
         var refill = function (select, options, customer) {
             var before = select.value;
             select.innerHTML = '';
@@ -249,7 +251,7 @@ document.addEventListener('DOMContentLoaded', function () {
         var update = function () {
             var customer = customerSel.value;
             var siteChanged = refill(site, allSites, customer);
-            refill(contact, allContacts, customer || '-');
+            contactSels.forEach(function (c) { refill(c.select, c.options, customer || '-'); });
             if (siteChanged) site.dispatchEvent(new Event('change'));
         };
         site.addEventListener('change', function () {

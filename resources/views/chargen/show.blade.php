@@ -196,7 +196,8 @@
                 <h2>Stammdaten</h2>
                 <dl class="daten">
                     <div><dt>Kunde</dt><dd><a href="{{ route('kunden.show', $customer) }}">{{ $customer->name }} <span class="nummer">{{ $customer->displayNumber() }}</span></a></dd></div>
-                    <div><dt>Ansprechpartner</dt><dd>{{ $charge->contact ? $charge->contact->label().($charge->contact->phone ? ' · '.$charge->contact->phone : '') : '–' }}</dd></div>
+                    <div><dt>Kaufm. Ansprechpartner</dt><dd>{{ $charge->commercialContact?->labelWithPhone() ?? '–' }}</dd></div>
+                    <div><dt>Kontakt vor Ort</dt><dd>{{ $charge->contact?->labelWithPhone() ?? '–' }}</dd></div>
                     <div><dt>Baustelle</dt><dd>@if ($site)<a href="{{ route('baustellen.show', $site) }}">{{ $site->name }} <span class="nummer">{{ $site->displayNumber() }}</span></a>@else ohne Baustelle – Abholung beim Kunden{{ $customer->addressLine() ? ': '.$customer->addressLine() : '' }}@endif</dd></div>
                     <div><dt>Menge geplant</dt><dd>{{ $charge->quantityLabel() }}</dd></div>
                     <div>

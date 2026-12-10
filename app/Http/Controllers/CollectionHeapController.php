@@ -163,7 +163,7 @@ class CollectionHeapController extends Controller
         $charge = DB::transaction(function () use ($heap) {
             $source = $heap->kind === HeapKind::SingleCharge ? $heap->charge : null;
             if ($source) {
-                $attributes = $source->only(['customer_id', 'construction_site_id', 'contact_id', 'material', 'waste_code_id']);
+                $attributes = $source->only(['customer_id', 'construction_site_id', 'commercial_contact_id', 'contact_id', 'material', 'waste_code_id']);
             } else {
                 $intern = Customer::where('is_internal', true)->firstOrFail();
                 $site = ConstructionSite::firstOrCreate(

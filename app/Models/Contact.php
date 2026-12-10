@@ -23,4 +23,10 @@ class Contact extends Model
     {
         return $this->function ? "{$this->name} ({$this->function})" : $this->name;
     }
+
+    /** z. B. "Hr. Maier (Bauleiter) · 0170 1234567" */
+    public function labelWithPhone(): string
+    {
+        return $this->label().($this->phone ? ' · '.$this->phone : '');
+    }
 }

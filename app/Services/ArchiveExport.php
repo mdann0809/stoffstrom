@@ -24,7 +24,7 @@ class ArchiveExport
     public static function charges(?int $year = null): Collection
     {
         return Charge::with([
-            'customer', 'constructionSite', 'contact', 'wasteCode', 'classification', 'disposalSite.operator',
+            'customer', 'constructionSite', 'commercialContact', 'contact', 'wasteCode', 'classification', 'disposalSite.operator',
             'locations.container', 'locations.heap', 'documents', 'events.user',
         ])
             ->when($year, fn ($q) => $q->whereYear('created_at', $year))
