@@ -66,7 +66,7 @@
         <div class="formular-knoepfe">
             <a href="{{ route('chargen.steckbrief', $charge) }}" class="knopf">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"></rect><path d="M11 18h2"></path></svg>
-                Steckbrief (Bild für Fahrer)
+                Steckbrief
             </a>
             @can('verwalten')
                 <a href="{{ route('chargen.edit', $charge) }}" class="knopf">Bearbeiten</a>
@@ -117,7 +117,30 @@
         </div>
     </div>
 
-    {{-- ---------- Statusleiste ---------- --}}
+    {{-- ---------- Fortschritt (Übersichtlichkeit, Mike 10.12.2026): kompakter Balken statt 14 Knöpfe,
+         die vollständige Liste zum Aufklappen ---------- --}}
+    @php
+        $flowSteps = collect(ChargeStatus::flow())->filter(fn ($s) => $s === $charge->status || $charge->stepSkipReason($s) === null)->values();
+        $flowIndex = $flowSteps->search($charge->status);
+        $nextStep = $flowIndex !== false ? $flowSteps->get($flowIndex + 1) : null;
+    @endphp
+    <details class="fortschritt">
+        <summary>
+            <span class="fortschritt-balken" aria-hidden="true">
+                @foreach ($flowSteps as $i => $s)
+                    <span @class(['erledigt' => $flowIndex !== false && $i < $flowIndex, 'aktuell' => $i === $flowIndex])></span>
+                @endforeach
+            </span>
+            <span class="fortschritt-text">
+                @if ($charge->status === ChargeStatus::NotOrdered)
+                    <strong>Nicht beauftragt</strong>{{ $charge->not_ordered_reason ? ': '.$charge->not_ordered_reason : '' }}
+                @else
+                    Schritt {{ $flowIndex + 1 }} von {{ $flowSteps->count() }}: <strong>{{ $charge->status->label() }}</strong>
+                    @if ($nextStep) <span class="klein-grau">· als Nächstes: {{ $nextStep->label() }}</span> @endif
+                @endif
+                <span class="fortschritt-mehr">alle Schritte</span>
+            </span>
+        </summary>
     <ol class="statusleiste" aria-label="Statusverlauf">
         @foreach (ChargeStatus::flow() as $step)
             @if ($charge->status === ChargeStatus::NotOrdered)
@@ -136,6 +159,7 @@
             <li class="archiv" aria-current="step">● Nicht beauftragt{{ $charge->not_ordered_reason ? ': '.$charge->not_ordered_reason : '' }}</li>
         @endif
     </ol>
+    </details>
 
     {{-- ---------- Warnhinweise (Kap. 5.2 / 5.4 / 5.5) ---------- --}}
     @foreach ($problems as $problem)
@@ -189,53 +213,87 @@
         </div>
     @endforeach
 
+    {{-- ---------- Reiter (Mike, 10.12.2026): Übersicht · Dokumente · Fotos · Verlauf.
+         Am PC steht der Verlauf immer rechts daneben (Wunsch 7), der Reiter „Verlauf“ gibt es nur am Handy/iPad hochkant. ---------- --}}
+    @php
+        $verlaufFehler = $errors->hasAny(['type', 'body', 'phone_partner', 'phone_at', 'phone_topic', 'mail_file', 'wa_files', 'wa_files.*', 'wa_partner', 'wa_at', 'ev_photos', 'ev_photos.*']);
+        $startReiter = $errors->hasAny(['files', 'files.*', 'category']) || request()->filled('kategorie') ? 'dokumente' : ($verlaufFehler ? 'verlauf' : 'uebersicht');
+        $fotoZahl = $charge->documents->where('category', DocumentCategory::Photo)->count();
+        $dokZahl = $charge->documents->whereNotIn('category', [DocumentCategory::Photo])->count();
+    @endphp
+    <nav class="reiter" data-reiter-leiste data-start="{{ $startReiter }}" aria-label="Bereiche der Charge" hidden>
+        <button type="button" data-reiter-knopf="uebersicht">Übersicht</button>
+        <button type="button" data-reiter-knopf="dokumente">Dokumente @if ($dokZahl)<span class="reiter-zahl">{{ $dokZahl }}</span>@endif</button>
+        <button type="button" data-reiter-knopf="fotos">Fotos @if ($fotoZahl)<span class="reiter-zahl">{{ $fotoZahl }}</span>@endif</button>
+        <button type="button" data-reiter-knopf="verlauf" class="reiter-nur-schmal">Verlauf <span class="reiter-zahl">{{ $charge->events->count() }}</span></button>
+    </nav>
+
     <div class="zweispaltig zweispaltig-verlauf">
         <div class="haupt">
+            <div data-reiter="uebersicht" class="reiter-bereich">
             {{-- ---------- Stammdaten ---------- --}}
             <section class="karte">
                 <h2>Stammdaten</h2>
                 <dl class="daten">
                     <div><dt>Kunde</dt><dd><a href="{{ route('kunden.show', $customer) }}">{{ $customer->name }} <span class="nummer">{{ $customer->displayNumber() }}</span></a></dd></div>
-                    <div><dt>Kaufm. Ansprechpartner</dt><dd>{{ $charge->commercialContact?->labelWithPhone() ?? '–' }}</dd></div>
-                    <div><dt>Kontakt vor Ort</dt><dd>{{ $charge->contact?->labelWithPhone() ?? '–' }}</dd></div>
                     <div><dt>Baustelle</dt><dd>@if ($site)<a href="{{ route('baustellen.show', $site) }}">{{ $site->name }} <span class="nummer">{{ $site->displayNumber() }}</span></a>@else ohne Baustelle – Abholung beim Kunden{{ $customer->addressLine() ? ': '.$customer->addressLine() : '' }}@endif</dd></div>
-                    <div><dt>Menge geplant</dt><dd>{{ $charge->quantityLabel() }}</dd></div>
-                    <div>
-                        <dt>Abfallschlüssel (AVV)</dt>
-                        <dd>{{ $charge->wasteCode ? $charge->wasteCode->displayCode().' – '.$charge->wasteCode->description : '– noch offen –' }}</dd>
-                    </div>
-                    <div><dt>Einstufung</dt><dd>{{ $charge->classification?->name ?? '– noch offen –' }}</dd></div>
-                    <div>
-                        <dt>Probenahme</dt>
-                        <dd>
-                            @if ($charge->greenfield)
-                                entfällt – Z0 „grüne Wiese“
-                            @else
-                                {{ collect([$charge->sampling_by, $charge->sampling_date?->format('d.m.Y')])->filter()->join(' · ') ?: '–' }}
-                            @endif
-                        </dd>
-                    </div>
-                    <div>
-                        <dt>Gefährlicher Abfall</dt>
-                        <dd>
-                            @if ($charge->isHazardous())
-                                <span class="pill pill-rot">Ja</span>
-                                Nachweis-Nr.: {{ $charge->disposal_proof_number ?: 'fehlt' }}
-                            @else
-                                Nein
-                            @endif
-                        </dd>
-                    </div>
-                    <div><dt>Ausführung</dt><dd>{{ $charge->execution_type?->label() ?? '– noch offen –' }}</dd></div>
-                    <div><dt>Termin</dt><dd>{{ $charge->scheduleLabel() }}</dd></div>
-                    <div>
-                        <dt>Wiedervorlage</dt>
-                        <dd>
-                            {{ $charge->follow_up_date?->format('d.m.Y') ?? '–' }}
-                            @if ($charge->isFollowUpDue()) <span class="hinweis hinweis-info">fällig</span> @endif
-                        </dd>
-                    </div>
+                    {{-- Nur ausgefüllte Angaben zeigen, der Rest steht kurz unter „Noch offen“ (Mike, 10.12.2026) --}}
+                    @php($offen = [])
+                    @if ($charge->commercialContact)
+                        <div><dt>Kaufm. Ansprechpartner</dt><dd>{{ $charge->commercialContact->labelWithPhone() }}</dd></div>
+                    @endif
+                    @if ($charge->contact)
+                        <div><dt>Kontakt vor Ort</dt><dd>{{ $charge->contact->labelWithPhone() }}</dd></div>
+                    @else
+                        @php($offen[] = 'Kontakt vor Ort')
+                    @endif
+                    @if ($charge->quantity !== null)
+                        <div><dt>Menge geplant</dt><dd>{{ $charge->quantityLabel() }}</dd></div>
+                    @else
+                        @php($offen[] = 'Menge')
+                    @endif
+                    @if ($charge->wasteCode)
+                        <div><dt>Abfallschlüssel (AVV)</dt><dd>{{ $charge->wasteCode->displayCode().' – '.$charge->wasteCode->description }}</dd></div>
+                    @else
+                        @php($offen[] = 'AVV-Schlüssel')
+                    @endif
+                    @if ($charge->classification)
+                        <div><dt>Einstufung</dt><dd>{{ $charge->classification->name }}</dd></div>
+                    @else
+                        @php($offen[] = 'Einstufung')
+                    @endif
+                    @if ($charge->greenfield)
+                        <div><dt>Probenahme</dt><dd>entfällt – Z0 „grüne Wiese“</dd></div>
+                    @elseif ($charge->sampling_by || $charge->sampling_date)
+                        <div><dt>Probenahme</dt><dd>{{ collect([$charge->sampling_by, $charge->sampling_date?->format('d.m.Y')])->filter()->join(' · ') }}</dd></div>
+                    @endif
+                    @if ($charge->isHazardous())
+                        <div><dt>Gefährlicher Abfall</dt><dd><span class="pill pill-rot">Ja</span> Nachweis-Nr.: {{ $charge->disposal_proof_number ?: 'fehlt' }}</dd></div>
+                    @endif
+                    @if ($charge->execution_type)
+                        <div><dt>Ausführung</dt><dd>{{ $charge->execution_type->label() }}</dd></div>
+                    @else
+                        @php($offen[] = 'Ausführung')
+                    @endif
+                    @if ($charge->scheduled_date)
+                        <div><dt>Termin</dt><dd>{{ $charge->scheduleLabel() }}</dd></div>
+                    @endif
+                    @if ($charge->follow_up_date)
+                        <div>
+                            <dt>Wiedervorlage</dt>
+                            <dd>
+                                {{ $charge->follow_up_date->format('d.m.Y') }}
+                                @if ($charge->isFollowUpDue()) <span class="hinweis hinweis-info">fällig</span> @endif
+                            </dd>
+                        </div>
+                    @endif
                 </dl>
+                @if ($offen && ! $charge->status->isArchived())
+                    <p class="noch-offen">
+                        Noch offen: {{ implode(' · ', $offen) }}
+                        @can('verwalten') · <a href="{{ route('chargen.edit', $charge) }}">eintragen</a> @endcan
+                    </p>
+                @endif
                 @if ($charge->driver_notes)
                     <div style="margin-top:16px">
                         <div class="klein-grau" style="font-weight:500">Hinweise für Fahrer</div>
@@ -298,7 +356,8 @@
                                     @can('verwalten')
                                         <details class="aufklapp" @if ($errors->has('geo') && old('_lagerort') === (string) $location->id) open @endif>
                                             <summary class="knopf knopf-klein">Bearbeiten</summary>
-                                            <form method="POST" action="{{ route('chargen.lagerorte.update', [$charge, $location]) }}" class="formular aufklapp-inhalt">
+                                            <div class="aufklapp-inhalt">
+                                            <form method="POST" action="{{ route('chargen.lagerorte.update', [$charge, $location]) }}" class="formular">
                                                 @csrf
                                                 @method('PUT')
                                                 <input type="hidden" name="_lagerort" value="{{ $location->id }}">
@@ -310,12 +369,15 @@
                                                 @endif
                                                 <div><button type="submit" class="knopf knopf-primaer">Speichern</button></div>
                                             </form>
+                                            <hr class="trenner">
+                                            {{-- Entfernen steckt jetzt im Bearbeiten-Fenster (weniger Knöpfe, Mike 10.12.2026) --}}
+                                            <form method="POST" action="{{ route('chargen.lagerorte.destroy', [$charge, $location]) }}">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="knopf knopf-klein knopf-gefahr">Lagerort entfernen</button>
+                                            </form>
+                                            </div>
                                         </details>
-                                        <form method="POST" action="{{ route('chargen.lagerorte.destroy', [$charge, $location]) }}">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="knopf knopf-klein knopf-gefahr">Entfernen</button>
-                                        </form>
                                     @endcan
                                 </li>
                             @endforeach
@@ -375,11 +437,12 @@
                     @endcan
                 </section>
             </div>
+            </div>{{-- Ende Reiter Übersicht --}}
 
             {{-- ---------- Fotos der Charge (Mike, 27.11.2026): alle Dokumente der Kategorie "Foto",
                  auch die Fotos aus Notizen und Telefonnotizen ---------- --}}
             @php($fotos = $charge->documents->where('category', DocumentCategory::Photo)->sortByDesc('created_at'))
-            <section class="karte" id="fotos">
+            <section class="karte reiter-bereich" id="fotos" data-reiter="fotos">
                 <div class="karte-kopf">
                     <h2>Fotos ({{ $fotos->count() }})</h2>
                     @can('verwalten')
@@ -413,7 +476,7 @@
             </section>
 
             {{-- ---------- Dokumente: Checkliste, alle Dateien, Hochladen ---------- --}}
-            <section class="karte" id="dokumente">
+            <section class="karte reiter-bereich" id="dokumente" data-reiter="dokumente">
                 <h2>Dokumente</h2>
                 {{-- Abschlussbericht (Mike, 30.11.2026): beim Setzen auf "Abgeschlossen" automatisch, sonst per Knopf --}}
                 @php($bericht = $charge->documents->where('category', DocumentCategory::FinalReport)->sortByDesc('created_at')->first())
@@ -433,7 +496,7 @@
                                 · <a href="{{ route('dokumente.show', $bericht) }}" target="_blank" rel="noopener">{{ $bericht->original_name }}</a>
                                 <span class="klein-grau">(erstellt {{ $bericht->created_at->format('d.m.Y H:i') }})</span>
                             @else
-                                <span class="klein-grau">· Charge-Daten, Schriftverkehr und alle Dokumente in einem PDF – wird beim Archivieren (Abgeschlossen / Nicht beauftragt) automatisch erstellt und heruntergeladen</span>
+                                <span class="klein-grau">· alles in einem PDF, entsteht beim Archivieren automatisch</span>
                             @endif
                         </div>
                         @can('verwalten')
@@ -445,9 +508,15 @@
                         <script src="{{ asset('js/abschlussbericht.js') }}?v={{ filemtime(public_path('js/abschlussbericht.js')) }}" defer></script>
                     @endcan
                 @endif
+                {{-- Nur vorhandene, fehlende Pflicht- und entfallene Unterlagen einzeln; der Rest in einer Zeile (Mike, 10.12.2026) --}}
+                @php($spaeter = [])
                 <ul class="unterpunkte">
                     @foreach ($needed as [$category, $requiredText, $skipped])
                         @php($docs = $charge->documents->where('category', $category))
+                        @if ($docs->isEmpty() && ! $skipped && ! $requiredText)
+                            @php($spaeter[] = $category->label())
+                            @continue
+                        @endif
                         <li style="justify-content:flex-start">
                             @if ($docs->isNotEmpty())
                                 <span style="width:22px; color:var(--ok-text); font-weight:700">✓</span>
@@ -469,12 +538,13 @@
                                 <span class="klein-grau">entfällt – {{ $skipped }}</span>
                             @elseif ($requiredText)
                                 <span style="color:var(--fehler-text); font-weight:600">fehlt – {{ $requiredText }}</span>
-                            @else
-                                <span class="klein-grau">noch keins</span>
                             @endif
                         </li>
                     @endforeach
                 </ul>
+                @if ($spaeter)
+                    <p class="noch-offen">Noch nicht vorhanden: {{ implode(' · ', $spaeter) }}</p>
+                @endif
 
                 @if ($charge->documents->isNotEmpty())
                     <details class="aufklapp" style="margin-top:14px">
@@ -515,7 +585,7 @@
                             <input type="file" name="files[]" multiple class="sr-only" data-ablage-input
                                    accept=".pdf,.jpg,.jpeg,.png,.heic,.heif,.eml,.msg,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.odt,.ods,.txt,.csv,image/*">
                             <strong>Dateien hierher ziehen</strong> oder klicken zum Auswählen
-                            <span class="klein-grau" style="display:block">PDF, Fotos, E-Mails (.eml/.msg) oder Office · höchstens 20 MB pro Datei · am Handy auch direkt mit der Kamera<br>Fotografierte Dokumente (z. B. VE) werden automatisch zu einem PDF, ein Foto pro Seite</span>
+                            <span class="klein-grau" style="display:block" title="PDF, Fotos, E-Mails (.eml/.msg) oder Office, höchstens 20 MB pro Datei. Fotografierte Dokumente (z. B. VE) werden automatisch zu einem PDF, ein Foto pro Seite.">PDF, Fotos, E-Mails oder Office · bis 20 MB · fotografierte Dokumente werden zum PDF</span>
                             <span class="ablage-liste" data-ablage-liste></span>
                         </label>
                         <div class="feld-reihe" style="align-items:end">
@@ -544,7 +614,7 @@
         </div>
 
         {{-- ---------- Verlauf ---------- --}}
-        <aside class="seite karte" id="verlauf">
+        <aside class="seite karte reiter-bereich reiter-verlauf" id="verlauf" data-reiter="verlauf">
             <h2>Verlauf</h2>
 
             @can('verwalten')
@@ -554,10 +624,13 @@
                         {{ collect($verlaufFelder)->map(fn ($f) => $errors->first($f))->filter()->first() }}
                     </div>
                 @endif
-                <form method="POST" action="{{ route('verlauf.store', $charge) }}" enctype="multipart/form-data" class="formular" style="gap:12px">
+                {{-- Eingabe zugeklappt, damit die Einträge oben stehen (Mike, 10.12.2026) --}}
+                <details class="aufklapp verlauf-neu" @if ($verlaufFehler) open @endif>
+                <summary class="knopf knopf-primaer knopf-klein">+ Neuer Eintrag</summary>
+                <form method="POST" action="{{ route('verlauf.store', $charge) }}" enctype="multipart/form-data" class="formular aufklapp-inhalt" style="gap:12px">
                     @csrf
                     <div class="feld">
-                        <label for="ev_type">Neuer Eintrag</label>
+                        <label for="ev_type">Art</label>
                         <select id="ev_type" name="type">
                             <option value="phone" @selected(old('type', 'phone') === 'phone')>Telefonnotiz</option>
                             <option value="note" @selected(old('type') === 'note')>Notiz</option>
@@ -616,6 +689,7 @@
                     </div>
                     <div><button type="submit" class="knopf knopf-primaer">Eintrag speichern</button></div>
                 </form>
+                </details>
             @endcan
 
             <ol class="verlauf" style="margin-top:16px">

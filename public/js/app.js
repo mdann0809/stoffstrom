@@ -337,6 +337,43 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
+    // 4a. Reiter in der Charge-Ansicht (Mike, 10.12.2026): Übersicht · Dokumente · Fotos · Verlauf.
+    //     Am PC (ab 1000 px) steht der Verlauf immer rechts, dort gibt es keinen Reiter „Verlauf“.
+    //     #dokumente / #fotos / #verlauf in der Adresse öffnet den passenden Reiter.
+    var reiterLeiste = document.querySelector('[data-reiter-leiste]');
+    if (reiterLeiste) {
+        var bereiche = document.querySelectorAll('[data-reiter]');
+        var knoepfe = reiterLeiste.querySelectorAll('[data-reiter-knopf]');
+        var breit = window.matchMedia('(min-width: 1000px)');
+        var aktiv = reiterLeiste.dataset.start || 'uebersicht';
+        var zeige = function (name) {
+            if (name === 'verlauf' && breit.matches) name = 'uebersicht';
+            aktiv = name;
+            bereiche.forEach(function (b) { b.classList.toggle('reiter-zu', b.dataset.reiter !== name); });
+            knoepfe.forEach(function (k) {
+                var an = k.dataset.reiterKnopf === name;
+                k.classList.toggle('aktiv', an);
+                k.setAttribute('aria-pressed', an ? 'true' : 'false');
+            });
+        };
+        var ausAdresse = function () {
+            var h = location.hash.replace('#', '');
+            if (['uebersicht', 'dokumente', 'fotos', 'verlauf'].indexOf(h) !== -1) zeige(h);
+        };
+        knoepfe.forEach(function (k) {
+            k.addEventListener('click', function () {
+                zeige(k.dataset.reiterKnopf);
+                history.replaceState(null, '', '#' + k.dataset.reiterKnopf);
+            });
+        });
+        document.body.classList.add('reiter-an');
+        reiterLeiste.hidden = false;
+        zeige(aktiv);
+        ausAdresse();
+        window.addEventListener('hashchange', ausAdresse);
+        breit.addEventListener('change', function () { zeige(aktiv); });
+    }
+
     // 4b. Standort-Feld (<x-standort>, Mike 10.12.2026): GPS-Knopf schreibt die Koordinaten ins Feld
     document.querySelectorAll('[data-geo]').forEach(function (box) {
         var button = box.querySelector('[data-geo-button]');

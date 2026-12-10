@@ -430,8 +430,10 @@ class ChargeTest extends TestCase
 
         $this->assertFalse($z->needsCharacterization());
         $this->assertTrue($dk->needsCharacterization());
-        $this->actingAs($this->admin)->get("/chargen/{$z->id}")->assertDontSee('<span style="width:230px; color:var(--text-leise)">Grundlegende Charakterisierung</span>', false);
-        $this->actingAs($this->admin)->get("/chargen/{$dk->id}")->assertSee('<span style="width:230px; color:var(--text-leise)">Grundlegende Charakterisierung</span>', false);
+        // Steht (noch ohne Datei) in der Zeile „Noch nicht vorhanden: …“ unter Dokumente
+        $offen = fn (Charge $c) => preg_match('/Noch nicht vorhanden: ([^<]*)/', $this->actingAs($this->admin)->get("/chargen/{$c->id}")->getContent(), $m) ? $m[1] : '';
+        $this->assertStringNotContainsString('Grundlegende Charakterisierung', $offen($z));
+        $this->assertStringContainsString('Grundlegende Charakterisierung', $offen($dk));
 
         // Nur Anzeige, keine Sperre
         $this->assertNotContains('characterization', array_column(ChargeRules::releaseProblems($dk), 'key'));
