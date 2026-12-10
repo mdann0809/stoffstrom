@@ -181,6 +181,19 @@
                     h += para('Standort: ' + (c.standort || 'nicht eingetragen'), ix, iy + h, iw, 36 * s, 400, c.standort ? C.text : C.grau, 44 * s) + 8 * s;
                 });
             }
+            // Lagerorte ohne Container (Mike, 10.12.2026): Beschreibung fett, darunter GPS und Karten-Link
+            // (den Link erkennt das Handy im Bild: iPhone „Live Text“, Android „Google Lens“)
+            if (data.lagerorte && data.lagerorte.length) {
+                h += 14 * s;
+                data.lagerorte.forEach(function (l) {
+                    h += para('Lagerort: ' + l.text, ix, iy + h, iw, 40 * s, 800, C.dunkel, 48 * s);
+                    if (l.gps) {
+                        h += para('GPS ' + l.gps, ix, iy + h + 2 * s, iw, 36 * s, 600, C.text, 44 * s);
+                        h += para(l.karte, ix, iy + h, iw, 28 * s, 400, C.grau, 36 * s);
+                    }
+                    h += 8 * s;
+                });
+            }
             if (data.vorOrt) {
                 h += 14 * s;
                 h += para('Vor Ort: ' + data.vorOrt, ix, iy + h, iw, 38 * s, 600, C.text, 46 * s);

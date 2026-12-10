@@ -275,7 +275,8 @@ class CollectionHeapController extends Controller
             $data['charge_id'] = null;
         }
 
-        return $data;
+        // Standort per Google-Maps-Link oder GPS (Mike, 10.12.2026)
+        return $data + \App\Support\GeoPoint::fromRequest($request);
     }
 
     /**

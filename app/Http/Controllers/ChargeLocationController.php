@@ -9,6 +9,7 @@ use App\Models\ChargeLocation;
 use App\Models\CollectionHeap;
 use App\Models\Container;
 use App\Services\ContainerService;
+use App\Support\GeoPoint;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -48,6 +49,11 @@ class ChargeLocationController extends Controller
         if ($type !== LocationType::Heap) {
             $data['collection_heap_id'] = null;
         }
+        // Baustelle extern / Fläche: Standort per Google-Maps-Link oder GPS (Mike, 10.12.2026).
+        // Container haben ihren eigenen Standort, Sammelhaufwerke auch.
+        $data += in_array($type, [LocationType::Site, LocationType::Area], true)
+            ? GeoPoint::fromRequest($request)
+            : ['latitude' => null, 'longitude' => null];
         if ($type === LocationType::Container && $charge->locations()->where('container_id', $data['container_id'])->exists()) {
             return back()->with('status', 'Dieser Container ist schon als Lagerort eingetragen.');
         }
@@ -83,6 +89,27 @@ class ChargeLocationController extends Controller
         }
 
         return back()->with('status', 'Lagerort wurde hinzugefügt: '.$location->label().'.');
+    }
+
+    /** Ortsbeschreibung und Standort eines Lagerorts ändern (Mike, 10.12.2026) */
+    public function update(Request $request, Charge $charge, ChargeLocation $location): RedirectResponse
+    {
+        abort_unless($location->charge_id === $charge->id, 404);
+
+        $data = $request->validate(['description' => ['nullable', 'string', 'max:255']]);
+        if ($location->hasOwnPosition()) {
+            $data += GeoPoint::fromRequest($request);
+        }
+
+        $before = $location->label().(($p = $location->position()) ? ' ('.GeoPoint::label(...$p).')' : '');
+        $location->update($data);
+        $location->load('container', 'heap');
+        $after = $location->label().(($p = $location->position()) ? ' ('.GeoPoint::label(...$p).')' : '');
+        if ($before !== $after) {
+            $charge->logEvent('location', null, "Lagerort geändert: {$before} → {$after}");
+        }
+
+        return back()->with('status', 'Lagerort wurde gespeichert.');
     }
 
     public function destroy(Charge $charge, ChargeLocation $location): RedirectResponse

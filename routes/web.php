@@ -121,6 +121,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/chargen/{charge}/abschlussbericht/grundlage', [ChargeController::class, 'finalReportBase'])->name('chargen.abschlussbericht.grundlage');
         Route::post('/chargen/{charge}/abschlussbericht', [ChargeController::class, 'storeFinalReport'])->name('chargen.abschlussbericht.store');
         Route::post('/chargen/{charge}/lagerorte', [ChargeLocationController::class, 'store'])->name('chargen.lagerorte.store');
+        Route::put('/chargen/{charge}/lagerorte/{location}', [ChargeLocationController::class, 'update'])->name('chargen.lagerorte.update');
         Route::delete('/chargen/{charge}/lagerorte/{location}', [ChargeLocationController::class, 'destroy'])->name('chargen.lagerorte.destroy');
 
         // Papierkorb: löschen, wiederherstellen, endgültig löschen

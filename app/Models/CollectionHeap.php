@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\DB;
  * Chargen werden über den Lagerort "Sammelhaufwerk" zugeordnet; dann brauchen sie keine eigene Analytik.
  */
 #[Fillable([
-    'kind', 'area', 'quantity', 'quantity_as_of', 'started_on', 'sampling_by', 'sampling_date',
+    'kind', 'area', 'latitude', 'longitude', 'quantity', 'quantity_as_of', 'started_on', 'sampling_by', 'sampling_date',
     'result_classification_id', 'result_notes', 'charge_id', 'notes',
 ])]
 class CollectionHeap extends Model
@@ -44,13 +44,21 @@ class CollectionHeap extends Model
             'closed_on' => 'date',
             'sampling_date' => 'date',
             'is_demo' => 'boolean',
+            'latitude' => 'decimal:7',
+            'longitude' => 'decimal:7',
         ];
+    }
+
+    /** Link zu Google Maps, wenn ein Standort gespeichert ist (Mike, 10.12.2026) */
+    public function mapUrl(): ?string
+    {
+        return \App\Support\GeoPoint::mapUrl($this->latitude, $this->longitude);
     }
 
     public function auditLabels(): array
     {
         return [
-            'status' => 'Status', 'kind' => 'Art', 'area' => 'Lagerfläche', 'quantity' => 'Menge (t)',
+            'status' => 'Status', 'kind' => 'Art', 'area' => 'Lagerfläche', 'latitude' => 'Standort Breite', 'longitude' => 'Standort Länge', 'quantity' => 'Menge (t)',
             'quantity_as_of' => 'Menge Stand', 'started_on' => 'Startdatum', 'closed_on' => 'Abgeschlossen am',
             'sampling_by' => 'Probenahme Gutachter/Labor', 'sampling_date' => 'Probenahme Datum',
             'result_classification_id' => 'Ergebnis Einstufung', 'result_notes' => 'Ergebnis Bemerkung',

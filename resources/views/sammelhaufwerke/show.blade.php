@@ -64,6 +64,10 @@
                     <div><dt>Art</dt><dd>{{ $heap->kind->label() }}</dd></div>
                     <div><dt>Lagerfläche</dt><dd>{{ $heap->area ?: '–' }}</dd></div>
                     <div>
+                        <dt>Standort</dt>
+                        <dd>@if ($heap->mapUrl())<a href="{{ $heap->mapUrl() }}" target="_blank" rel="noopener">{{ \App\Support\GeoPoint::label($heap->latitude, $heap->longitude) }} · auf Karte zeigen</a>@else – @endif</dd>
+                    </div>
+                    <div>
                         <dt>Menge</dt>
                         <dd>{{ $heap->quantityLabel() }}@if ($heap->quantity_as_of) <span class="klein-grau">· laut WaWi, Stand {{ $heap->quantity_as_of->format('d.m.Y') }}</span>@endif</dd>
                     </div>

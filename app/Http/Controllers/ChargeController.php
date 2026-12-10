@@ -20,6 +20,7 @@ use App\Models\WasteCode;
 use App\Services\ChargeOverview;
 use App\Services\ChargeRules;
 use App\Services\FinalReport;
+use App\Support\GeoPoint;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Http\RedirectResponse;
@@ -119,7 +120,7 @@ class ChargeController extends Controller
      */
     public function factSheet(Charge $charge): View
     {
-        $charge->load(['customer', 'constructionSite', 'contact', 'wasteCode', 'classification', 'disposalSite.operator', 'disposalSite.maxClassification', 'disposalSite.maxAsphaltClassification', 'locations.container']);
+        $charge->load(['customer', 'constructionSite', 'contact', 'wasteCode', 'classification', 'disposalSite.operator', 'disposalSite.maxClassification', 'disposalSite.maxAsphaltClassification', 'locations.container', 'locations.heap']);
         $customer = $charge->customer;
         // Liegt die Charge in Containern, stehen Nummer und Standort auf dem Steckbrief,
         // aber kein Volumen – der Container ist vielleicht nicht ganz voll (Mike, 10.12.2026)
@@ -129,6 +130,23 @@ class ChargeController extends Controller
             ->unique('id')
             ->sortBy([fn ($a, $b) => strlen($a->number) <=> strlen($b->number), fn ($a, $b) => strcmp($a->number, $b->number)])
             ->map(fn ($c) => ['nummer' => $c->number, 'standort' => trim((string) $c->location) ?: null])
+            ->values()->all();
+        // Lagerorte ohne Container (Baustelle extern, Fläche, Sammelhaufwerk) mit Ortsbeschreibung
+        // und GPS, damit der Fahrer nichts verwechselt (Mike, 10.12.2026)
+        $storage = $charge->locations
+            ->reject(fn ($l) => $l->type === LocationType::Container)
+            ->map(function ($l) {
+                $text = $l->type === LocationType::Heap && $l->heap
+                    ? collect([$l->heap->label(), $l->heap->area, $l->description])->filter()->join(' · ')
+                    : collect([$l->type->label(), $l->description])->filter()->join(' · ');
+                $position = $l->position();
+
+                return [
+                    'text' => $text,
+                    'gps' => $position ? GeoPoint::label(...$position) : null,
+                    'karte' => $position ? GeoPoint::shortMapText(...$position) : null,
+                ];
+            })
             ->values()->all();
         $target = $charge->disposalSite;
 
@@ -152,6 +170,7 @@ class ChargeController extends Controller
             'vorOrt' => $charge->contact?->label(),
             'telefon' => $charge->contact?->phone,
             'container' => $containers,
+            'lagerorte' => $storage,
             'ziel' => $target ? $target->name.($target->type ? ' · '.$target->type : '') : null,
             'zielAdresse' => $target?->addressLine() ?: null,
             // „Annahme bis“ und „Betreiber“ entfallen, dafür die Telefonnummer der Annahme (Mike, 10.12.2026)

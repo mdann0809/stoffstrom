@@ -337,6 +337,26 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
+    // 4b. Standort-Feld (<x-standort>, Mike 10.12.2026): GPS-Knopf schreibt die Koordinaten ins Feld
+    document.querySelectorAll('[data-geo]').forEach(function (box) {
+        var button = box.querySelector('[data-geo-button]');
+        var input = box.querySelector('[data-geo-input]');
+        var info = box.querySelector('[data-geo-info]');
+        button.addEventListener('click', function () {
+            if (!navigator.geolocation || !window.isSecureContext) {
+                info.textContent = 'GPS geht hier nicht (nur über eine sichere https-Verbindung). Bitte einen Google-Maps-Link einfügen.';
+                return;
+            }
+            info.textContent = 'Standort wird ermittelt …';
+            navigator.geolocation.getCurrentPosition(function (pos) {
+                input.value = pos.coords.latitude.toFixed(6) + ', ' + pos.coords.longitude.toFixed(6);
+                info.textContent = 'GPS übernommen (genau auf ca. ' + Math.round(pos.coords.accuracy) + ' m). Jetzt speichern.';
+            }, function () {
+                info.textContent = 'Standort konnte nicht ermittelt werden. Bitte einen Google-Maps-Link einfügen.';
+            }, { enableHighAccuracy: true, timeout: 15000 });
+        });
+    });
+
     // 5. Foto aufnehmen -> sofort hochladen
     document.querySelectorAll('[data-auto-submit-input]').forEach(function (input) {
         input.addEventListener('change', function () {

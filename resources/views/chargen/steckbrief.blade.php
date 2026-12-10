@@ -33,6 +33,20 @@
         oder WhatsApp Desktop als Anhang verschicken.
     </p>
 
+    {{-- Karten-Links zum Antippen/Weiterschicken (Mike, 10.12.2026): im Bild kann man keinen Link antippen --}}
+    @php($kartenLinks = $charge->locations->filter(fn ($l) => $l->type !== \App\Enums\LocationType::Container && $l->mapUrl()))
+    @if ($kartenLinks->isNotEmpty())
+        <section class="karte">
+            <h2 style="margin-top:0">Lagerort auf der Karte</h2>
+            <ul class="unterpunkte">
+                @foreach ($kartenLinks as $l)
+                    <li><span>{{ $l->label() }}</span> <a href="{{ $l->mapUrl() }}" target="_blank" rel="noopener" class="knopf knopf-klein">📍 In Google Maps öffnen</a></li>
+                @endforeach
+            </ul>
+            <p class="klein-grau" style="margin:8px 0 0">Tipp: Link lange antippen → „Link kopieren“ und dem Fahrer zusätzlich zum Bild schicken.</p>
+        </section>
+    @endif
+
     <script type="application/json" id="steckbrief-daten">{!! json_encode($data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) !!}</script>
     <script src="{{ asset('js/steckbrief.js') }}?v={{ filemtime(public_path('js/steckbrief.js')) }}"></script>
 @endsection

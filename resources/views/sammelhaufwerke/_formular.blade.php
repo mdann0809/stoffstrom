@@ -53,6 +53,8 @@
     <x-feld name="started_on" label="Startdatum" type="date" :value="$heap->started_on?->format('Y-m-d')" />
 </div>
 
+<x-standort id="heap_geo" :lat="$heap->latitude" :lng="$heap->longitude" label="Standort des Haufwerks (Google Maps oder GPS)" />
+
 <div class="feld-reihe">
     <x-feld name="quantity" label="Menge in t" inputmode="decimal" :value="$heap->quantity !== null ? rtrim(rtrim(str_replace('.', ',', (string) $heap->quantity), '0'), ',') : ''"
             hilfe="Von Hand, Stand laut WaWi." />

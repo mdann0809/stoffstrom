@@ -3,17 +3,43 @@
 namespace App\Models;
 
 use App\Enums\LocationType;
+use App\Support\GeoPoint;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /** Ein Lagerort einer Charge */
-#[Fillable(['type', 'container_id', 'collection_heap_id', 'description'])]
+#[Fillable(['type', 'container_id', 'collection_heap_id', 'description', 'latitude', 'longitude'])]
 class ChargeLocation extends Model
 {
     protected function casts(): array
     {
-        return ['type' => LocationType::class];
+        return ['type' => LocationType::class, 'latitude' => 'decimal:7', 'longitude' => 'decimal:7'];
+    }
+
+    /** Lagerorte, bei denen man Text und Standort (GPS / Google Maps) eintragen kann (Mike, 10.12.2026) */
+    public function hasOwnPosition(): bool
+    {
+        return in_array($this->type, [LocationType::Site, LocationType::Area], true);
+    }
+
+    /**
+     * Standort dieses Lagerorts: eigener GPS-Punkt, beim Sammelhaufwerk der des Haufwerks.
+     *
+     * @return array{0: string, 1: string}|null
+     */
+    public function position(): ?array
+    {
+        if ($this->type === LocationType::Heap) {
+            return $this->heap?->latitude !== null ? [$this->heap->latitude, $this->heap->longitude] : null;
+        }
+
+        return $this->latitude !== null ? [$this->latitude, $this->longitude] : null;
+    }
+
+    public function mapUrl(): ?string
+    {
+        return ($p = $this->position()) ? GeoPoint::mapUrl(...$p) : null;
     }
 
     public function charge(): BelongsTo

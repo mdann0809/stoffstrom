@@ -289,7 +289,28 @@
                                     @else
                                         <span>{{ $location->label() }}</span>
                                     @endif
+                                    {{-- Standort (Mike, 10.12.2026): eigener GPS-Punkt oder der des Sammelhaufwerks --}}
+                                    @if ($location->mapUrl())
+                                        <a href="{{ $location->mapUrl() }}" target="_blank" rel="noopener" class="klein-grau">📍 {{ \App\Support\GeoPoint::label(...$location->position()) }} · Karte</a>
+                                    @elseif ($location->hasOwnPosition())
+                                        <span class="klein-grau">kein GPS-Standort</span>
+                                    @endif
                                     @can('verwalten')
+                                        <details class="aufklapp" @if ($errors->has('geo') && old('_lagerort') === (string) $location->id) open @endif>
+                                            <summary class="knopf knopf-klein">Bearbeiten</summary>
+                                            <form method="POST" action="{{ route('chargen.lagerorte.update', [$charge, $location]) }}" class="formular aufklapp-inhalt">
+                                                @csrf
+                                                @method('PUT')
+                                                <input type="hidden" name="_lagerort" value="{{ $location->id }}">
+                                                <x-feld name="description" id="loc_description_{{ $location->id }}" label="Ortsbeschreibung / Adresse" :value="$location->description" />
+                                                @if ($location->hasOwnPosition())
+                                                    <x-standort id="loc_geo_{{ $location->id }}" :lat="$location->latitude" :lng="$location->longitude" :aktiv="old('_lagerort') === (string) $location->id" />
+                                                @elseif ($location->type === LocationType::Heap)
+                                                    <span class="hilfe">Den Standort trägst du beim Sammelhaufwerk ein, er gilt für alle Chargen darin.</span>
+                                                @endif
+                                                <div><button type="submit" class="knopf knopf-primaer">Speichern</button></div>
+                                            </form>
+                                        </details>
                                         <form method="POST" action="{{ route('chargen.lagerorte.destroy', [$charge, $location]) }}">
                                             @csrf
                                             @method('DELETE')
@@ -302,10 +323,11 @@
                     @endif
 
                     @can('verwalten')
-                        <details class="aufklapp" @if ($errors->has('type') || $errors->has('container_id') || $errors->has('collection_heap_id')) open @endif>
+                        <details class="aufklapp" @if ($errors->has('type') || $errors->has('container_id') || $errors->has('collection_heap_id') || ($errors->has('geo') && old('_lagerort') === 'neu')) open @endif>
                             <summary class="knopf knopf-klein">+ Lagerort hinzufügen</summary>
                             <form method="POST" action="{{ route('chargen.lagerorte.store', $charge) }}" class="formular aufklapp-inhalt">
                                 @csrf
+                                <input type="hidden" name="_lagerort" value="neu">
                                 <div class="feld">
                                     <label for="type">Art</label>
                                     <select id="type" name="type">
@@ -342,7 +364,11 @@
                                         @can('verwalten') <a href="{{ route('sammelhaufwerke.create') }}">Neues Sammelhaufwerk anlegen</a> @endcan</span>
                                     @error('collection_heap_id') <span class="fehler">{{ $message }}</span> @enderror
                                 </div>
-                                <x-feld name="description" id="loc_description" label="Beschreibung (optional)" hilfe="z. B. „Kirchfeld, Ostseite“ oder „Halle 2“" />
+                                <x-feld name="description" id="loc_description" label="Ortsbeschreibung / Adresse (optional)" hilfe="z. B. „Kirchfeld, Ostseite, neben der Einfahrt“ oder „Halle 2“" />
+                                {{-- Standort nur für Baustelle extern / Fläche: Container und Sammelhaufwerk haben ihren eigenen --}}
+                                <div data-show-when="type=site|area">
+                                    <x-standort id="loc_geo" :aktiv="old('_lagerort') === 'neu'" />
+                                </div>
                                 <div><button type="submit" class="knopf knopf-primaer">Hinzufügen</button></div>
                             </form>
                         </details>
