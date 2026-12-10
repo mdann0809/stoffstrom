@@ -236,13 +236,13 @@
 
     /**
      * Rotes Wasserzeichen schräg übers Bild, solange die Charge nicht freigegeben ist (Mike, 10.12.2026).
-     * Halb durchsichtig, damit der Inhalt lesbar bleibt.
+     * Text „Keine Freigabe“, nur durchsichtig rot, ohne Rand, damit der Inhalt lesbar bleibt.
      */
     function watermark() {
-        var str = 'NOCH NICHT FREIGEGEBEN';
+        var str = 'Keine Freigabe';
         var angle = -Math.atan2(H, W);
         var maxW = Math.sqrt(W * W + H * H) * 0.82;
-        var size = 140;
+        var size = 240;
         ctx.font = font(size, 800);
         while (size > 40 && ctx.measureText(str).width > maxW) {
             size -= 4;
@@ -251,12 +251,9 @@
         ctx.save();
         ctx.translate(W / 2, H / 2);
         ctx.rotate(angle);
-        ctx.globalAlpha = 0.28;
+        ctx.globalAlpha = 0.25;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.lineWidth = 6;
-        ctx.strokeStyle = C.rot;
-        ctx.strokeText(str, 0, 0);
         ctx.fillStyle = C.rot;
         ctx.fillText(str, 0, 0);
         ctx.restore();
