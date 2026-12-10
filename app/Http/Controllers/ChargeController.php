@@ -135,6 +135,8 @@ class ChargeController extends Controller
         // Nur diese Angaben kommen aufs Bild
         $data = [
             'nummer' => $charge->number,
+            // Vor „Freigegeben“ (und bei „Nicht beauftragt“): rotes Wasserzeichen (Mike, 10.12.2026)
+            'freigegeben' => $charge->status->needsRelease(),
             'material' => $charge->material,
             'avv' => $charge->wasteCode?->displayCode() ?? '–',
             'einstufung' => $charge->classification?->name ?? '–',

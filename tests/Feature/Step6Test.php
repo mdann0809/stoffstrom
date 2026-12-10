@@ -199,6 +199,12 @@ class Step6Test extends TestCase
         $this->assertSame($charge->number, $data['nummer']);
         $this->assertSame('Baugebiet Kirchfeld #15957', $data['baustelle']);
         $this->assertSame('Huber Tiefbau GmbH #100850', $data['kunde']);
+        $this->assertSame($charge->status->needsRelease(), $data['freigegeben']);
+        foreach (['ordered' => false, 'released' => true, 'running' => true, 'not_ordered' => false] as $status => $expected) {
+            $charge->forceFill(['status' => $status])->save();
+            $this->assertSame($expected, $this->actingAs(User::factory()->readOnly()->create())
+                ->get("/chargen/{$charge->id}/steckbrief")->viewData('data')['freigegeben'], $status);
+        }
         $this->assertSame($this->site->customer->addressLine() ?: null, $data['kundeAdresse']);
         $this->assertSame('Hr. Maier (Bauleiter)', $data['vorOrt']);
         $this->assertSame('0170 1234567', $data['telefon']);

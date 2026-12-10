@@ -140,14 +140,15 @@
             var h = label('Material', ix, iy, C.dunkel);
             h += para(data.material, ix, iy + h, iw, 56 * s, 700, C.text, 64 * s) + 14 * s;
             var facts = [['AVV', data.avv], ['Einstufung', data.einstufung], ['Gefährlich', data.gefaehrlich ? 'JA' : 'Nein'], ['Menge', data.menge]];
+            // AVV, Einstufung, Gefährlich, Menge: für den Fahrer nebensächlich, daher kleiner (Mike, 10.12.2026)
             var colW = iw / 2;
             facts.forEach(function (f, i) {
                 var fx = ix + (i % 2) * colW;
-                var fy = iy + h + Math.floor(i / 2) * 92 * s;
-                text(f[0], fx, fy + 30 * s, font(30 * s, 400), C.grau);
-                text(f[1], fx, fy + 74 * s, font(42 * s, 700), (f[0] === 'Gefährlich' && data.gefaehrlich) ? C.rot : C.text);
+                var fy = iy + h + Math.floor(i / 2) * 64 * s;
+                text(f[0], fx, fy + 22 * s, font(22 * s, 400), C.grau);
+                text(f[1], fx, fy + 52 * s, font(28 * s, 700), (f[0] === 'Gefährlich' && data.gefaehrlich) ? C.rot : C.text);
             });
-            h += 2 * 92 * s;
+            h += 2 * 64 * s;
             draw = saved;
             return h;
         });
@@ -233,6 +234,34 @@
         ctx.fillText('Stand ' + data.datum, P, H - FOOTER + 66);
     }
 
+    /**
+     * Rotes Wasserzeichen schräg übers Bild, solange die Charge nicht freigegeben ist (Mike, 10.12.2026).
+     * Halb durchsichtig, damit der Inhalt lesbar bleibt.
+     */
+    function watermark() {
+        var str = 'NOCH NICHT FREIGEGEBEN';
+        var angle = -Math.atan2(H, W);
+        var maxW = Math.sqrt(W * W + H * H) * 0.82;
+        var size = 140;
+        ctx.font = font(size, 800);
+        while (size > 40 && ctx.measureText(str).width > maxW) {
+            size -= 4;
+            ctx.font = font(size, 800);
+        }
+        ctx.save();
+        ctx.translate(W / 2, H / 2);
+        ctx.rotate(angle);
+        ctx.globalAlpha = 0.28;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = C.rot;
+        ctx.strokeText(str, 0, 0);
+        ctx.fillStyle = C.rot;
+        ctx.fillText(str, 0, 0);
+        ctx.restore();
+    }
+
     /** Größte Schrift wählen, bei der alles aufs Bild passt */
     function render(logo) {
         var limit = H - FOOTER - 10;
@@ -248,6 +277,7 @@
         ctx.fillRect(0, 0, W, H);
         layout(s, true, logo, maxNoteLines);
         footer();
+        if (!data.freigegeben) watermark();
 
         canvas.toBlob(function (blob) {
             showResult(blob, maxNoteLines !== null);
