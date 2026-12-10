@@ -169,11 +169,13 @@
             h += para(data.baustelle, ix, iy + h, iw, 44 * s, 700, C.text, 52 * s) + 4 * s;
             h += para(data.baustelleAdresse || 'Adresse fehlt', ix, iy + h, iw, 38 * s, 400, data.baustelleAdresse ? C.text : C.rot, 46 * s) + 6 * s;
             h += para('Kunde: ' + data.kunde, ix, iy + h, iw, 36 * s, 400, C.grau, 44 * s);
-            // Charge liegt in Containern (Mike, 10.12.2026): Nummern groß, damit der Fahrer sie sofort findet
+            // Charge liegt in Containern (Mike, 10.12.2026): Nummer groß, darunter der Standort, kein Volumen
             if (data.container && data.container.length) {
                 h += 14 * s;
-                h += para((data.container.length === 1 ? 'Container: ' : 'Container (' + data.container.length + '): ') + data.container.join(', '),
-                    ix, iy + h, iw, 46 * s, 800, C.dunkel, 56 * s);
+                data.container.forEach(function (c) {
+                    h += para('Container ' + c.nummer, ix, iy + h, iw, 46 * s, 800, C.dunkel, 56 * s);
+                    h += para('Standort: ' + (c.standort || 'nicht eingetragen'), ix, iy + h, iw, 36 * s, 400, c.standort ? C.text : C.grau, 44 * s) + 8 * s;
+                });
             }
             if (data.vorOrt) {
                 h += 14 * s;

@@ -536,13 +536,17 @@ class ChargeTest extends TestCase
             ->assertViewHas('data', fn ($d) => $d['container'] === []);
 
         $c12 = Container::create(['number' => '12', 'size_m3' => 10]);
+        $c12->forceFill(['location' => 'Baustelle Kirchfeld, Einfahrt Nord'])->save();
         $c7 = Container::create(['number' => '7']);
         $charge->locations()->create(['type' => LocationType::Container, 'container_id' => $c12->id]);
         $charge->locations()->create(['type' => LocationType::Container, 'container_id' => $c7->id]);
         $charge->locations()->create(['type' => LocationType::Site, 'description' => 'am Rand']);
 
         $this->actingAs($this->admin)->get("/chargen/{$charge->id}/steckbrief")
-            ->assertViewHas('data', fn ($d) => $d['container'] === ['7', '12 (10 m³)']);
+            ->assertViewHas('data', fn ($d) => $d['container'] === [
+                ['nummer' => '7', 'standort' => null],
+                ['nummer' => '12', 'standort' => 'Baustelle Kirchfeld, Einfahrt Nord'],
+            ]);
     }
 
     // ---------- Ausführung: Regie / Leistung / Festpreis ----------

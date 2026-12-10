@@ -121,13 +121,14 @@ class ChargeController extends Controller
     {
         $charge->load(['customer', 'constructionSite', 'contact', 'wasteCode', 'classification', 'disposalSite.operator', 'disposalSite.maxClassification', 'disposalSite.maxAsphaltClassification', 'locations.container']);
         $customer = $charge->customer;
-        // Liegt die Charge in Containern, stehen deren Nummern auf dem Steckbrief (Mike, 10.12.2026)
+        // Liegt die Charge in Containern, stehen Nummer und Standort auf dem Steckbrief,
+        // aber kein Volumen – der Container ist vielleicht nicht ganz voll (Mike, 10.12.2026)
         $containers = $charge->locations
             ->filter(fn ($l) => $l->type === LocationType::Container && $l->container)
             ->map(fn ($l) => $l->container)
             ->unique('id')
             ->sortBy([fn ($a, $b) => strlen($a->number) <=> strlen($b->number), fn ($a, $b) => strcmp($a->number, $b->number)])
-            ->map(fn ($c) => $c->number.($c->size_m3 ? " ({$c->size_m3} m³)" : ''))
+            ->map(fn ($c) => ['nummer' => $c->number, 'standort' => trim((string) $c->location) ?: null])
             ->values()->all();
         $target = $charge->disposalSite;
 
