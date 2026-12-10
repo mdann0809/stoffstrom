@@ -1,13 +1,14 @@
 /*
  * Steckbrief als JPG-Bild für die Fahrer (zum Verschicken per WhatsApp).
- * Hochformat 9:16, 900 × 1600 Pixel. Große Schrift, damit es auch ältere Fahrer gut lesen können.
+ * Hochformat 900 × 1840 Pixel (ursprünglich 9:16 = 1600, am 10.12.2026 auf Mikes Wunsch 15 % länger).
+ * Große Schrift, damit es auch ältere Fahrer gut lesen können.
  * Der Browser zeichnet das Bild selbst (Canvas) – ohne Zusatzbibliothek.
  * Die Daten kommen aus dem <script id="steckbrief-daten"> der Seite.
  */
 (function () {
     'use strict';
 
-    var W = 900, H = 1600;      // Bildgröße (9:16)
+    var W = 900, H = 1840;      // Bildgröße: 9:16 plus 15 % Länge (Mike, 10.12.2026)
     var P = 44;                 // Rand außen
     var FOOTER = 84;            // Platz für die Fußzeile (2 Zeilen)
     var FONT = 'Inter, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
@@ -169,6 +170,8 @@
             h += para(data.baustelle, ix, iy + h, iw, 44 * s, 700, C.text, 52 * s) + 4 * s;
             h += para(data.baustelleAdresse || 'Adresse fehlt', ix, iy + h, iw, 38 * s, 400, data.baustelleAdresse ? C.text : C.rot, 46 * s) + 6 * s;
             h += para('Kunde: ' + data.kunde, ix, iy + h, iw, 36 * s, 400, C.grau, 44 * s);
+            // Kundenadresse in derselben Schrift (Mike, 10.12.2026)
+            if (data.kundeAdresse) h += para(data.kundeAdresse, ix, iy + h, iw, 36 * s, 400, C.grau, 44 * s);
             // Charge liegt in Containern (Mike, 10.12.2026): Nummer groß, darunter der Standort, kein Volumen
             if (data.container && data.container.length) {
                 h += 14 * s;

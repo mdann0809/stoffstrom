@@ -145,6 +145,8 @@ class ChargeController extends Controller
             'baustelle' => $charge->constructionSite ? $charge->siteLabel() : 'ohne Baustelle – beim Kunden',
             'baustelleAdresse' => $charge->pickupAddress() ?: null,
             'kunde' => $customer->nameWithNumber(),
+            // Ohne Baustelle steht die Kundenadresse schon als Abholadresse da, dann nicht doppelt
+            'kundeAdresse' => $charge->constructionSite ? ($customer->addressLine() ?: null) : null,
             'vorOrt' => $charge->contact?->label(),
             'telefon' => $charge->contact?->phone,
             'container' => $containers,

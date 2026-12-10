@@ -199,6 +199,7 @@ class Step6Test extends TestCase
         $this->assertSame($charge->number, $data['nummer']);
         $this->assertSame('Baugebiet Kirchfeld #15957', $data['baustelle']);
         $this->assertSame('Huber Tiefbau GmbH #100850', $data['kunde']);
+        $this->assertSame($this->site->customer->addressLine() ?: null, $data['kundeAdresse']);
         $this->assertSame('Hr. Maier (Bauleiter)', $data['vorOrt']);
         $this->assertSame('0170 1234567', $data['telefon']);
         $this->assertSame('Grube Linden · Verfüllung', $data['ziel']);
