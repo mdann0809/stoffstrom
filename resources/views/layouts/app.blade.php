@@ -34,10 +34,11 @@
                 @endcan
                 <nav class="menue" id="hauptmenue" aria-label="Hauptmenü">
                     @can('buero')
-                        {{-- Vier Hauptpunkte statt sieben (Mike, 10.12.2026) --}}
+                        {{-- Hauptmenü (Mike, 10.12.2026): Sammelhaufwerke zwischen Chargen und Container --}}
                         <a href="{{ route('start') }}" @class(['aktiv' => request()->routeIs('start', 'chargen.*')])>Chargen</a>
+                        <a href="{{ route('sammelhaufwerke.index') }}" @class(['aktiv' => request()->routeIs('sammelhaufwerke.*')])>Sammelhaufwerke</a>
                         <a href="{{ route('container.index') }}" @class(['aktiv' => request()->routeIs('container.*', 'fahrer', 'fahrer.*')])>Container</a>
-                        <a href="{{ route('stammdaten') }}" @class(['aktiv' => $stammdatenAktiv = request()->routeIs('stammdaten', 'kunden.*', 'ansprechpartner.*', 'baustellen.*', 'entsorgungsstellen.*', 'sammelhaufwerke.*')])>Stammdaten</a>
+                        <a href="{{ route('stammdaten') }}" @class(['aktiv' => $stammdatenAktiv = request()->routeIs('stammdaten', 'kunden.*', 'ansprechpartner.*', 'baustellen.*', 'entsorgungsstellen.*')])>Stammdaten</a>
                         <a href="{{ route('verwaltung') }}" @class(['aktiv' => request()->routeIs('verwaltung', 'einstufungen.*', 'avv.*', 'betreiber.*', 'benutzer.*', 'papierkorb', 'export', 'export.*')])>Verwaltung</a>
                     @endcan
                     @if (auth()->user()->isDriver())
@@ -88,7 +89,6 @@
                 <a href="{{ route('kunden.index') }}" @class(['aktiv' => request()->routeIs('kunden.*', 'ansprechpartner.*')])>Kunden</a>
                 <a href="{{ route('baustellen.index') }}" @class(['aktiv' => request()->routeIs('baustellen.*')])>Baustellen</a>
                 <a href="{{ route('entsorgungsstellen.index') }}" @class(['aktiv' => request()->routeIs('entsorgungsstellen.*')])>Entsorgungsstellen</a>
-                <a href="{{ route('sammelhaufwerke.index') }}" @class(['aktiv' => request()->routeIs('sammelhaufwerke.*')])>Sammelhaufwerke</a>
             </nav>
         @endif
 

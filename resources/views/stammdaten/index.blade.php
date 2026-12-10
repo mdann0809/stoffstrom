@@ -6,7 +6,7 @@
 @section('inhalt')
     <div>
         <h1>Stammdaten</h1>
-        <p class="untertitel">Kunden, Baustellen, Entsorgungsstellen und Sammelhaufwerke</p>
+        <p class="untertitel">Kunden, Baustellen und Entsorgungsstellen</p>
     </div>
 
     <div class="kacheln">
@@ -21,10 +21,6 @@
         <a class="kachel" href="{{ route('entsorgungsstellen.index') }}">
             <strong>Entsorgungsstellen</strong>
             <span class="klein-grau">{{ \App\Models\DisposalSite::count() }} Ziele mit Annahme-Regeln und Betreibern</span>
-        </a>
-        <a class="kachel" href="{{ route('sammelhaufwerke.index') }}">
-            <strong>Sammelhaufwerke</strong>
-            <span class="klein-grau">Haufwerke in Grube Linden</span>
         </a>
     </div>
 @endsection
