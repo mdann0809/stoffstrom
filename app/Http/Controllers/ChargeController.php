@@ -115,7 +115,7 @@ class ChargeController extends Controller
     }
 
     /**
-     * Steckbrief für die Fahrer als JPG-Bild (9:16, für WhatsApp) – ohne Preise, ohne interne Notizen,
+     * Steckbrief für die Fahrer als JPG-Bild (20:9, bei viel Inhalt länger, für WhatsApp) – ohne Preise, ohne interne Notizen,
      * ohne Fuhren-Tabelle (Änderung von Mike, 23.11.2026). Das Bild zeichnet der Browser (public/js/steckbrief.js).
      */
     public function factSheet(Charge $charge): View

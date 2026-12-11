@@ -1,6 +1,7 @@
 /*
  * Steckbrief als JPG-Bild für die Fahrer (zum Verschicken per WhatsApp).
- * Hochformat 900 × 1840 Pixel (ursprünglich 9:16 = 1600, am 10.12.2026 auf Mikes Wunsch 15 % länger).
+ * Hochformat 20:9 = 900 × 2000 Pixel (Mike, 11.12.2026; vorher 9:16 bzw. 900 × 1840).
+ * Passt der Inhalt (z. B. viele Container) nur mit zu kleiner Schrift drauf, wird das Bild länger statt die Schrift kleiner.
  * Große Schrift, damit es auch ältere Fahrer gut lesen können.
  * Der Browser zeichnet das Bild selbst (Canvas) – ohne Zusatzbibliothek.
  * Die Daten kommen aus dem <script id="steckbrief-daten"> der Seite.
@@ -8,7 +9,9 @@
 (function () {
     'use strict';
 
-    var W = 900, H = 1840;      // Bildgröße: 9:16 plus 15 % Länge (Mike, 10.12.2026)
+    var W = 900, H = 2000;      // Standard 20:9 (Mike, 11.12.2026); wird bei viel Inhalt länger, siehe render()
+    var H_MAX = 4000;           // längstes Format (gut 40:9), danach wird doch die Schrift kleiner
+    var S_MIN = 1.0;            // kleinere Schrift als „normal“ nur, wenn das Bild schon die Höchstlänge hat
     var P = 44;                 // Rand außen
     var FOOTER = 84;            // Platz für die Fußzeile (2 Zeilen)
     var FONT = 'Inter, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
@@ -272,11 +275,21 @@
         ctx.restore();
     }
 
-    /** Größte Schrift wählen, bei der alles aufs Bild passt */
+    /** Größte Schrift wählen, bei der alles aufs Bild passt; reicht 20:9 nicht, wird das Bild länger */
     function render(logo) {
         var limit = H - FOOTER - 10;
-        // Mit viel Platz wird die Schrift größer (bis 130 %), bei viel Text kleiner (bis 78 %)
+        // Mit viel Platz wird die Schrift größer (bis 130 %), bei viel Text bis „normal“ (100 %)
         var s = 1.3, maxNoteLines = null;
+        while (s > S_MIN && layout(s, false, logo, null) > limit) s -= 0.02;
+        if (s < S_MIN) s = S_MIN;
+        // Passt es mit normaler Schrift nicht: Bild verlängern statt Schrift verkleinern (Mike, 11.12.2026)
+        var needed = layout(s, false, logo, null);
+        if (needed > limit) {
+            H = Math.min(H_MAX, Math.ceil((needed + FOOTER + 10) / 20) * 20);
+            canvas.height = H;
+            limit = H - FOOTER - 10;
+        }
+        // Erst bei Höchstlänge wird die Schrift doch kleiner (bis 78 %)
         while (s > 0.78 && layout(s, false, logo, null) > limit) s -= 0.02;
         if (layout(s, false, logo, null) > limit) {
             maxNoteLines = 8;

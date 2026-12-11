@@ -253,7 +253,7 @@ Kartenübersicht mit Nummer, Art, Status, Menge (Füllstandsbalken bei Art a) so
 - Große Bedienelemente (mind. 44 px), gut lesbar bei Sonne, wenig Tipparbeit.
 
 ### 6.5 Steckbrief für Fahrer (Bild, JPG)
-**Geändert am 23.11.2026 (Mike):** kein PDF, sondern ein **JPG im Hochformat 9:16, höchstens 1600 Pixel hoch** (umgesetzt: 900 × 1600; **am 10.12.2026 auf Mikes Wunsch 15 % länger: 900 × 1840**), zum Verschicken an die Fahrer **per WhatsApp**. **Keine Tabelle „Fuhren“.** **Große, gut lesbare Schrift** (einige Fahrer sind älter).
+**Geändert am 23.11.2026 (Mike):** kein PDF, sondern ein **JPG im Hochformat 9:16, höchstens 1600 Pixel hoch** (umgesetzt: 900 × 1600; am 10.12.2026 auf Mikes Wunsch 15 % länger: 900 × 1840; **seit 11.12.2026 Standard 20:9 = 900 × 2000, bei viel Inhalt (z. B. mehrere Container) automatisch länger bis 900 × 4000, statt die Schrift unter Normalgröße zu verkleinern**), zum Verschicken an die Fahrer **per WhatsApp**. **Keine Tabelle „Fuhren“.** **Große, gut lesbare Schrift** (einige Fahrer sind älter).
 Inhalt: Logo, Charge-Nr., **Ausführung (Regie / Leistung / Festpreis) gut sichtbar oben**, Material, AVV, Einstufung, gefährlich ja/nein, Menge · **Abholung:** #Baustelle, Bezeichnung, Adresse, #Kunde, Ansprechpartner vor Ort mit Telefon · **Ziel:** Entsorgungsstelle, Adresse, Betreiber, Annahme bis · Hinweise für den Fahrer · Fußzeile mit Firmendaten und Datum.
 **Keine Preise, keine internen Notizen.**
 
