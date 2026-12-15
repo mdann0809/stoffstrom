@@ -165,14 +165,17 @@
         box(C.hellblau, null, function (ix, iy, iw, d) {
             var saved = draw; draw = d;
             var h = label('Material', ix, iy, C.dunkel);
-            h += para(data.material, ix, iy + h, iw, 56 * s, 700, C.text, 64 * s) + 6 * s;
-            // AVV, Einstufung, Menge in einer kleinen Zeile (Mike, 15.12.2026). „Gefährlich“ entfällt hier,
+            h += para(data.material, ix, iy + h, iw, 56 * s, 700, C.text, 64 * s) + 10 * s;
+            // AVV, Einstufung, Menge in einer Reihe über die ganze Breite: links, Mitte, rechts,
+            // jeweils kleine Überschrift und Wert (Mike, 15.12.2026). „Gefährlich“ entfällt hier,
             // bei gefährlichem Abfall steht direkt darunter der rote Kasten.
-            var facts = [];
-            if (data.avv && data.avv !== '–') facts.push('AVV ' + data.avv);
-            if (data.einstufung && data.einstufung !== '–') facts.push(data.einstufung);
-            if (data.menge && data.menge !== '–') facts.push(data.menge);
-            if (facts.length) h += para(facts.join('  ·  '), ix, iy + h, iw, 30 * s, 600, C.grau, 38 * s);
+            var facts = [['AVV', data.avv, 'left', ix], ['Einstufung', data.einstufung, 'center', ix + iw / 2], ['Menge', data.menge, 'right', ix + iw]];
+            facts.forEach(function (f) {
+                var value = f[1] && f[1] !== '–' ? f[1] : '–';
+                text(f[0], f[3], iy + h + 22 * s, font(22 * s, 400), C.grau, f[2]);
+                text(value, f[3], iy + h + 56 * s, font(32 * s, 700), C.text, f[2]);
+            });
+            h += 64 * s;
 
             // Container und Lagerorte gehören zum Material (Mike, 15.12.2026): eigener Teil im Kasten,
             // abgetrennt durch eine deutlich sichtbare Linie
