@@ -286,7 +286,17 @@
 
     /** A-Schild (Abfalltransport): weiße Tafel, schwarzer Rand, großes schwarzes „A“ – scharf gezeichnet statt als Bild */
     function aSign(sx, sy, sw, sh) {
-        var r = sh * 0.07, border = Math.max(3, sh * 0.05);
+        // Maße nach Mikes Vorlage (15.12.2026): schmaler Rand, kleine Rundung, „A“ 70 % der Höhe,
+        // oben und unten genau gleich viel Abstand, gleichmäßig dünne Striche, Querstrich etwas unter der Mitte.
+        // Das A wird als Linien gezeichnet (nicht als Schrift), damit es exakt mittig sitzt.
+        var r = sh * 0.04, border = Math.max(2.5, sh * 0.03);
+        var capH = sh * 0.70;
+        var top = sy + (sh - capH) / 2, bottom = top + capH;
+        var cx = sx + sw / 2;
+        var lw = capH * 0.075;                 // Strichstärke
+        var halfOuter = capH * 0.435;          // halbe Breite des A am Fuß (außen)
+        var half = halfOuter - lw * 0.55;      // halbe Breite der Strich-Mittellinie am Fuß
+
         ctx.save();
         ctx.beginPath();
         if (ctx.roundRect) { ctx.roundRect(sx, sy, sw, sh, r); } else { ctx.rect(sx, sy, sw, sh); }
@@ -295,11 +305,31 @@
         ctx.lineWidth = border;
         ctx.strokeStyle = '#111111';
         ctx.stroke();
-        ctx.fillStyle = '#111111';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'alphabetic';
-        ctx.font = '500 ' + Math.round(sh * 0.86) + 'px ' + FONT;
-        ctx.fillText('A', sx + sw / 2, sy + sh * 0.87);
+
+        // Nur zwischen Ober- und Unterkante des A zeichnen: Füße waagrecht, Spitze oben bündig
+        ctx.beginPath();
+        ctx.rect(sx, top, sw, capH);
+        ctx.clip();
+        ctx.strokeStyle = '#111111';
+        ctx.lineWidth = lw;
+        ctx.lineJoin = 'miter';
+        ctx.lineCap = 'butt';
+        var apexY = top + lw * 0.35;
+        var extra = lw;                        // Beine über die Unterkante hinaus verlängern (wird abgeschnitten)
+        var slope = half / (bottom - apexY);
+        ctx.beginPath();
+        ctx.moveTo(cx - half - slope * extra, bottom + extra);
+        ctx.lineTo(cx, apexY);
+        ctx.lineTo(cx + half + slope * extra, bottom + extra);
+        ctx.stroke();
+        // Querstrich
+        var barY = top + capH * 0.66;
+        var barHalf = slope * (barY - apexY);
+        ctx.beginPath();
+        ctx.moveTo(cx - barHalf, barY);
+        ctx.lineTo(cx + barHalf, barY);
+        ctx.lineWidth = lw * 0.9;
+        ctx.stroke();
         ctx.restore();
     }
 
