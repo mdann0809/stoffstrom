@@ -60,6 +60,7 @@
     function layout(s, draw, logo, maxNoteLines) {
         var x = P, w = W - 2 * P;
         var y = P;
+        var afterBox = false;   // lag direkt davor ein Kasten?
 
         function text(str, tx, ty, fnt, color, align) {
             if (!draw) return;
@@ -101,6 +102,7 @@
                 content(x + pad, y + pad, w - 2 * pad, true);
             }
             y += h + 20 * s;
+            afterBox = true;
         }
 
         /**
@@ -108,10 +110,13 @@
          * weniger Kästen und Farben, Linien aber deutlich sichtbar, nicht dezent)
          */
         function section(content) {
-            var line = 5, padY = 22 * s;
-            if (draw) { ctx.fillStyle = C.dunkel; ctx.fillRect(x, y, w, line); }
-            var inner = content(x, y + line + padY, w, draw);
-            y += line + padY + inner + padY;
+            // Direkt unter einem Kasten keine Linie, der Kasten trennt schon (Mike, 15.12.2026)
+            var line = afterBox ? 0 : 5, padY = 22 * s;
+            var top = afterBox ? 6 * s : padY;
+            if (draw && line) { ctx.fillStyle = C.dunkel; ctx.fillRect(x, y, w, line); }
+            var inner = content(x, y + line + top, w, draw);
+            y += line + top + inner + padY;
+            afterBox = false;
         }
 
         function label(str, lx, ly, color) {
