@@ -103,6 +103,17 @@
             y += h + 20 * s;
         }
 
+        /**
+         * Abschnitt ohne Kasten, oben eine kräftige, gut sichtbare Trennlinie (Mike, 15.12.2026:
+         * weniger Kästen und Farben, Linien aber deutlich sichtbar, nicht dezent)
+         */
+        function section(content) {
+            var line = 5, padY = 22 * s;
+            if (draw) { ctx.fillStyle = C.dunkel; ctx.fillRect(x, y, w, line); }
+            var inner = content(x, y + line + padY, w, draw);
+            y += line + padY + inner + padY;
+        }
+
         function label(str, lx, ly, color) {
             text(str.toUpperCase(), lx, ly + 29 * s, font(29 * s, 700), color || C.leise);
             return 44 * s;
@@ -145,7 +156,7 @@
         }
 
         // ---------- Material ----------
-        box(C.hellblau, null, function (ix, iy, iw, d) {
+        section(function (ix, iy, iw, d) {
             var saved = draw; draw = d;
             var h = label('Material', ix, iy, C.dunkel);
             h += para(data.material, ix, iy + h, iw, 56 * s, 700, C.text, 64 * s) + 14 * s;
@@ -175,7 +186,7 @@
         }
 
         // ---------- Abholung ----------
-        box('#ffffff', C.rand, function (ix, iy, iw, d) {
+        section(function (ix, iy, iw, d) {
             var saved = draw; draw = d;
             var h = label('Baustelle', ix, iy);
             h += para(data.baustelle, ix, iy + h, iw, 44 * s, 700, C.text, 52 * s) + 4 * s;
@@ -215,7 +226,7 @@
         });
 
         // ---------- Ziel ----------
-        box('#ffffff', C.rand, function (ix, iy, iw, d) {
+        section(function (ix, iy, iw, d) {
             var saved = draw; draw = d;
             var h = label('Ziel – Entsorgungsstelle', ix, iy);
             if (!data.ziel) {
@@ -249,8 +260,8 @@
     }
 
     function footer() {
-        ctx.fillStyle = C.rand;
-        ctx.fillRect(P, H - FOOTER, W - 2 * P, 2);
+        ctx.fillStyle = C.grau;      // gut sichtbar (Mike, 15.12.2026)
+        ctx.fillRect(P, H - FOOTER, W - 2 * P, 3);
         ctx.font = font(24, 400);
         ctx.fillStyle = C.leise;
         ctx.textAlign = 'left';
