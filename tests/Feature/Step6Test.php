@@ -205,7 +205,7 @@ class Step6Test extends TestCase
             $this->assertSame($expected, $this->actingAs(User::factory()->readOnly()->create())
                 ->get("/chargen/{$charge->id}/steckbrief")->viewData('data')['freigegeben'], $status);
         }
-        $this->assertSame($this->site->customer->addressLine() ?: null, $data['kundeAdresse']);
+        $this->assertSame($this->site->customer->addressLine() ?: '', $data['kundeAdresse']);
         $this->assertSame('Hr. Maier (Bauleiter)', $data['vorOrt']);
         $this->assertSame('0170 1234567', $data['telefon']);
         $this->assertSame('Grube Linden · Verfüllung', $data['ziel']);

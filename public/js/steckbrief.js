@@ -222,7 +222,8 @@
             h += para(data.baustelleAdresse || 'Adresse fehlt', ix, iy + h, iw, 38 * s, 400, data.baustelleAdresse ? C.text : C.rot, 46 * s) + 6 * s;
             h += para('Kunde: ' + data.kunde, ix, iy + h, iw, 36 * s, 400, C.grau, 44 * s);
             // Kundenadresse in derselben Schrift (Mike, 10.12.2026)
-            if (data.kundeAdresse) h += para(data.kundeAdresse, ix, iy + h, iw, 36 * s, 400, C.grau, 44 * s);
+            // Kundenadresse ist Pflicht (Mike, 15.12.2026): fehlt sie, steht das rot da
+            if (typeof data.kundeAdresse === 'string') h += para(data.kundeAdresse || 'Kundenadresse fehlt', ix, iy + h, iw, 36 * s, data.kundeAdresse ? 400 : 600, data.kundeAdresse ? C.grau : C.rot, 44 * s);
             // Container und Lagerorte stehen seit 15.12.2026 im Material-Kasten (Mike)
             if (data.vorOrt) {
                 h += 14 * s;
