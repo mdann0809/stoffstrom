@@ -156,7 +156,8 @@
         }
 
         // ---------- Material ----------
-        section(function (ix, iy, iw, d) {
+        // Material bleibt im hellblauen Kasten (Mike, 15.12.2026)
+        box(C.hellblau, null, function (ix, iy, iw, d) {
             var saved = draw; draw = d;
             var h = label('Material', ix, iy, C.dunkel);
             h += para(data.material, ix, iy + h, iw, 56 * s, 700, C.text, 64 * s) + 14 * s;
