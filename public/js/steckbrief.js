@@ -165,17 +165,40 @@
         box(C.hellblau, null, function (ix, iy, iw, d) {
             var saved = draw; draw = d;
             var h = label('Material', ix, iy, C.dunkel);
-            h += para(data.material, ix, iy + h, iw, 56 * s, 700, C.text, 64 * s) + 14 * s;
-            var facts = [['AVV', data.avv], ['Einstufung', data.einstufung], ['Gefährlich', data.gefaehrlich ? 'JA' : 'Nein'], ['Menge', data.menge]];
-            // AVV, Einstufung, Gefährlich, Menge: für den Fahrer nebensächlich, daher kleiner (Mike, 10.12.2026)
-            var colW = iw / 2;
-            facts.forEach(function (f, i) {
-                var fx = ix + (i % 2) * colW;
-                var fy = iy + h + Math.floor(i / 2) * 64 * s;
-                text(f[0], fx, fy + 22 * s, font(22 * s, 400), C.grau);
-                text(f[1], fx, fy + 52 * s, font(28 * s, 700), (f[0] === 'Gefährlich' && data.gefaehrlich) ? C.rot : C.text);
-            });
-            h += 2 * 64 * s;
+            h += para(data.material, ix, iy + h, iw, 56 * s, 700, C.text, 64 * s) + 6 * s;
+            // AVV, Einstufung, Menge in einer kleinen Zeile (Mike, 15.12.2026). „Gefährlich“ entfällt hier,
+            // bei gefährlichem Abfall steht direkt darunter der rote Kasten.
+            var facts = [];
+            if (data.avv && data.avv !== '–') facts.push('AVV ' + data.avv);
+            if (data.einstufung && data.einstufung !== '–') facts.push(data.einstufung);
+            if (data.menge && data.menge !== '–') facts.push(data.menge);
+            if (facts.length) h += para(facts.join('  ·  '), ix, iy + h, iw, 30 * s, 600, C.grau, 38 * s);
+
+            // Container und Lagerorte gehören zum Material (Mike, 15.12.2026): eigener Teil im Kasten,
+            // abgetrennt durch eine deutlich sichtbare Linie
+            var hatContainer = data.container && data.container.length;
+            var hatLagerort = data.lagerorte && data.lagerorte.length;
+            if (hatContainer || hatLagerort) {
+                h += 22 * s;
+                if (draw) { ctx.fillStyle = C.dunkel; ctx.fillRect(ix, iy + h, iw, 4); }
+                h += 4 + 20 * s;
+                h += label(hatLagerort ? 'Lagerort' : 'Container', ix, iy + h, C.dunkel);
+                (data.container || []).forEach(function (c, i) {
+                    if (i) h += 10 * s;
+                    h += para('Container ' + c.nummer, ix, iy + h, iw, 46 * s, 800, C.dunkel, 56 * s);
+                    h += para('Standort: ' + (c.standort || 'nicht eingetragen'), ix, iy + h, iw, 36 * s, 400, c.standort ? C.text : C.grau, 44 * s);
+                });
+                // Lagerorte ohne Container: Beschreibung fett, darunter GPS und Karten-Link
+                // (den Link erkennt das Handy im Bild: iPhone „Live Text“, Android „Google Lens“)
+                (data.lagerorte || []).forEach(function (l, i) {
+                    if (i || hatContainer) h += 10 * s;
+                    h += para(l.text, ix, iy + h, iw, 40 * s, 800, C.dunkel, 48 * s);
+                    if (l.gps) {
+                        h += para('GPS ' + l.gps, ix, iy + h + 2 * s, iw, 36 * s, 600, C.text, 44 * s);
+                        h += para(l.karte, ix, iy + h, iw, 28 * s, 400, C.grau, 36 * s);
+                    }
+                });
+            }
             draw = saved;
             return h;
         });
@@ -200,27 +223,7 @@
             h += para('Kunde: ' + data.kunde, ix, iy + h, iw, 36 * s, 400, C.grau, 44 * s);
             // Kundenadresse in derselben Schrift (Mike, 10.12.2026)
             if (data.kundeAdresse) h += para(data.kundeAdresse, ix, iy + h, iw, 36 * s, 400, C.grau, 44 * s);
-            // Charge liegt in Containern (Mike, 10.12.2026): Nummer groß, darunter der Standort, kein Volumen
-            if (data.container && data.container.length) {
-                h += 14 * s;
-                data.container.forEach(function (c) {
-                    h += para('Container ' + c.nummer, ix, iy + h, iw, 46 * s, 800, C.dunkel, 56 * s);
-                    h += para('Standort: ' + (c.standort || 'nicht eingetragen'), ix, iy + h, iw, 36 * s, 400, c.standort ? C.text : C.grau, 44 * s) + 8 * s;
-                });
-            }
-            // Lagerorte ohne Container (Mike, 10.12.2026): Beschreibung fett, darunter GPS und Karten-Link
-            // (den Link erkennt das Handy im Bild: iPhone „Live Text“, Android „Google Lens“)
-            if (data.lagerorte && data.lagerorte.length) {
-                h += 14 * s;
-                data.lagerorte.forEach(function (l) {
-                    h += para('Lagerort: ' + l.text, ix, iy + h, iw, 40 * s, 800, C.dunkel, 48 * s);
-                    if (l.gps) {
-                        h += para('GPS ' + l.gps, ix, iy + h + 2 * s, iw, 36 * s, 600, C.text, 44 * s);
-                        h += para(l.karte, ix, iy + h, iw, 28 * s, 400, C.grau, 36 * s);
-                    }
-                    h += 8 * s;
-                });
-            }
+            // Container und Lagerorte stehen seit 15.12.2026 im Material-Kasten (Mike)
             if (data.vorOrt) {
                 h += 14 * s;
                 h += para('Vor Ort: ' + data.vorOrt, ix, iy + h, iw, 38 * s, 600, C.text, 46 * s);
