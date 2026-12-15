@@ -225,7 +225,9 @@
             var h = label('Baustelle', ix, iy);
             h += para(data.baustelle, ix, iy + h, iw, 44 * s, 700, C.text, 52 * s) + 4 * s;
             h += para(data.baustelleAdresse || 'Adresse fehlt', ix, iy + h, iw, 38 * s, 400, data.baustelleAdresse ? C.text : C.rot, 46 * s) + 6 * s;
-            h += para('Kunde: ' + data.kunde, ix, iy + h, iw, 36 * s, 400, C.grau, 44 * s);
+            // Kunde fett, damit er nicht unter der Baustellenadresse untergeht (Mike, 15.12.2026)
+            h += 6 * s;
+            h += para('Kunde: ' + data.kunde, ix, iy + h, iw, 36 * s, 700, C.text, 44 * s);
             // Kundenadresse in derselben Schrift (Mike, 10.12.2026)
             // Kundenadresse ist Pflicht (Mike, 15.12.2026): fehlt sie, steht das rot da
             if (typeof data.kundeAdresse === 'string') h += para(data.kundeAdresse || 'Kundenadresse fehlt', ix, iy + h, iw, 36 * s, data.kundeAdresse ? 400 : 600, data.kundeAdresse ? C.grau : C.rot, 44 * s);
