@@ -8,10 +8,13 @@
     <meta name="theme-color" content="#00496d">
     <link rel="apple-touch-icon" href="{{ asset('images/apple-touch-icon.png') }}?v=6">
     <link rel="icon" type="image/png" href="{{ asset('images/favicon-64.png') }}?v=6">
-    <title>Anmelden · Stoffstrom</title>
+    <title>{{ config('stoffstrom.testsystem') ? 'TEST · ' : '' }}Anmelden · Stoffstrom</title>
     <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ filemtime(public_path('css/app.css')) }}">
 </head>
 <body>
+    @if (config('stoffstrom.testsystem'))
+        <div class="testsystem-balken" role="note">TESTSYSTEM – hier wird nur ausprobiert, nichts davon gilt im echten Betrieb</div>
+    @endif
     <main class="login-seite">
         <div class="login-karte">
             <img class="login-logo" src="{{ asset('images/logo-kieswerk.png') }}" alt="Sand- und Kieswerk Rauscheröd">

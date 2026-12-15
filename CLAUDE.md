@@ -8,6 +8,8 @@ Interne Web-App der Sand- und Kieswerk Rauscheröd Ulrich Alex GmbH (Ortenburg).
 1. `docs/01_Arbeitsanweisung.md`: vollständige Anforderungen, Fachregeln, Ausbaustufen
 2. `docs/02_Erste_Version.md`: was jetzt gebaut wird (lokale erste Version), Reihenfolge, Abnahme
 3. `docs/entwurf/README.md`: der abgestimmte Entwurf der Bildschirme
+4. `docs/09_Hinweise_fuer_Claude.md`: Mikes Vorlieben, Arbeitsweise, Umgebung (gilt auf jedem Gerät – dort ergänzen)
+5. `docs/10_Laptop_und_Testserver.md`: Büro-PC, Laptop, GitHub, Testserver und Live-Server
 
 ## Arbeitsregeln
 - Mit Mike auf **Deutsch** sprechen, **duzen**. Mike ist kein Profi-Entwickler: kurz und verständlich erklären, Befehle zum Kopieren angeben.

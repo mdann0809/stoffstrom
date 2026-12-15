@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
-    <title>@yield('titel', 'Start') · Stoffstrom</title>
+    <title>{{ config('stoffstrom.testsystem') ? 'TEST · ' : '' }}@yield('titel', 'Start') · Stoffstrom</title>
     {{-- PWA: auf dem Handy "Zum Startbildschirm hinzufügen" --}}
     <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
     <meta name="theme-color" content="#00496d">
@@ -16,6 +16,10 @@
     <script src="{{ asset('js/app.js') }}?v={{ filemtime(public_path('js/app.js')) }}" defer></script>
 </head>
 <body>
+    {{-- Testserver deutlich kennzeichnen (Mike, 15.12.2026) --}}
+    @if (config('stoffstrom.testsystem'))
+        <div class="testsystem-balken" role="note">TESTSYSTEM – hier wird nur ausprobiert, nichts davon gilt im echten Betrieb</div>
+    @endif
     <header class="kopf">
         <div class="kopf-innen">
             <a href="{{ url('/') }}">

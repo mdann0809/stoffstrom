@@ -746,3 +746,10 @@ details.aufklapp > summary::-webkit-details-marker { display: none; }
 .reiter-links a.aktiv { color: var(--dunkelblau); border-bottom-color: var(--blau); }
 @media (max-width: 640px) { .reiter-links a { padding: 10px 9px; font-size: 14px; } }
 .klein-grau .zellen-link > span { display: inline; }
+
+/* Testserver: auffälliger Balken ganz oben (Mike, 15.12.2026) */
+.testsystem-balken {
+    background: #e8590c; color: #fff; font-weight: 800; text-align: center;
+    padding: 8px 12px; font-size: 15px; letter-spacing: .02em;
+    border-bottom: 4px solid #8a3300;
+}
