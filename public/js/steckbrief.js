@@ -212,10 +212,16 @@
         if (data.gefaehrlich) {
             box(C.rotHg, C.rot, function (ix, iy, iw, d) {
                 var saved = draw; draw = d;
-                var h = para('GEFÄHRLICHER ABFALL', ix, iy, iw, 40 * s, 800, C.rot, 48 * s);
+                // A-Schild rechts neben der Schrift (Mike, 15.12.2026), Seitenverhältnis 4:3 wie das echte Schild
+                var signH = 104 * s, signW = signH * 4 / 3, gap = 22 * s;
+                var textW = iw - signW - gap;
+                var h = para('GEFÄHRLICHER ABFALL', ix, iy, textW, 40 * s, 800, C.rot, 48 * s);
                 // Nachweis-Nr. steht nicht mehr drauf, für den Fahrer unnötig (Mike, 15.12.2026)
                 // Hinweis für den Fahrer (Mike, 15.12.2026)
-                h += para('Begleitschein und A-Schild notwendig!', ix, iy + h + 4 * s, iw, 34 * s, 700, C.rot, 42 * s) + 4 * s;
+                h += para('Begleitschein und A-Schild notwendig!', ix, iy + h + 4 * s, textW, 34 * s, 700, C.rot, 42 * s) + 4 * s;
+                var signY = iy + Math.max(0, (h - signH) / 2);
+                h = Math.max(h, signH);
+                if (draw) aSign(ix + iw - signW, signY, signW, signH);
                 draw = saved;
                 return h;
             });
@@ -276,6 +282,25 @@
         }
 
         return y;
+    }
+
+    /** A-Schild (Abfalltransport): weiße Tafel, schwarzer Rand, großes schwarzes „A“ – scharf gezeichnet statt als Bild */
+    function aSign(sx, sy, sw, sh) {
+        var r = sh * 0.07, border = Math.max(3, sh * 0.05);
+        ctx.save();
+        ctx.beginPath();
+        if (ctx.roundRect) { ctx.roundRect(sx, sy, sw, sh, r); } else { ctx.rect(sx, sy, sw, sh); }
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.lineWidth = border;
+        ctx.strokeStyle = '#111111';
+        ctx.stroke();
+        ctx.fillStyle = '#111111';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'alphabetic';
+        ctx.font = '500 ' + Math.round(sh * 0.86) + 'px ' + FONT;
+        ctx.fillText('A', sx + sw / 2, sy + sh * 0.87);
+        ctx.restore();
     }
 
     function footer() {
