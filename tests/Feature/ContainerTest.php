@@ -194,6 +194,40 @@ class ContainerTest extends TestCase
         $this->assertSame(ChargeStatus::Invoiced, $charge->fresh()->status);
     }
 
+    public function test_entsorgt_im_buero_gibt_container_frei(): void
+    {
+        $charge = $this->charge(ChargeStatus::Running);
+        $a = $this->container('07');
+        $b = $this->container('12');
+        foreach ([$a, $b] as $container) {
+            $this->actingAs($this->driver)->post("/fahrer/container/{$container->id}/belegen", ['charge' => $charge->id]);
+        }
+
+        $this->actingAs($this->admin)->post("/chargen/{$charge->id}/status", ['status' => ChargeStatus::Disposed->value])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(ChargeStatus::Disposed, $charge->fresh()->status);
+        foreach ([$a, $b] as $container) {
+            $this->assertSame(ContainerStatus::Free, $container->fresh()->status);
+            $this->assertNull($container->fresh()->currentOccupancy);
+        }
+        $this->assertSame([], $charge->fresh()->containerIds());
+        $this->assertTrue($charge->events()->where('type', 'location')->where('body', 'like', 'Container 07, 12 freigegeben%')->exists());
+    }
+
+    public function test_letzter_container_frei_aber_haufwerk_bleibt_offen(): void
+    {
+        $charge = $this->charge(ChargeStatus::Running);
+        $container = $this->container();
+        $this->actingAs($this->driver)->post("/fahrer/container/{$container->id}/belegen", ['charge' => $charge->id]);
+        $charge->locations()->create(['type' => LocationType::Area, 'description' => 'Haufwerk am Werkstor']);
+
+        $this->actingAs($this->driver)->post("/fahrer/container/{$container->id}/freigeben")
+            ->assertSessionHas('status', fn ($m) => str_contains($m, 'sie bleibt offen'));
+        $this->assertSame(ContainerStatus::Free, $container->fresh()->status);
+        $this->assertSame(ChargeStatus::Running, $charge->fresh()->status);
+    }
+
     // ---------- Beim Kunden, Standort, Notiz ----------
 
     public function test_beim_kunden_mit_notiz_und_zurueck(): void

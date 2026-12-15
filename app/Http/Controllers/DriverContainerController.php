@@ -133,6 +133,8 @@ class DriverContainerController extends Controller
             $message .= " Charge {$result['charge']->number}: Container ".implode(', ', $result['remaining']).' noch belegt.';
         } elseif ($result['disposed']) {
             $message .= " Das war der letzte Container von {$result['charge']->number} – die Charge steht jetzt auf „Entsorgt“, das Büro bekommt eine Nachricht.";
+        } elseif ($result['charge'] && $result['otherLocations']) {
+            $message .= " Das war der letzte Container von {$result['charge']->number}. Die Charge liegt aber noch hier: ".implode(', ', $result['otherLocations']).' – sie bleibt offen.';
         }
 
         return redirect()->route('fahrer.container', $container)->with('status', $message);

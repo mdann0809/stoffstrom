@@ -24,6 +24,11 @@ use Illuminate\Support\Str;
  * - Letzter Container der Charge freigegeben -> automatisch "Entsorgt", auch wenn für die
  *   Freigabe noch etwas fehlt (dann mit Warnung an das Büro).
  * - Lagerort "Container" an der Charge und "Belegt" beim Fahrer sind dasselbe (Abgleich).
+ *
+ * Ergänzt 15.12.2026:
+ * - Charge im Büro auf "Entsorgt" (oder weiter, bzw. "Nicht beauftragt") -> ihre Container werden frei.
+ * - Automatisch "Entsorgt" nur, wenn die Charge sonst nirgends mehr liegt (kein Haufwerk,
+ *   keine Fläche, keine Baustelle als Lagerort übrig).
  */
 class ContainerService
 {
@@ -106,7 +111,7 @@ class ContainerService
     /**
      * "Entleert – Container freigeben". Gibt die noch belegten Container derselben Charge zurück.
      *
-     * @return array{charge: ?Charge, remaining: array<int, string>, disposed: bool}
+     * @return array{charge: ?Charge, remaining: array<int, string>, disposed: bool, otherLocations: array<int, string>}
      */
     public static function release(Container $container): array
     {
@@ -118,7 +123,7 @@ class ContainerService
             if ($claimed === 0) {
                 $container->refresh();
 
-                return ['charge' => null, 'remaining' => [], 'disposed' => false];
+                return ['charge' => null, 'remaining' => [], 'disposed' => false, 'otherLocations' => []];
             }
 
             $occupancy = $container->currentOccupancy;
@@ -131,7 +136,7 @@ class ContainerService
             $container->logEvent('released', 'Entleert – freigegeben'.($charge ? " ({$charge->number})" : ''), $charge?->id);
 
             if (! $charge) {
-                return ['charge' => null, 'remaining' => [], 'disposed' => false];
+                return ['charge' => null, 'remaining' => [], 'disposed' => false, 'otherLocations' => []];
             }
 
             // Lagerort an der Charge entfernen (Abgleich), im Verlauf der Charge vermerken
@@ -139,9 +144,10 @@ class ContainerService
             $charge->logEvent('location', null, "{$container->label()} entleert und freigegeben (Fahrer: ".(auth()->user()?->name ?? '–').').');
 
             $remaining = self::openContainerNumbers($charge);
-            $disposed = $remaining === [] && self::autoDisposed($charge, $container);
+            $otherLocations = $remaining === [] ? self::otherLocationLabels($charge) : [];
+            $disposed = $remaining === [] && $otherLocations === [] && self::autoDisposed($charge, $container);
 
-            return ['charge' => $charge, 'remaining' => $remaining, 'disposed' => $disposed];
+            return ['charge' => $charge, 'remaining' => $remaining, 'disposed' => $disposed, 'otherLocations' => $otherLocations];
         });
     }
 
@@ -206,6 +212,48 @@ class ContainerService
         }
     }
 
+    /**
+     * Charge hat einen Status erreicht, in dem sie keine Container mehr belegt (Entsorgt, Abgerechnet,
+     * Abgeschlossen, Nicht beauftragt): alle ihre Container freigeben. Gibt die Nummern zurück.
+     *
+     * @return array<int, string>
+     */
+    public static function releaseAllForCharge(Charge $charge): array
+    {
+        return DB::transaction(function () use ($charge) {
+            $containers = ContainerOccupancy::with('container')
+                ->where('charge_id', $charge->id)->whereNull('ended_at')->get()
+                ->map->container->filter();
+
+            // Ältere Einträge ohne Belegung: Lagerort "Container" an der Charge, Container steht auf belegt
+            $legacy = $charge->locations()->where('type', LocationType::Container->value)->with('container')->get()
+                ->map->container->filter()
+                ->filter(fn (Container $c) => $c->status === ContainerStatus::Occupied && ! $c->currentOccupancy()->exists());
+
+            $released = [];
+            foreach ($containers->concat($legacy)->unique('id') as $container) {
+                $occupancy = $container->currentOccupancy()->first();
+                if ($occupancy && $occupancy->charge_id !== $charge->id) {
+                    continue; // inzwischen mit einer anderen Charge belegt
+                }
+                $occupancy?->update(['ended_at' => now(), 'ended_by' => auth()->id()]);
+                $container->status = ContainerStatus::Free;
+                $container->status_note = null;
+                $container->save();
+                $container->logEvent('released', "Charge {$charge->number} auf „{$charge->status->label()}“ gesetzt – Container frei", $charge->id);
+                $released[] = $container->number;
+            }
+
+            $charge->locations()->where('type', LocationType::Container->value)->delete();
+            if ($released) {
+                sort($released);
+                $charge->logEvent('location', null, 'Container '.implode(', ', $released)." freigegeben (Status „{$charge->status->label()}“).");
+            }
+
+            return $released;
+        });
+    }
+
     // ---------- Fotos ----------
 
     /** @param  UploadedFile[]  $photos */
@@ -257,6 +305,13 @@ class ContainerService
         return ContainerOccupancy::with('container')
             ->where('charge_id', $charge->id)->whereNull('ended_at')->get()
             ->map(fn ($o) => $o->container->number)->sort()->values()->all();
+    }
+
+    /** Lagerorte der Charge außer Containern (Haufwerk, Fläche, Baustelle) – solange es die gibt, nicht automatisch "Entsorgt" */
+    public static function otherLocationLabels(Charge $charge): array
+    {
+        return $charge->locations()->where('type', '!=', LocationType::Container->value)->get()
+            ->map(fn (ChargeLocation $l) => $l->label())->values()->all();
     }
 
     /** Lagerort an der Charge anlegen (falls noch nicht da) und ggf. automatisch "Läuft" */

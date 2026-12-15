@@ -179,6 +179,17 @@ class Charge extends Model
                 $charge->unsetRelation('customer');
             }
         });
+
+        // Auf "Entsorgt" (oder weiter / "Nicht beauftragt") gesetzt: Container wieder freigeben (Mike, 15.12.2026)
+        static::updated(function (Charge $charge) {
+            if (! $charge->wasChanged('status')) {
+                return;
+            }
+            $old = ChargeStatus::tryFrom((string) $charge->getRawOriginal('status'));
+            if (($old === null || $old->occupiesContainers()) && ! $charge->status->occupiesContainers()) {
+                \App\Services\ContainerService::releaseAllForCharge($charge);
+            }
+        });
     }
 
     /** Fehlenden Kunden aus der Baustelle übernehmen (alte Daten, z. B. ein älteres Backup) */
