@@ -159,7 +159,6 @@ class ChargeController extends Controller
             'avv' => $charge->wasteCode?->displayCode() ?? '–',
             'einstufung' => $charge->classification?->name ?? '–',
             'gefaehrlich' => $charge->isHazardous(),
-            'nachweis' => $charge->isHazardous() ? $charge->disposal_proof_number : null,
             'menge' => $charge->quantityLabel(),
             // Ohne Baustelle (Mike, 27.11.2026): Material liegt beim Kunden, dessen Adresse zählt
             'baustelle' => $charge->constructionSite ? $charge->siteLabel() : 'ohne Baustelle – beim Kunden',

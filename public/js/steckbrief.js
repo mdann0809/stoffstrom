@@ -113,7 +113,14 @@
         var logoW = logo ? logo.width * logoH / logo.height : 0;
         if (draw && logo) ctx.drawImage(logo, x, y, logoW, logoH);
         text('STECKBRIEF', W - P, y + 28 * s, font(26 * s, 700), C.leise, 'right');
-        text(data.nummer, W - P, y + 80 * s, font(48 * s, 700), C.dunkel, 'right');
+        // Nummer nie unter das Logo schieben: Schrift notfalls kleiner (15.12.2026)
+        var numSize = 48 * s;
+        ctx.font = font(numSize, 700);
+        while (numSize > 24 && ctx.measureText(data.nummer).width > w - logoW - 24) {
+            numSize -= 2;
+            ctx.font = font(numSize, 700);
+        }
+        text(data.nummer, W - P, y + 80 * s, font(numSize, 700), C.dunkel, 'right');
         y += Math.max(logoH, 88 * s) + 18 * s;
         if (draw) { ctx.fillStyle = C.blau; ctx.fillRect(x, y, w, 6); }
         y += 6 + 24 * s;
@@ -161,7 +168,7 @@
             box(C.rotHg, C.rot, function (ix, iy, iw, d) {
                 var saved = draw; draw = d;
                 var h = para('GEFÄHRLICHER ABFALL', ix, iy, iw, 40 * s, 800, C.rot, 48 * s);
-                if (data.nachweis) h += para('Nachweis-Nr.: ' + data.nachweis, ix, iy + h + 4 * s, iw, 36 * s, 600, C.rot, 44 * s) + 4 * s;
+                // Nachweis-Nr. steht nicht mehr drauf, für den Fahrer unnötig (Mike, 15.12.2026)
                 draw = saved;
                 return h;
             });
@@ -170,7 +177,7 @@
         // ---------- Abholung ----------
         box('#ffffff', C.rand, function (ix, iy, iw, d) {
             var saved = draw; draw = d;
-            var h = label('Abholung – Baustelle', ix, iy);
+            var h = label('Baustelle', ix, iy);
             h += para(data.baustelle, ix, iy + h, iw, 44 * s, 700, C.text, 52 * s) + 4 * s;
             h += para(data.baustelleAdresse || 'Adresse fehlt', ix, iy + h, iw, 38 * s, 400, data.baustelleAdresse ? C.text : C.rot, 46 * s) + 6 * s;
             h += para('Kunde: ' + data.kunde, ix, iy + h, iw, 36 * s, 400, C.grau, 44 * s);
@@ -200,7 +207,8 @@
             if (data.vorOrt) {
                 h += 14 * s;
                 h += para('Vor Ort: ' + data.vorOrt, ix, iy + h, iw, 38 * s, 600, C.text, 46 * s);
-                if (data.telefon) h += para(data.telefon, ix, iy + h + 2 * s, iw, 56 * s, 800, C.dunkel, 64 * s) + 2 * s;
+                // Telefon so groß wie der Name (Mike, 15.12.2026)
+                if (data.telefon) h += para(data.telefon, ix, iy + h, iw, 38 * s, 700, C.dunkel, 46 * s);
             }
             draw = saved;
             return h;
@@ -219,7 +227,7 @@
                 if (data.zielTelefon) {
                     h += 14 * s;
                     h += para('Annahme:', ix, iy + h, iw, 38 * s, 600, C.text, 46 * s);
-                    h += para(data.zielTelefon, ix, iy + h + 2 * s, iw, 56 * s, 800, C.dunkel, 64 * s) + 2 * s;
+                    h += para(data.zielTelefon, ix, iy + h, iw, 38 * s, 700, C.dunkel, 46 * s);
                 }
             }
             draw = saved;
