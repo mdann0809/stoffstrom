@@ -214,6 +214,8 @@
                 var saved = draw; draw = d;
                 var h = para('GEFÄHRLICHER ABFALL', ix, iy, iw, 40 * s, 800, C.rot, 48 * s);
                 // Nachweis-Nr. steht nicht mehr drauf, für den Fahrer unnötig (Mike, 15.12.2026)
+                // Hinweis für den Fahrer (Mike, 15.12.2026)
+                h += para('Begleitschein und A-Schild notwendig!', ix, iy + h + 4 * s, iw, 34 * s, 700, C.rot, 42 * s) + 4 * s;
                 draw = saved;
                 return h;
             });
