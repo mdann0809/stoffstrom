@@ -109,8 +109,8 @@ class LocationGeoTest extends TestCase
 
         $response = $this->get("/chargen/{$this->charge->id}/steckbrief")->assertOk()->assertSee('In Google Maps öffnen');
         $this->assertSame([
-            ['text' => $heap->label().' · Fläche Nord', 'gps' => '48,55 / 13,11', 'karte' => 'maps.google.com/?q=48.55,13.11'],
-            ['text' => 'Fläche / Sonstiges · Halle 2', 'gps' => '48,6 / 13,2', 'karte' => 'maps.google.com/?q=48.6,13.2'],
+            ['text' => $heap->label(), 'detail' => 'Fläche Nord', 'gps' => '48,55 / 13,11', 'karte' => 'maps.google.com/?q=48.55,13.11'],
+            ['text' => 'Fläche / Sonstiges', 'detail' => 'Halle 2', 'gps' => '48,6 / 13,2', 'karte' => 'maps.google.com/?q=48.6,13.2'],
         ], $response->viewData('data')['lagerorte']);
     }
 }

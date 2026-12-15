@@ -136,13 +136,15 @@ class ChargeController extends Controller
         $storage = $charge->locations
             ->reject(fn ($l) => $l->type === LocationType::Container)
             ->map(function ($l) {
-                $text = $l->type === LocationType::Heap && $l->heap
-                    ? collect([$l->heap->label(), $l->heap->area, $l->description])->filter()->join(' · ')
-                    : collect([$l->type->label(), $l->description])->filter()->join(' · ');
+                // Fett nur der Name (z. B. „Sammelhaufwerk S-HW-2026-01“), Fläche und Beschreibung
+                // in einer zweiten, normalen Zeile (Mike, 15.12.2026)
+                $isHeap = $l->type === LocationType::Heap && $l->heap;
+                $detail = collect([$isHeap ? $l->heap->area : null, $l->description])->filter()->join(' · ');
                 $position = $l->position();
 
                 return [
-                    'text' => $text,
+                    'text' => $isHeap ? $l->heap->label() : $l->type->label(),
+                    'detail' => $detail !== '' ? $detail : null,
                     'gps' => $position ? GeoPoint::label(...$position) : null,
                     'karte' => $position ? GeoPoint::shortMapText(...$position) : null,
                 ];

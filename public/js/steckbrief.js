@@ -196,6 +196,8 @@
                 (data.lagerorte || []).forEach(function (l, i) {
                     if (i || hatContainer) h += 10 * s;
                     h += para(l.text, ix, iy + h, iw, 40 * s, 800, C.dunkel, 48 * s);
+                    // Fläche und Beschreibung in einer zweiten, normalen Zeile (Mike, 15.12.2026)
+                    if (l.detail) h += para(l.detail, ix, iy + h, iw, 36 * s, 400, C.text, 44 * s);
                     if (l.gps) {
                         h += para('GPS ' + l.gps, ix, iy + h + 2 * s, iw, 36 * s, 600, C.text, 44 * s);
                         h += para(l.karte, ix, iy + h, iw, 28 * s, 400, C.grau, 36 * s);
